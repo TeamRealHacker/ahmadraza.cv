@@ -314,6 +314,8 @@ function Dock() {
 }
 
 /* ---------------------------------------------------------------- shell */
+const REVEAL = "main .sec-head, main .row, main [data-reveal], main .showcase > :not(.cards):not(.sec-head), main .sec > :not(.rows):not(.sec-head):not(.showcase), main .col > .reviews, main .page-head";
+
 export function Chrome() {
   const pathname = usePathname();
   const [draw, setDraw] = useState(false);
@@ -326,6 +328,28 @@ export function Chrome() {
   }, []);
 
   useEffect(() => { setDraw(false); }, [pathname]);
+  /* scroll reveal: tag sections/rows, stagger siblings, fade+rise once in view (transform/opacity only) */
+  useEffect(() => {
+    if (reduced() || !("IntersectionObserver" in window)) return;
+    const root = document.documentElement;
+    let io: IntersectionObserver | null = null;
+    const id = requestAnimationFrame(() => {
+      const els = Array.from(document.querySelectorAll<HTMLElement>(REVEAL)).filter((el) => !el.dataset.rv);
+      const count = new Map<Element | null, number>();
+      io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io?.unobserve(e.target); }
+      }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+      for (const el of els) {
+        const n = count.get(el.parentElement) ?? 0;
+        count.set(el.parentElement, n + 1);
+        el.dataset.rv = "";
+        el.style.setProperty("--rd", `${Math.min(n, 7) * 55}ms`);
+        io.observe(el);
+      }
+      root.classList.add("rv");
+    });
+    return () => { cancelAnimationFrame(id); io?.disconnect(); };
+  }, [pathname]);
   useEffect(() => { document.documentElement.toggleAttribute("data-drawing", draw); }, [draw]);
   /* warm the draw chunk when idle so picking up the brush is instant */
   useEffect(() => {

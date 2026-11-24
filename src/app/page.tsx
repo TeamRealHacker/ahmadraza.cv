@@ -43,10 +43,6 @@ export default async function HomePage() {
         </div>
       </header>
 
-      <div className="col sec">
-        <Projector reels={all.map((p) => ({ slug: p.slug, title: p.title, tagline: p.tagline, image: p.image, shape: p.shape }))} />
-      </div>
-
       <section className="col sec" aria-labelledby="do-title">
         <div className="sec-head"><h2 id="do-title" className="sec-title">What I do</h2></div>
         <ul className="rows">
@@ -75,6 +71,10 @@ export default async function HomePage() {
       </section>
 
       <div className="col"><Reviews /></div>
+
+      <div className="col sec">
+        <Projector reels={all.map((p) => ({ slug: p.slug, title: p.title, tagline: p.tagline, image: p.image, shape: p.shape }))} />
+      </div>
 
       <section className="col sec" aria-labelledby="links-title">
         <div className="sec-head"><h2 id="links-title" className="sec-title">Links</h2></div>
