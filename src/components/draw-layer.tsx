@@ -104,6 +104,15 @@ export function DrawLayer({ active, onExit }: { active: boolean; onExit: () => v
     return () => removeEventListener("keydown", key);
   }, [active, onExit, undo]);
 
+  /* the cursor is the brush tip, dipped in the chosen colour */
+  useEffect(() => {
+    const paint = color === "ink" ? ink() : color;
+    document.documentElement.style.setProperty("--brush-paint", paint);
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'><g transform='rotate(45 18 18)'><rect x='15.5' y='-6' width='5' height='16' rx='1.5' fill='#c98a4b' stroke='#6b3e1a' stroke-width='.6'/><rect x='15' y='9' width='6' height='7' fill='#d9dadf' stroke='#6f7178' stroke-width='.6'/><path d='M15 16h6c.4 6-1 12-3 17-2-5-3.4-11-3-17z' fill='#3a2a1d'/><path d='M15.6 24c.6 3 1.3 6 2.4 9 1.1-3 1.8-6 2.4-9z' fill='${paint}' stroke='rgba(0,0,0,.35)' stroke-width='.5'/></g></svg>`;
+    const url = `url("data:image/svg+xml,${encodeURIComponent(svg)}") 7 29, crosshair`;
+    if (canvas.current) canvas.current.style.cursor = url;
+  }, [color, active]);
+
   const at = (e: React.PointerEvent): Pt => [e.clientX + window.scrollX, e.clientY + window.scrollY];
 
   return (

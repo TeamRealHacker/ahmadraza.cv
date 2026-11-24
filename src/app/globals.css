@@ -33,6 +33,7 @@
   /* cover blobs */
   --c1: #ffb38a; --c2: #b9a6ff; --c3: #8fd3ff; --c4: #ff9fcf; --c5: #ffe08a;
   --cover-o: .95;
+  --brush-paint: #ff5a5f;
 
   /* Legacy names still read by the admin console and vault styles. */
   --sky-ambient: var(--accent);
@@ -89,9 +90,8 @@ body {
   font-feature-settings: "ss01", "cv11";
   overflow-x: clip;
 }
-html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
-  transition: background-color .5s var(--ease), color .5s var(--ease), border-color .5s var(--ease), fill .5s var(--ease), box-shadow .5s var(--ease) !important;
-}
+/* theme flips instantly: freeze every transition for the one frame the class changes */
+html.no-tx *, html.no-tx *::before, html.no-tx *::after { transition: none !important; }
 ::selection { background: color-mix(in oklab, var(--accent) 22%, transparent); }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
@@ -453,74 +453,129 @@ a.row:hover .row-title { color: var(--accent); }
 .card-s { display: block; font-size: 11.5px; color: var(--muted); margin: 0 2px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ======================================================================
-   DOCK — floating, magnifies on hover
+   DOCK — glass pill, spring magnification (transform only), active dot
    ====================================================================== */
 .dock {
-  position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 75;
+  position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 75;
   transform: translateX(-50%);
-  display: flex; align-items: flex-end; gap: 6px; padding: 7px;
-  border-radius: 22px;
-  background: color-mix(in oklab, var(--card) 72%, transparent);
-  -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px);
-  border: 1px solid var(--line);
-  box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 12px 40px -12px rgba(0,0,0,.28);
+  display: flex; align-items: flex-end; gap: 4px; padding: 6px;
+  border-radius: 24px; contain: layout style;
+  background: color-mix(in oklab, var(--card) 66%, transparent);
+  -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px);
+  border: 1px solid color-mix(in oklab, var(--fg) 9%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.55),
+    0 1px 2px rgba(0,0,0,.06),
+    0 18px 40px -18px rgba(0,0,0,.35);
 }
-.dark .dock { box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 12px 40px -12px rgba(0,0,0,.8); }
+.dark .dock {
+  background: color-mix(in oklab, #1a1a1d 70%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 1px 2px rgba(0,0,0,.5), 0 20px 50px -18px rgba(0,0,0,.9);
+}
 .dock-item {
-  --m: 1; position: relative; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
-  color: var(--fg); background: var(--surface); border: 1px solid var(--line); cursor: pointer; padding: 0;
-  transform: translateY(calc((var(--m) - 1) * -14px)) scale(var(--m)); transform-origin: 50% 100%;
-  margin-inline: calc((var(--m) - 1) * 10px);
-  transition: transform .18s var(--ease), margin .18s var(--ease), background-color .2s, color .2s;
+  position: relative; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+  color: color-mix(in oklab, var(--fg) 72%, transparent); cursor: pointer; padding: 0;
+  transform-origin: 50% 100%; will-change: transform;
+  transition: color .18s var(--ease), background-color .18s var(--ease);
   -webkit-tap-highlight-color: transparent;
 }
-.dock-item svg { width: 19px; height: 19px; }
-.dock-item:active { transform: translateY(calc((var(--m) - 1) * -14px)) scale(calc(var(--m) * .92)); }
-.dock-item[aria-current="page"]::after, .dock-item[aria-pressed="true"]::after {
-  content: ""; position: absolute; bottom: -5px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%;
-  background: var(--fg); opacity: .55;
+.dock-item::before { /* soft plate behind each icon */
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--fg) 5%, transparent), color-mix(in oklab, var(--fg) 2%, transparent));
+  opacity: 0; transition: opacity .18s var(--ease);
 }
-.dock-item[aria-pressed="true"] { color: var(--accent); }
+.dock-item:hover { color: var(--fg); }
+.dock-item:hover::before, .dock-item[aria-current="page"]::before { opacity: 1; }
+.dock-item[aria-current="page"] { color: var(--fg); }
+.dock-item svg { position: relative; width: 20px; height: 20px; stroke-width: 1.6; }
+.dock-item:active svg { transform: scale(.9); transition: transform .08s; }
+.dock-item[aria-current="page"]::after {
+  content: ""; position: absolute; bottom: -3px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%;
+  background: var(--fg); opacity: .7;
+}
 .dock-tip {
-  position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%) translateY(4px);
-  font-size: 12px; white-space: nowrap; padding: 4px 9px; border-radius: 8px; pointer-events: none; opacity: 0;
-  background: var(--fg); color: var(--bg); transition: opacity .15s, transform .2s var(--ease);
+  position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translate(-50%, 4px) scale(.96);
+  font-size: 12px; font-weight: 500; letter-spacing: .01em; white-space: nowrap; padding: 4px 9px; border-radius: 8px; pointer-events: none; opacity: 0;
+  background: var(--fg); color: var(--bg); transition: opacity .14s var(--ease), transform .2s var(--ease);
+  box-shadow: 0 6px 16px -6px rgba(0,0,0,.35);
 }
-.dock-item:hover .dock-tip, .dock-item:focus-visible .dock-tip { opacity: 1; transform: translateX(-50%); }
-.dock-sep { width: 1px; align-self: stretch; margin: 6px 3px; background: var(--line-strong); }
+.dock-item:hover .dock-tip, .dock-item:focus-visible .dock-tip { opacity: 1; transform: translate(-50%, 0) scale(1); }
 @media (hover: none) { .dock-tip { display: none; } }
+@media (max-width: 480px) { .dock-item { width: 46px; height: 46px; } }
 
 /* ======================================================================
-   BULB — hanging light, pull cord switches the theme
+   BULB — glass, socket, filament glow, light cast, spring pull chain
    ====================================================================== */
 .bulb {
-  position: fixed; top: 0; right: clamp(16px, 5vw, 56px); z-index: 55; width: 40px;
+  position: fixed; top: 0; right: clamp(18px, 6vw, 72px); z-index: 55; width: 60px;
   display: flex; flex-direction: column; align-items: center; pointer-events: none;
 }
-.bulb-wire { width: 1.5px; height: 34px; background: linear-gradient(var(--line-strong), color-mix(in oklab, var(--fg) 40%, transparent)); }
-.bulb-svg { width: 34px; height: 50px; overflow: visible; transform-origin: 50% 0; animation: sway 7s ease-in-out infinite; }
-@keyframes sway { 0%, 100% { transform: rotate(1.6deg); } 50% { transform: rotate(-1.6deg); } }
-.bulb-glass { fill: color-mix(in oklab, var(--fg) 8%, var(--bg)); stroke: color-mix(in oklab, var(--fg) 30%, transparent); stroke-width: 1; transition: fill .4s; }
-.bulb-fil { stroke: color-mix(in oklab, var(--fg) 45%, transparent); fill: none; stroke-width: 1.1; transition: stroke .4s; }
-.bulb-cap { fill: color-mix(in oklab, var(--fg) 55%, var(--bg)); }
-.bulb-halo { opacity: 0; transition: opacity .5s var(--ease); }
-html:not(.dark) .bulb-glass { fill: #fff6d6; stroke: #f2cf6b; }
-html:not(.dark) .bulb-fil { stroke: #ff9f1a; }
-html:not(.dark) .bulb-halo { opacity: 1; }
-.bulb-cord {
-  pointer-events: auto; position: relative; margin-top: -2px; width: 34px; height: 64px; border: 0; padding: 0;
+.bulb-lamp { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; will-change: transform; }
+.bulb-wire { width: 1.5px; height: 46px; background: linear-gradient(color-mix(in oklab, var(--fg) 20%, transparent), color-mix(in oklab, var(--fg) 55%, transparent)); }
+.bulb-svg { width: 48px; height: 77px; overflow: visible; margin-top: -1px; }
+.bulb-glass-on, .bulb-fil-glow { opacity: 0; transition: opacity .35s var(--ease); }
+.bulb-rim { stroke: color-mix(in oklab, var(--fg) 28%, transparent); }
+.bulb-stem { stroke: color-mix(in oklab, var(--fg) 35%, transparent); }
+.bulb-fil { stroke: color-mix(in oklab, var(--fg) 50%, transparent); transition: stroke .3s var(--ease); }
+.bulb-fil-glow { stroke: #ffb238; }
+.bulb[data-lit="1"] .bulb-glass-on { opacity: 1; }
+.bulb[data-lit="1"] .bulb-fil-glow { opacity: 1; }
+.bulb[data-lit="1"] .bulb-fil { stroke: #fff4c9; }
+.bulb[data-lit="1"] .bulb-rim { stroke: rgba(226,160,60,.55); }
+.bulb[data-lit="1"] .bulb-svg { filter: drop-shadow(0 0 14px rgba(255,190,80,.55)) drop-shadow(0 6px 28px rgba(255,170,60,.35)); }
+.bulb-svg { transition: filter .35s var(--ease); }
+.bulb-cast { /* warm pool of light under the bulb, opacity only */
+  position: absolute; top: 40px; left: 50%; width: 520px; height: 520px; margin-left: -260px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255,200,110,.22), rgba(255,200,110,.07) 45%, transparent 70%);
+  opacity: 0; transition: opacity .45s var(--ease); z-index: -1;
+}
+.bulb[data-lit="1"] .bulb-cast { opacity: 1; }
+.bulb-chain {
+  --pull: 0px;
+  pointer-events: auto; position: relative; margin-top: -10px; margin-left: 20px; width: 28px; height: 72px; border: 0; padding: 0;
   background: none; cursor: grab; touch-action: none; display: flex; flex-direction: column; align-items: center;
   -webkit-tap-highlight-color: transparent;
 }
-.bulb-cord:active { cursor: grabbing; }
-.bulb-string { width: 1px; height: calc(40px + var(--pull, 0px)); background: color-mix(in oklab, var(--fg) 45%, transparent); transition: height .45s var(--spring); }
-.bulb-cord.is-dragging .bulb-string { transition: none; }
-.bulb-knob {
-  width: 9px; height: 14px; border-radius: 5px; margin-top: -1px;
-  background: linear-gradient(90deg, #c9a36b, #f1d9a8 45%, #a7804a);
-  box-shadow: 0 2px 3px rgba(0,0,0,.25);
+.bulb-chain:active { cursor: grabbing; }
+.bulb-string {
+  width: 1px; height: 46px; transform-origin: 50% 0; transform: scaleY(calc(1 + var(--pull) / 46px));
+  background: repeating-linear-gradient(color-mix(in oklab, var(--fg) 55%, transparent) 0 2px, color-mix(in oklab, var(--fg) 25%, transparent) 2px 3px);
 }
-@media (max-width: 640px) { .bulb { right: 12px; } .bulb-wire { height: 18px; } .bulb-svg { width: 28px; height: 42px; } }
+.bulb-bead {
+  width: 9px; height: 13px; border-radius: 45% 45% 50% 50% / 40% 40% 60% 60%; transform: translateY(var(--pull));
+  background: radial-gradient(circle at 35% 30%, #fff 0 8%, #e9eaee 20%, #9da0a8 65%, #5f6168);
+  box-shadow: 0 2px 4px rgba(0,0,0,.28);
+}
+.bulb-chain:hover .bulb-bead { box-shadow: 0 2px 4px rgba(0,0,0,.28), 0 0 0 4px color-mix(in oklab, var(--fg) 8%, transparent); }
+@media (max-width: 640px) {
+  .bulb { right: 8px; transform: scale(.8); transform-origin: 50% 0; }
+  .bulb-wire { height: 22px; }
+  .bulb-cast { width: 320px; height: 320px; margin-left: -160px; }
+}
+
+/* ======================================================================
+   BRUSH — rests on the right edge; pick it up to draw
+   ====================================================================== */
+.brush {
+  position: fixed; right: -64px; top: 56vh; z-index: 56; width: 40px; height: 220px; padding: 0; border: 0; background: none; cursor: pointer;
+  transform: rotate(-62deg); transform-origin: 50% 50%;
+  transition: transform .45s var(--spring), opacity .25s var(--ease);
+  filter: drop-shadow(-6px 8px 8px rgba(0,0,0,.22)) drop-shadow(-1px 2px 1px rgba(0,0,0,.18));
+  -webkit-tap-highlight-color: transparent;
+}
+.dark .brush { filter: drop-shadow(-6px 8px 10px rgba(0,0,0,.6)) drop-shadow(-1px 2px 1px rgba(0,0,0,.5)); }
+.brush svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.brush:hover, .brush:focus-visible { transform: translate(-14px, -4px) rotate(-54deg); }
+.brush:active { transform: translate(-10px, -2px) rotate(-56deg) scale(.98); }
+.brush.is-held { transform: translate(40px, -30px) rotate(-30deg); opacity: 0; pointer-events: none; }
+.brush-tip-label {
+  position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) rotate(62deg); font-size: 11px; font-weight: 500; color: var(--muted);
+  white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; margin-left: -46px;
+}
+.brush:hover .brush-tip-label { opacity: 1; }
+html[data-drawing] .brush { pointer-events: none; }
+@media (max-width: 640px) { .brush { right: -70px; top: auto; bottom: 120px; transform: rotate(-62deg) scale(.72); } .brush:hover { transform: rotate(-58deg) scale(.72); } .brush-tip-label { display: none; } }
+@media print { .brush, .bulb, .dock, .sound-toggle { display: none; } }
 
 /* sound toggle (top-left corner) */
 .sound-toggle {
@@ -593,34 +648,10 @@ html:not(.dark) .bulb-halo { opacity: 1; }
 }
 
 /* ======================================================================
-   PAGE TRANSITION — flowing colour sweep (+ View Transitions crossfade)
+   PAGE TRANSITION — GPU only (opacity + transform), 200 ms, no blur
    ====================================================================== */
-.sweep {
-  position: fixed; inset: -20vh -10vw; z-index: 90; pointer-events: none; opacity: 0;
-  background:
-    radial-gradient(40% 60% at 20% 50%, var(--c1), transparent 70%),
-    radial-gradient(40% 60% at 50% 40%, var(--c2), transparent 70%),
-    radial-gradient(40% 60% at 80% 55%, var(--c3), transparent 70%),
-    radial-gradient(30% 50% at 65% 70%, var(--c4), transparent 70%);
-  filter: blur(30px) saturate(1.2);
-  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 30%, #000 70%, transparent 100%);
-  mask-image: linear-gradient(to top, transparent 0%, #000 30%, #000 70%, transparent 100%);
-  transform: translate3d(0, 110%, 0);
-}
-.sweep.is-in { animation: sweepIn .3s var(--ease-io) forwards; }
-.sweep.is-out { animation: sweepOut .32s var(--ease) forwards; }
-@keyframes sweepIn { from { opacity: .0; transform: translate3d(0, 100%, 0); } to { opacity: .85; transform: translate3d(0, 0, 0); } }
-@keyframes sweepOut { from { opacity: .85; transform: translate3d(0, 0, 0); } to { opacity: 0; transform: translate3d(0, -100%, 0); } }
-::view-transition-old(root) { animation: vtOut .28s var(--ease-io) both; }
-::view-transition-new(root) { animation: vtIn .34s var(--ease) both; }
-@keyframes vtOut { to { opacity: 0; filter: blur(8px); transform: scale(.985); } }
-@keyframes vtIn { from { opacity: 0; filter: blur(8px); transform: scale(1.01); } }
-html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-html.theme-vt::view-transition-new(root) { animation: themeReveal .6s var(--ease-io) both; }
-@keyframes themeReveal { from { clip-path: circle(0 at var(--bx, 95%) var(--by, 8%)); } to { clip-path: circle(150vmax at var(--bx, 95%) var(--by, 8%)); } }
-
-.page-in { animation: pageIn .45s var(--ease) both; }
-@keyframes pageIn { from { opacity: 0; transform: translateY(6px); } }
+.page-in { animation: pageIn .22s var(--ease) both; }
+@keyframes pageIn { from { opacity: 0; transform: translate3d(0, 4px, 0); } }
 
 /* ======================================================================
    LOADER — soft, brief, never blocks paint
