@@ -104,3 +104,27 @@ offline through Miniflare's real SQLite D1 emulator.
 > `compatibility_date` is set to `2025-04-01` so the pinned Wrangler 4.86 can
 > run the Worker locally. You can bump it after upgrading Wrangler; a date in
 > the future is rejected by the local runtime.
+
+## Contact form → email
+
+`/contact` has a form (name, email, message, hidden honeypot) that posts to
+`POST /api/contact`. The route validates lengths and email format, drops
+honeypot hits, rate-limits 3 messages / 10 min per IP (in memory, per
+instance), and sends a branded HTML + text email through the Resend REST API
+(plain `fetch`, no SDK) with `reply_to` set to the visitor.
+
+| Env var | Required | Default |
+| --- | --- | --- |
+| `RESEND_API_KEY` | yes (else 503 "email isn't configured yet") | — |
+| `CONTACT_TO` | no | `ahmadrazapoor00@gmail.com` |
+| `CONTACT_FROM` | no | `Ahmad Raza <hello@ahmadraza.cv>` (domain verified in Resend) |
+
+`ahmadraza.cv` is verified in Resend, so mail goes out from
+`hello@ahmadraza.cv` and the visitor also gets a short branded auto-reply
+(reply_to → `CONTACT_TO`). Pointing `CONTACT_FROM` at `onboarding@resend.dev`
+turns the auto-reply off (that sender can only reach the account owner).
+
+- **Vercel:** Project → Settings → Environment Variables (Production + Preview).
+- **Cloudflare / OpenNext:** `npx wrangler secret put RESEND_API_KEY` (and
+  optionally `CONTACT_TO`, `CONTACT_FROM`); OpenNext exposes them on `process.env`.
+- **Local:** put them in `.env.local`.

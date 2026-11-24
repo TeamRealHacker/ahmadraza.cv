@@ -3,7 +3,7 @@
  * PK Launcher and Wispify (added 2026-11-25 from their public sites).
  * — the weaker two
  * (Knight HQ, MK Fashion Store) were removed at the owner's request.
- * #02 is Kite, the owner's Flutter + Firebase 1:1 messenger (verified
+ * Kite (last, at the owner's request 2026-11-25) is his Flutter + Firebase 1:1 messenger (verified
  * 2026-11-03 from kite_app.rar: Flutter source, Firebase backend, web admin,
  * docs screenshots; it runs in demo mode until a Firebase project is
  * connected, and its showcase video is a slideshow of its own screenshots).
@@ -51,29 +51,8 @@ export const projects: Project[] = [
     accent: "#eab308",
   },
   {
-    slug: "kite",
-    number: "02",
-    title: "Kite",
-    tagline: "1:1 messenger · Flutter + Firebase",
-    description:
-      "Kite is a light, fast one-to-one messenger for Android — chats, people, reactions, replies, themes and an admin dashboard, built with Flutter and Firebase. The video is a real recording of the app running in demo mode — splash, sign-in, chats list and a live chat with its typing indicator — until a Firebase project is connected.",
-    longDescription:
-      "Kite 2.0 is a light, fast one-to-one messenger for Android, built with Flutter and Firebase. It covers the full messenger loop: register and sign in, a chats list with pin, mute, archive and search, real-time 1:1 text and photo messaging with replies, reactions, message editing and deletion, typing indicators and read receipts, plus people search, contact profiles, block and report, light/dark themes with accent colours and wallpapers, and an in-app and web admin dashboard. The video above is a real recording of the app running in demo mode — splash, sign-in, chats list and a live chat with its typing indicator — with sample chats; server actions connect once a Firebase project is added.",
-    highlights: ["1:1 text & photo messaging", "Replies, reactions, edit & delete", "Typing indicators & read receipts", "Pin, mute, archive & chat search", "Light/dark themes & admin dashboard"],
-    image: "/images/kite-app.webp",
-    href: "",
-    stack: ["Flutter", "Firebase", "Android", "Dart"],
-    year: "2026",
-    role: "Design & Build",
-    client: "Personal project",
-    featured: true,
-    accent: "#a3e635",
-    shape: "portrait",
-    app: { os: "Android", category: "CommunicationApplication" },
-  },
-  {
     slug: "minal-enterprises",
-    number: "03",
+    number: "02",
     title: "Minal Enterprises",
     tagline: "Printing, Packaging & Finishing — Faisalabad",
     description:
@@ -92,7 +71,7 @@ export const projects: Project[] = [
   },
   {
     slug: "pk-launcher",
-    number: "04",
+    number: "03",
     title: "PK Launcher",
     tagline: "A fast, free Minecraft: Java Edition launcher",
     description:
@@ -112,7 +91,7 @@ export const projects: Project[] = [
   },
   {
     slug: "wispify",
-    number: "05",
+    number: "04",
     title: "Wispify",
     tagline: "Hold F8, say the song · Windows",
     description:
@@ -132,7 +111,7 @@ export const projects: Project[] = [
   },
   {
     slug: "realxrtts",
-    number: "06",
+    number: "05",
     title: "RealXrTTs",
     tagline: "Text to realistic speech",
     description:
@@ -151,7 +130,7 @@ export const projects: Project[] = [
   },
   {
     slug: "danger-agent-x",
-    number: "07",
+    number: "06",
     title: "Danger Agent X",
     tagline: "Real AI OSINT tool",
     description:
@@ -171,7 +150,7 @@ export const projects: Project[] = [
   },
   {
     slug: "auto-max",
-    number: "08",
+    number: "07",
     title: "Auto Max",
     tagline: "Autonomous content generator",
     description:
@@ -190,7 +169,7 @@ export const projects: Project[] = [
   },
   {
     slug: "tark-place",
-    number: "09",
+    number: "08",
     title: "Tark Place",
     tagline: "Premium e-commerce",
     description:
@@ -209,7 +188,7 @@ export const projects: Project[] = [
   },
   {
     slug: "nook",
-    number: "10",
+    number: "09",
     title: "Nook",
     tagline: "Cozy notes & deep focus · Windows",
     description:
@@ -226,6 +205,27 @@ export const projects: Project[] = [
     featured: true,
     accent: "#22c55e",
     app: { os: "Windows 10, Windows 11", category: "ProductivityApplication", free: true },
+  },
+  {
+    slug: "kite",
+    number: "10",
+    title: "Kite",
+    tagline: "1:1 messenger · Flutter + Firebase",
+    description:
+      "Kite is a light, fast one-to-one messenger for Android — chats, people, reactions, replies, themes and an admin dashboard, built with Flutter and Firebase. The video is a real recording of the app running in demo mode — splash, sign-in, chats list and a live chat with its typing indicator — until a Firebase project is connected.",
+    longDescription:
+      "Kite 2.0 is a light, fast one-to-one messenger for Android, built with Flutter and Firebase. It covers the full messenger loop: register and sign in, a chats list with pin, mute, archive and search, real-time 1:1 text and photo messaging with replies, reactions, message editing and deletion, typing indicators and read receipts, plus people search, contact profiles, block and report, light/dark themes with accent colours and wallpapers, and an in-app and web admin dashboard. The video above is a real recording of the app running in demo mode — splash, sign-in, chats list and a live chat with its typing indicator — with sample chats; server actions connect once a Firebase project is added.",
+    highlights: ["1:1 text & photo messaging", "Replies, reactions, edit & delete", "Typing indicators & read receipts", "Pin, mute, archive & chat search", "Light/dark themes & admin dashboard"],
+    image: "/images/kite-app.webp",
+    href: "",
+    stack: ["Flutter", "Firebase", "Android", "Dart"],
+    year: "2026",
+    role: "Design & Build",
+    client: "Personal project",
+    featured: true,
+    accent: "#a3e635",
+    shape: "portrait",
+    app: { os: "Android", category: "CommunicationApplication" },
   },
 ];
 

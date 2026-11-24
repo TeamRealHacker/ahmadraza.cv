@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ContactForm } from "@/components/contact-form";
 import { CopyEmail } from "@/components/copy-email";
 import { PageHead } from "@/components/page-head";
 import { SocialLinks } from "@/components/profile-bits";
@@ -21,8 +22,13 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <main id="main">
-      <PageHead crumbs={[{ name: "Contact" }]} title="Say hello" intro="Email is fastest. Tell me what you want built, roughly when, and a link to anything you like." />
-      <section className="col" aria-label="Ways to reach Ahmad">
+      <PageHead crumbs={[{ name: "Contact" }]} title="Say hello" intro="Drop a message below — it lands straight in my inbox. Tell me what you want built, roughly when, and a link to anything you like." />
+      <section className="col" aria-labelledby="form-title" id="message">
+        <h2 id="form-title" className="visually-hidden">Send a message</h2>
+        <ContactForm />
+      </section>
+      <section className="col sec" aria-label="Other ways to reach Ahmad">
+        <div className="sec-head"><h2 className="sec-title">Or email directly</h2></div>
         <a href={`mailto:${site.email}`} className="mail-big link-u">{site.email}</a>
         <p style={{ marginTop: 16 }}><CopyEmail email={site.email} /></p>
         <div className="sec"><div className="sec-head"><h2 className="sec-title">Elsewhere</h2></div><SocialLinks /></div>

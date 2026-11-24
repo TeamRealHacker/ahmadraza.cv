@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointer
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AboutIcon, HomeIcon, LifeIcon, SoundOffIcon, SoundOnIcon, WorkIcon } from "./ui-icons";
+import { AboutIcon, HomeIcon, LifeIcon, MailIcon, SoundOffIcon, SoundOnIcon, WorkIcon } from "./ui-icons";
 import { play, setSound, soundOn, SOUND_EVENT } from "@/lib/sound";
 
 /* Draw mode is only downloaded the first time someone picks up the brush. */
@@ -15,6 +15,7 @@ const DOCK = [
   { href: "/life", label: "Life", Icon: LifeIcon },
   { href: "/about", label: "About", Icon: AboutIcon },
   { href: "/experience", label: "Experience", Icon: WorkIcon },
+  { href: "/contact", label: "Contact", Icon: MailIcon },
 ] as const;
 
 const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -6,7 +6,16 @@ import { getStore } from "@/lib/storage";
  * D1 `projects` table; locally they fall back to `data/projects.json`.
  * Until the first change, the compiled seed list is used.
  */
+/** Owner's call (2026-11-25): Kite always sits last in every project list. */
+const LAST = ["kite"];
+const kiteLast = (list: Project[]) =>
+  [...list.filter((p) => !LAST.includes(p.slug)), ...list.filter((p) => LAST.includes(p.slug))];
+
 export async function getProjects(): Promise<Project[]> {
+  return kiteLast(await loadProjects());
+}
+
+async function loadProjects(): Promise<Project[]> {
   const overrides = await (await getStore()).getProjects();
   if (!overrides?.length) return SEED;
   /* Saved projects predate the optional display/schema fields: fill them in

@@ -79,6 +79,11 @@ export default async function HomePage() {
       <section className="col sec" aria-labelledby="links-title">
         <div className="sec-head"><h2 id="links-title" className="sec-title">Links</h2></div>
         <SocialLinks />
+        <Link href="/contact#message" className="msg-cta">
+          <span className="msg-cta-t">Have a project in mind?</span>
+          <span className="msg-cta-s">Send me a message — it lands straight in my inbox.</span>
+          <span className="msg-cta-go" aria-hidden="true">Write <span className="arrow">→</span></span>
+        </Link>
       </section>
 
       <script

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHead } from "@/components/page-head";
@@ -28,15 +29,40 @@ export default async function WorkPage() {
       <PageHead crumbs={[{ name: "Work" }]} title="Work" intro={`${all.length} projects — my own apps, AI tools and sites for clients.`} />
       <section className="col" aria-label="Projects">
         <ul className="grid-work">
-          {all.map((p, n) => (
-            <li key={p.slug} data-reveal>
-              <Link href={`/work/${p.slug}`} className="wcard">
-                <span className="wcard-img"><Image src={p.image} alt={`${p.title} — ${p.tagline}`} fill sizes="(max-width: 560px) 92vw, 320px" priority={n < 2} /></span>
-                <h2 className="wcard-t">{p.title}</h2>
-                <p className="wcard-s">{p.tagline}</p>
-              </Link>
-            </li>
-          ))}
+          {all.map((p, n) => {
+            const shape = p.shape ?? "landscape";
+            return (
+              <li key={p.slug} data-reveal className="wcard-li">
+                <Link href={`/work/${p.slug}`} className="wcard" style={{ "--accent": p.accent } as CSSProperties}>
+                  <span className={`wcard-img wcard-img--${shape}`}>
+                    {shape !== "landscape" ? (
+                      <Image src={p.image} alt="" aria-hidden="true" fill sizes="200px" className="wcard-bg" />
+                    ) : null}
+                    <Image
+                      src={p.image}
+                      alt={`${p.title} — ${p.tagline}`}
+                      fill
+                      sizes="(max-width: 640px) 92vw, 340px"
+                      priority={n < 2}
+                      className="wcard-pic"
+                    />
+                    <span className="wcard-num" aria-hidden="true">{p.number}</span>
+                  </span>
+                  <div className="wcard-body">
+                    <div className="wcard-row">
+                      <h2 className="wcard-t">{p.title}</h2>
+                      <span className="wcard-year">{p.year}</span>
+                    </div>
+                    <span className="wcard-s">{p.tagline}</span>
+                    <span className="wcard-tags">
+                      {p.stack.slice(0, 3).map((t) => <span key={t} className="tag">{t}</span>)}
+                    </span>
+                    <span className="wcard-cta">Case study <span className="arrow" aria-hidden="true">→</span></span>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </section>
       <script

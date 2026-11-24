@@ -169,3 +169,27 @@ Original extras still working without Postgres: crown cursor, right-click quick 
 - To attach a recording to a project, add its file under `public/videos/` and an entry in `src/data/project-videos.ts` (`slug` must match the project). Re-record project clips the same way against their live URLs / case-study routes. Recordings autoplay wherever their slug appears; projects without one keep a static screenshot.
 - Storage backend: see `CLOUDFLARE.md`. Locally, delete `data/*.json` to reset. `npm run db:verify` must stay green if you change the D1 SQL in `src/lib/storage.ts` or `db/schema.sql`.
 - The hidden door path lives in `VAULT_PATH` (`src/lib/vault.ts`). Changing it also means updating `robots.txt`, `llms.txt`, `.well-known/ar-vault.json`, the `<meta name="ar-vault">` tag and `HIDDEN_ROUTES` in `src/data/audit.ts`.
+
+## Contact form → email
+
+`/contact` has a form (name, email, message, hidden honeypot) that posts to
+`POST /api/contact`. The route validates lengths and email format, drops
+honeypot hits, rate-limits 3 messages / 10 min per IP (in memory, per
+instance), and sends a branded HTML + text email through the Resend REST API
+(plain `fetch`, no SDK) with `reply_to` set to the visitor.
+
+| Env var | Required | Default |
+| --- | --- | --- |
+| `RESEND_API_KEY` | yes (else 503 "email isn't configured yet") | — |
+| `CONTACT_TO` | no | `ahmadrazapoor00@gmail.com` |
+| `CONTACT_FROM` | no | `Ahmad Raza <hello@ahmadraza.cv>` (domain verified in Resend) |
+
+`ahmadraza.cv` is verified in Resend, so mail goes out from
+`hello@ahmadraza.cv` and the visitor also gets a short branded auto-reply
+(reply_to → `CONTACT_TO`). Pointing `CONTACT_FROM` at `onboarding@resend.dev`
+turns the auto-reply off (that sender can only reach the account owner).
+
+- **Vercel:** Project → Settings → Environment Variables (Production + Preview).
+- **Cloudflare / OpenNext:** `npx wrangler secret put RESEND_API_KEY` (and
+  optionally `CONTACT_TO`, `CONTACT_FROM`); OpenNext exposes them on `process.env`.
+- **Local:** put them in `.env.local`.
