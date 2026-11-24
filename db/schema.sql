@@ -26,3 +26,13 @@ CREATE TABLE IF NOT EXISTS counters (
 );
 
 INSERT OR IGNORE INTO counters (name, value) VALUES ('visitors', 20);
+
+-- One row per visitor reaction (Life posts and the About page). The voter is
+-- a salted hash of an anonymous cookie id, never an IP or a name.
+CREATE TABLE IF NOT EXISTS reactions (
+  target      TEXT NOT NULL,
+  emoji       TEXT NOT NULL,
+  voter       TEXT NOT NULL,
+  created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (target, emoji, voter)
+);

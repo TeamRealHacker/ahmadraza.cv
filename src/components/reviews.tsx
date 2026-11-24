@@ -51,10 +51,10 @@ export function Reviews() {
   if (!reviews.length && !isAdmin) return null;
 
   return (
-    <section className="section wrap" aria-labelledby="reviews-title">
-      <div className="section-head">
-        <h2 id="reviews-title" className="section-title">Kind <em>words</em></h2>
-        {isAdmin ? <a href="/admin#reviews" className="section-link link">Manage reviews →</a> : null}
+    <section className="sec" aria-labelledby="reviews-title">
+      <div className="sec-head">
+        <h2 id="reviews-title" className="sec-title">Kind words</h2>
+        {isAdmin ? <a href="/admin#reviews" className="sec-link">Manage reviews →</a> : null}
       </div>
       {reviews.length ? (
         <div className="quotes">

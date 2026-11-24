@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { WorkPlates } from "@/components/work-plates";
-import { GithubRepos } from "@/components/github-repos";
+import Image from "next/image";
+import Link from "next/link";
+import { PageHead } from "@/components/page-head";
 import { getProjects } from "@/lib/projects-store";
 import { breadcrumbs, ldJson, projectNode, webPage } from "@/lib/schema";
 import { ogImages } from "@/lib/seo";
@@ -24,19 +25,20 @@ export default async function WorkPage() {
   const all = await getProjects();
   return (
     <main id="main">
-      <header className="page-head wrap">
-        <h1 className="page-title">Work</h1>
-        <p className="page-intro">
-          {all.length} projects — <strong>my own apps</strong>, AI tools and sites for clients. Each one designed,
-          built and shipped by me.
-        </p>
-      </header>
-      <section className="wrap" aria-label="Projects">
-        <WorkPlates projects={all} headingLevel="h2" />
+      <PageHead crumbs={[{ name: "Work" }]} title="Work" intro={`${all.length} projects — my own apps, AI tools and sites for clients.`} />
+      <section className="col" aria-label="Projects">
+        <ul className="grid-work">
+          {all.map((p, n) => (
+            <li key={p.slug} data-reveal>
+              <Link href={`/work/${p.slug}`} className="wcard">
+                <span className="wcard-img"><Image src={p.image} alt={`${p.title} — ${p.tagline}`} fill sizes="(max-width: 560px) 92vw, 320px" priority={n < 2} /></span>
+                <h2 className="wcard-t">{p.title}</h2>
+                <p className="wcard-s">{p.tagline}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
-      <div className="section">
-        <GithubRepos />
-      </div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

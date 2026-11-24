@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
-import { SiteHeader } from "@/components/site-header";
+import { Chrome } from "@/components/chrome";
 import { SiteFooter } from "@/components/site-footer";
 import { Intro } from "@/components/intro";
 import { Providers } from "@/components/providers";
@@ -17,23 +17,12 @@ const sans = localFont({
   variable: "--font-geist-sans",
   weight: "100 900",
   display: "swap",
-  preload: false,
+  preload: true,
   fallback: ["ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
   adjustFontFallback: "Arial",
 });
 
-/* Instrument Serif: upright is preloaded (the h1); italic loads on use. */
-const serif = localFont({
-  src: "../fonts/instrument-serif.woff2",
-  weight: "400",
-  style: "normal",
-  variable: "--font-instrument",
-  display: "swap",
-  preload: true,
-  fallback: ["Iowan Old Style", "Times New Roman", "serif"],
-  adjustFontFallback: "Times New Roman",
-});
-
+/* Instrument Serif italic: tiny accents only, never preloaded. */
 const serifItalic = localFont({
   src: "../fonts/instrument-serif-italic.woff2",
   weight: "400",
@@ -94,23 +83,23 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f0eb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e0e0d" },
+    { media: "(prefers-color-scheme: light)", color: "#fbfbfa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0c" },
   ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable} ${serifItalic.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${serifItalic.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
         <Intro />
         <a href="#main" className="skip-link">Skip to content</a>
-        <SiteHeader />
         <Providers>{children}</Providers>
         <SiteFooter />
+        <Chrome />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: ldJson([personNode(), orgNode(), websiteNode()]) }}

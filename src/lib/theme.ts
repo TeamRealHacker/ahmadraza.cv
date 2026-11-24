@@ -30,6 +30,6 @@ if(!sessionStorage.getItem('${INTRO_KEY}')&&!matchMedia('(prefers-reduced-motion
 sessionStorage.setItem('${INTRO_KEY}','1');d.setAttribute('data-intro','');
 var done=function(){d.removeAttribute('data-intro');['keydown','pointerdown','wheel','touchstart'].forEach(function(e){removeEventListener(e,done,true)})};
 ['keydown','pointerdown','wheel','touchstart'].forEach(function(e){addEventListener(e,done,{capture:true,passive:true})});
-setTimeout(done,1150);
+setTimeout(done,1300);
 }}catch(e){}
 })();`;

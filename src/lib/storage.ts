@@ -26,7 +26,12 @@ export type Store = {
   writeBoard(state: BoardState): Promise<void>;
   readVisitors(): Promise<number>;
   nextVisitor(): Promise<number>;
+  /** Per-visitor reactions: one row per (target, emoji, voter). */
+  reactionRows(targets: string[]): Promise<ReactionRow[]>;
+  setReaction(target: string, emoji: string, voter: string, on: boolean): Promise<void>;
 };
+
+export type ReactionRow = { target: string; emoji: string; voter: string };
 
 type Row = Record<string, unknown>;
 type BoundStatement = {
@@ -125,6 +130,13 @@ const SCHEMA = [
      value INTEGER NOT NULL DEFAULT 0
    )`,
   `INSERT OR IGNORE INTO counters (name, value) VALUES ('visitors', 20)`,
+  `CREATE TABLE IF NOT EXISTS reactions (
+     target TEXT NOT NULL,
+     emoji TEXT NOT NULL,
+     voter TEXT NOT NULL,
+     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+     PRIMARY KEY (target, emoji, voter)
+   )`,
 ];
 
 let clientPromise: Promise<D1Client | null> | undefined;
@@ -207,10 +219,31 @@ class D1Store implements Store {
     );
     return Number(rows[0]?.value ?? 21) || 21;
   }
+
+  async reactionRows(targets: string[]): Promise<ReactionRow[]> {
+    if (!targets.length) return [];
+    const marks = targets.map(() => "?").join(",");
+    return this.db.query<ReactionRow>(
+      `SELECT target, emoji, voter FROM reactions WHERE target IN (${marks})`,
+      targets,
+    );
+  }
+
+  async setReaction(target: string, emoji: string, voter: string, on: boolean): Promise<void> {
+    if (on) {
+      await this.db.exec(
+        `INSERT OR IGNORE INTO reactions (target, emoji, voter, created_at) VALUES (?, ?, ?, ?)`,
+        [target, emoji, voter, new Date().toISOString()],
+      );
+    } else {
+      await this.db.exec(`DELETE FROM reactions WHERE target = ? AND emoji = ? AND voter = ?`, [target, emoji, voter]);
+    }
+  }
 }
 
 const BOARD_FILE = "board.json";
 const VISITOR_FILE = "visitors.json";
+const REACTIONS_FILE = "reactions.json";
 
 class JsonStore implements Store {
   readonly kind = "local-json" as const;
@@ -268,6 +301,26 @@ class JsonStore implements Store {
     const count = (await this.readVisitors()) + 1;
     await this.write(VISITOR_FILE, { count });
     return count;
+  }
+
+  private async allReactions(): Promise<ReactionRow[]> {
+    try {
+      const parsed = JSON.parse(await this.read(REACTIONS_FILE)) as unknown;
+      return Array.isArray(parsed) ? (parsed as ReactionRow[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  async reactionRows(targets: string[]): Promise<ReactionRow[]> {
+    const set = new Set(targets);
+    return (await this.allReactions()).filter((r) => set.has(r.target));
+  }
+
+  async setReaction(target: string, emoji: string, voter: string, on: boolean): Promise<void> {
+    const rows = (await this.allReactions()).filter((r) => !(r.target === target && r.emoji === emoji && r.voter === voter));
+    if (on) rows.push({ target, emoji, voter });
+    await this.write(REACTIONS_FILE, rows);
   }
 }
 

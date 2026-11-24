@@ -1,8 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
-import { HeroSky } from "@/components/hero-sky";
-import { WorkIndex, WorkPlates } from "@/components/work-plates";
+import { CvButton } from "@/components/cv-button";
+import { Projector } from "@/components/projector";
 import { Reviews } from "@/components/reviews";
-import { ContactBlock } from "@/components/contact-block";
+import { Cover, SocialLinks } from "@/components/profile-bits";
+import { LinkIcon, PinIcon } from "@/components/ui-icons";
 import { site } from "@/data/site";
 import { EXPERIENCE } from "@/data/experience";
 import { getProjects } from "@/lib/projects-store";
@@ -11,95 +13,73 @@ import { ldJson, profilePage, projectNode } from "@/lib/schema";
 /* Projects can be published from the admin console at runtime. */
 export const revalidate = 3600;
 
-const FEATURED = 5;
-
 export default async function HomePage() {
   const all = await getProjects();
-  const featured = all.slice(0, FEATURED);
-  const more = all.slice(FEATURED);
 
   return (
     <main id="main">
-      <HeroSky>
-        <h1 id="hero-title" className="hx-name">
-          <span className="hx-line"><span>Ahmad</span></span>{" "}
-          <span className="hx-line"><span>Raza</span></span>
-        </h1>
-        <p className="hx-aka">
-          <b>MrReal</b> · RealMrHacker · founder of <b>Team RealHackers</b>
+      <Cover />
+
+      <header className="col profile">
+        <div className="profile-top">
+          <div className="avatar">
+            <Image src="/images/avatar.webp" alt="Ahmad Raza (MrReal) profile picture" width={224} height={224} sizes="112px" priority fetchPriority="high" />
+          </div>
+          <CvButton />
+        </div>
+        <h1 className="profile-name">Ahmad Raza</h1>
+        <p className="profile-handle">@MrReal · Team RealHackers</p>
+        <p className="profile-bio">
+          Developer &amp; designer. I build websites, apps and AI tools — and ship my own software like
+          PK Launcher, Wispify and Nook.
         </p>
-        <p className="hx-lede">
-          Developer and designer from {site.location}. I build websites, apps and AI tools — plus the logos,
-          thumbnails and edits around them — and ship my own software like PK Launcher, Wispify and Nook.
+        <p className="profile-meta">
+          <span><PinIcon /> {site.location}</span>
+          <a href={site.org.url} target="_blank" rel="noopener noreferrer"><LinkIcon /> realhackers.pages.dev</a>
         </p>
-        <div className="hx-actions">
-          <a href="#work" className="hx-btn">
-            See the work <span className="arrow" aria-hidden="true">↓</span>
-          </a>
-          <Link href="/contact" className="hx-link link-u">Start a project</Link>
+        <div className="profile-actions">
+          <Link href="/contact" className="btn btn-solid">Say hello</Link>
+          <Link href="/work" className="btn">See work</Link>
         </div>
-      </HeroSky>
+      </header>
 
-      <section id="work" className="section wrap" aria-labelledby="work-title">
-        <div className="section-head">
-          <h2 id="work-title" className="section-title">Selected <em>work</em></h2>
-          <Link href="/work" className="section-link link">
-            All {all.length} projects <span className="arrow" aria-hidden="true">→</span>
-          </Link>
-        </div>
-        <WorkPlates projects={featured} />
-        {more.length ? (
-          <div style={{ marginTop: "clamp(72px, 9vw, 128px)" }}>
-            <h3 className="visually-hidden">More work</h3>
-            <WorkIndex projects={more} />
-          </div>
-        ) : null}
+      <div className="col sec">
+        <Projector reels={all.map((p) => ({ slug: p.slug, title: p.title, tagline: p.tagline, image: p.image, shape: p.shape }))} />
+      </div>
+
+      <section className="col sec" aria-labelledby="do-title">
+        <div className="sec-head"><h2 id="do-title" className="sec-title">What I do</h2></div>
+        <ul className="rows">
+          {site.services.map((s) => (
+            <li key={s.title} className="row" data-reveal>
+              <span className="row-title">{s.title}</span>
+              <span className="row-note">{s.note}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section className="section wrap" aria-labelledby="services-title">
-        <div className="split">
-          <div className="split-aside">
-            <h2 id="services-title" className="section-title">What I <em>do</em></h2>
-            <p>
-              Through Team RealHackers I take on client work end to end — from the first sketch to the
-              shipped thing.
-            </p>
-          </div>
-          <ul className="rows">
-            {site.services.map((s) => (
-              <li key={s.title} className="row" data-reveal>
-                <span className="row-title">{s.title}</span>
-                <span className="row-note">{s.note}</span>
-              </li>
-            ))}
-          </ul>
+      <section className="col sec" aria-labelledby="exp-title">
+        <div className="sec-head">
+          <h2 id="exp-title" className="sec-title">Experience</h2>
+          <Link href="/experience" className="sec-link">More <span className="arrow" aria-hidden="true">→</span></Link>
         </div>
+        <ul className="rows">
+          {EXPERIENCE.map((e) => (
+            <li key={e.org} className="row" data-reveal>
+              <span className="row-title">{e.org}</span>
+              <span className="row-note">{e.period ?? e.sector ?? "Worked with"}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section className="section wrap" aria-labelledby="exp-title">
-        <div className="split">
-          <div className="split-aside">
-            <h2 id="exp-title" className="section-title">Where I&apos;ve <em>worked</em></h2>
-            <p>
-              <Link href="/experience" className="link-u">Full experience</Link>
-            </p>
-          </div>
-          <ul className="rows">
-            {EXPERIENCE.map((e) => (
-              <li key={e.org} className="row" data-reveal>
-                <span className="row-title">{e.org}</span>
-                <span className="row-note">
-                  {e.role !== "Worked with" ? `${e.role}${e.period ? `, ${e.period}` : ""}` : e.note.replace(/\.$/, "")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div className="col"><Reviews /></div>
+
+      <section className="col sec" aria-labelledby="links-title">
+        <div className="sec-head"><h2 id="links-title" className="sec-title">Links</h2></div>
+        <SocialLinks />
       </section>
-
-      <Reviews />
-
-      <ContactBlock />
 
       <script
         type="application/ld+json"
@@ -108,8 +88,8 @@ export default async function HomePage() {
             profilePage("/", site.title, site.description),
             {
               "@type": "ItemList",
-              name: "Selected work by Ahmad Raza",
-              itemListElement: all.map((p, i) => ({ "@type": "ListItem", position: i + 1, item: projectNode(p) })),
+              name: "Projects by Ahmad Raza",
+              itemListElement: all.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${site.url}/work/${p.slug}`, item: projectNode(p) })),
             },
           ]),
         }}

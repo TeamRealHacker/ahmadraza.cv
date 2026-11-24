@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { addPost, applyReaction, readBoard, removePost } from "@/lib/board";
+import { addPost, readBoard, removePost } from "@/lib/board";
 import { isAdminRequest } from "@/lib/admin-session";
 
 export const dynamic = "force-dynamic";
@@ -16,9 +16,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
+  /* Anonymous ±1 reactions were replaced by /api/react (one per visitor). */
   if (body.action === "react") {
-    const state = await applyReaction(String(body.postId ?? ""), String(body.emoji ?? ""), Number(body.delta));
-    return state ? NextResponse.json(state) : NextResponse.json({ error: "Invalid reaction" }, { status: 400 });
+    return NextResponse.json({ error: "Moved to /api/react" }, { status: 410 });
   }
 
   /* Posting and deleting moments is admin-only. The Life wall composer is
