@@ -501,7 +501,7 @@ a.row:hover .row-title { color: var(--accent); }
 .showcase.is-open .card { opacity: 1; transform: none; }
 .card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
 .card[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent); }
-.card-img { position: relative; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: var(--surface); }
+.card-img { display: block; position: relative; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: var(--surface); }
 .card-img img { object-fit: cover; }
 .card-t { display: block; font-size: 13px; font-weight: 550; margin: 7px 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-s { display: block; font-size: 11.5px; color: var(--muted); margin: 0 2px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -879,9 +879,9 @@ html[data-intro] .intro {
     transition: opacity .8s var(--ease), transform .9s var(--ease);
     transition-delay: var(--rd, 0ms);
   }
-  html.rv [data-rv].in { opacity: 1; transform: none; }
+  html.rv [data-rv][data-in] { opacity: 1; transform: none; }
   html.rv .row[data-rv] { transform: translate3d(0, 10px, 0); }
-  html.rv .row[data-rv].in { transform: none; }
+  html.rv .row[data-rv][data-in] { transform: none; }
 
   .cover { animation: coverIn 1.4s var(--ease) both; }
   @keyframes coverIn { from { opacity: 0; transform: scale(1.04); } }

@@ -337,7 +337,7 @@ export function Chrome() {
       const els = Array.from(document.querySelectorAll<HTMLElement>(REVEAL)).filter((el) => !el.dataset.rv);
       const count = new Map<Element | null, number>();
       io = new IntersectionObserver((entries) => {
-        for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io?.unobserve(e.target); }
+        for (const e of entries) if (e.isIntersecting) { (e.target as HTMLElement).dataset.in = ""; io?.unobserve(e.target); }
       }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
       for (const el of els) {
         const n = count.get(el.parentElement) ?? 0;
