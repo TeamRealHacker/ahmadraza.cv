@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Star } from "lucide-react";
 import { site } from "@/data/site";
 
 type Repo = {
@@ -48,83 +47,44 @@ export function GithubRepos() {
     return () => { cancelled = true; };
   }, []);
 
-  if (!repos) {
-    return (
-      <section aria-label="Open source on GitHub" aria-busy="true" className="mx-auto max-w-5xl px-5 py-10 sm:px-8" data-reveal>
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <div className="w-full max-w-xs">
-            <div className="skeleton h-6 w-2/3" />
-            <div className="mt-2 skeleton h-4 w-full" />
-          </div>
-          <div className="skeleton h-8 w-24 shrink-0 rounded-full" />
-        </div>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <li key={i} className="rounded-2xl border border-line bg-card px-5 py-4" aria-hidden="true">
-              <div className="skeleton h-5 w-1/2" />
-              <div className="mt-3 skeleton h-4 w-full" />
-              <div className="mt-2 skeleton h-4 w-2/3" />
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 text-center text-xs text-muted">Loading repositories…</p>
-      </section>
-    );
-  }
-
-  if (repos.length === 0) {
-    return (
-      <section aria-labelledby="github-repos-title" className="mx-auto max-w-5xl px-5 py-10 sm:px-8" data-reveal>
-        <h2 id="github-repos-title" className="text-xl font-semibold">Open source on GitHub</h2>
-        <p className="mt-2 text-sm text-muted">No public repositories to show right now — try the profile instead.</p>
-        <a href={`https://github.com/${site.handle}`} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 rounded-full border border-line px-3 py-1.5 text-xs hover:bg-fg/[0.07]">
-          @{site.handle} <ArrowUpRight size={12} />
-        </a>
-      </section>
-    );
-  }
-
   return (
-    <section aria-labelledby="github-repos-title" className="mx-auto max-w-5xl px-5 py-10 sm:px-8" data-reveal>
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <div>
-          <h2 id="github-repos-title" className="text-xl font-semibold">Open source on GitHub</h2>
-          <p className="text-sm text-muted">
-            {usingFallback
-              ? "Live list unavailable right now — showing a verified snapshot."
-              : "Top repositories by stars."}
+    <section aria-labelledby="github-repos-title" className="wrap" aria-busy={!repos}>
+      <div className="split">
+        <div className="split-aside">
+          <h2 id="github-repos-title" className="section-title">Open <em>source</em></h2>
+          <p>
+            Code I publish on GitHub as{" "}
+            <a href={`https://github.com/${site.handle}`} target="_blank" rel="me noopener noreferrer" className="link-u">@{site.handle}</a>.
+            {usingFallback ? " Live data is unavailable right now, so this is a saved list." : ""}
           </p>
         </div>
-        <a
-          href={`https://github.com/${site.handle}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line px-3 py-1.5 text-xs transition-colors hover:bg-fg/[0.07]"
-        >
-          @{site.handle} <ArrowUpRight size={12} />
-        </a>
-      </div>
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {repos.map((repo) => (
-          <li key={repo.name} className="rounded-2xl border border-line bg-card px-5 py-4">
-            {repo.html_url ? (
-              <a href={repo.html_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium hover:underline">
-                {repo.name} <ArrowUpRight size={13} />
-              </a>
+        <ul className="rows">
+          {(repos ?? Array.from({ length: 4 }, () => null)).map((repo, i) =>
+            repo ? (
+              <li key={repo.name} className="row">
+                <span className="row-title">
+                  <a href={repo.html_url ?? `https://github.com/${site.handle}`} target="_blank" rel="noopener noreferrer" className="link">
+                    {repo.name} <span className="arrow arrow-ne" aria-hidden="true">↗</span>
+                  </a>
+                </span>
+                <span className="row-note">
+                  {repo.description ?? "—"}
+                  {repo.language || typeof repo.stars === "number" ? (
+                    <span style={{ display: "block", fontSize: 13, marginTop: 4 }}>
+                      {[repo.language, typeof repo.stars === "number" ? `★ ${repo.stars}` : null].filter(Boolean).join(" · ")}
+                    </span>
+                  ) : null}
+                </span>
+              </li>
             ) : (
-              <span className="font-medium">{repo.name}</span>
-            )}
-            {repo.description && <p className="mt-1 text-sm text-muted">{repo.description}</p>}
-            <p className="mt-2 flex flex-wrap gap-3 text-xs text-muted">
-              {repo.language && <span>{repo.language}</span>}
-              {repo.stars !== null && (
-                <span className="inline-flex items-center gap-1"><Star size={12} /> {repo.stars}</span>
-              )}
-              {repo.updated_at && <span>Updated {new Date(repo.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>}
-            </p>
-          </li>
-        ))}
-      </ul>
+              <li key={i} className="row" aria-hidden="true">
+                <span className="skeleton" style={{ height: 22, width: "60%" }} />
+                <span className="skeleton" style={{ height: 18, width: "90%" }} />
+              </li>
+            ),
+          )}
+        </ul>
+      </div>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { VaultGate } from "@/components/vault-gate";
+import "../../legacy.css";
 
 export const metadata: Metadata = {
   title: "Restricted",

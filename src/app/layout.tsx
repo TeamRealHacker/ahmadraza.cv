@@ -1,88 +1,120 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
-import { GeistSans } from "geist/font/sans";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { Intro } from "@/components/intro";
 import { Providers } from "@/components/providers";
-import { MenuNotch } from "@/components/menu-notch";
 import { themeInitScript } from "@/lib/theme";
 import { site } from "@/data/site";
+import { ldJson, orgNode, personNode, websiteNode } from "@/lib/schema";
 import "./globals.css";
+import { ogImages } from "@/lib/seo";
 
-const pixel = localFont({
-  src: "../fonts/pixelify.woff2",
-  variable: "--font-pixelify",
-  weight: "400 700",
+/* Geist, subset to Latin (70 KB → 25 KB). */
+const sans = localFont({
+  src: "../fonts/geist-latin.woff2",
+  variable: "--font-geist-sans",
+  weight: "100 900",
   display: "swap",
-  preload: true,
+  preload: false,
+  fallback: ["ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
+  adjustFontFallback: "Arial",
 });
 
-const hand = localFont({
-  src: "../fonts/handwriting.woff2",
-  variable: "--font-hand",
-  weight: "600",
+/* Instrument Serif: upright is preloaded (the h1); italic loads on use. */
+const serif = localFont({
+  src: "../fonts/instrument-serif.woff2",
+  weight: "400",
+  style: "normal",
+  variable: "--font-instrument",
   display: "swap",
+  preload: true,
+  fallback: ["Iowan Old Style", "Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
+});
+
+const serifItalic = localFont({
+  src: "../fonts/instrument-serif-italic.woff2",
+  weight: "400",
+  style: "italic",
+  variable: "--font-instrument-italic",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: site.title, template: `%s — ${site.name}` },
+  title: { default: site.title, template: `%s — Ahmad Raza` },
   description: site.description,
-  applicationName: site.name,
+  applicationName: "Ahmad Raza",
   authors: [{ name: site.name, url: site.url }],
   creator: site.name,
-  keywords: [
-    "Ahmad Raza", "MrRealORG", "portfolio", "developer", "designer", "RealHackers",
-    "Next.js", "React", "AI tools", "web developer", "Faisalabad", "Python", "automation",
-    "NookNook", "free-ui", "Kanso UI", "GTA-REAL", "Tide Island", "dotnote",
-    "CenterFace AI", "Kite", "open source", "GitHub",
-  ],
+  publisher: site.name,
+  keywords: ["Ahmad Raza", "ahmadraza", "MrReal", "RealMrHacker", "Team RealHackers", "TeamRealHackers", "RealHackers", "RealDevs", "developer", "designer", "Faisalabad"],
   alternates: { canonical: "/" },
+  formatDetection: { telephone: false },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icons/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-96.png", sizes: "96x96", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  manifest: "/manifest.webmanifest",
   openGraph: {
-    type: "website",
+    images: ogImages("home", "Ahmad Raza — developer & designer, MrReal, Team RealHackers"),
+    type: "profile",
     url: site.url,
-    siteName: site.name,
+    siteName: "Ahmad Raza",
     title: site.title,
     description: site.description,
     locale: "en_US",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: site.title }],
+    firstName: "Ahmad",
+    lastName: "Raza",
+    username: "MrReal",
   },
   twitter: {
+    images: ogImages("home", "Ahmad Raza — developer & designer, MrReal, Team RealHackers"),
     card: "summary_large_image",
     title: site.title,
     description: site.description,
-    images: ["/opengraph-image"],
+    creator: "@MrRealORG",
   },
-  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f2ee" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0b0d" },
+    { media: "(prefers-color-scheme: light)", color: "#f2f0eb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e0d" },
   ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${pixel.variable} ${hand.variable} dark`} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${serif.variable} ${serifItalic.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-screen font-sans">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-full focus:bg-fg focus:px-4 focus:py-2 focus:text-sm focus:text-bg"
-        >
-          Skip to content
-        </a>
-        <Providers>
-          <header className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-3 sm:px-4">
-            <MenuNotch />
-          </header>
-          {children}
-        </Providers>
+      <body>
+        <Intro />
+        <a href="#main" className="skip-link">Skip to content</a>
+        <SiteHeader />
+        <Providers>{children}</Providers>
+        <SiteFooter />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: ldJson([personNode(), orgNode(), websiteNode()]) }}
+        />
       </body>
     </html>
   );

@@ -9,6 +9,7 @@ export const PUBLIC_ROUTES = [
   { path: "/work", label: "Work" },
   { path: "/life", label: "Life" },
   { path: "/experience", label: "Experience" },
+  { path: "/contact", label: "Contact" },
   ...projects.map((p) => ({ path: `/work/${p.slug}`, label: p.title })),
 ] as { path: string; label: string }[];
 
@@ -18,7 +19,7 @@ export const HIDDEN_ROUTES = [
 ] as { path: string; label: string }[];
 
 export const API_ROUTES = [
-  "/api/board", "/api/reactions", "/api/visitors", "/api/github", "/api/health", "/api/admin",
+  "/api/board", "/api/reactions", "/api/visitors", "/api/github", "/api/github-repos", "/api/reviews", "/api/health", "/api/admin",
 ];
 
 export const SITE_FACTS = {

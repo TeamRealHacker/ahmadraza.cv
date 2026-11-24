@@ -1,65 +1,119 @@
-import { ArrowUpRight } from "lucide-react";
-import { Hero } from "@/components/hero";
-import { GithubGraph } from "@/components/github-graph";
-import { ProfileHeader } from "@/components/profile-header";
-import { Projects } from "@/components/projects";
-import { GithubRepos } from "@/components/github-repos";
-import { Reviews } from "@/components/reviews";
-
 import Link from "next/link";
-import { Footer } from "@/components/footer";
+import { HeroSky } from "@/components/hero-sky";
+import { WorkIndex, WorkPlates } from "@/components/work-plates";
+import { Reviews } from "@/components/reviews";
+import { ContactBlock } from "@/components/contact-block";
 import { site } from "@/data/site";
+import { EXPERIENCE } from "@/data/experience";
 import { getProjects } from "@/lib/projects-store";
+import { ldJson, profilePage, projectNode } from "@/lib/schema";
 
 /* Projects can be published from the admin console at runtime. */
 export const revalidate = 3600;
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: site.name,
-  url: site.url,
-  alternateName: site.handle,
-  jobTitle: site.role,
-  description: site.description,
-  image: `${site.url}/images/avatar.webp`,
-  email: `mailto:${site.email}`,
-  address: { "@type": "PostalAddress", addressLocality: "Faisalabad", addressRegion: "Punjab", addressCountry: "PK" },
-  knowsAbout: [...site.skills],
-  sameAs: site.socials.filter((s) => s.href.startsWith("http")).map((s) => s.href),
-};
+const FEATURED = 5;
 
 export default async function HomePage() {
-  const allProjects = await getProjects();
+  const all = await getProjects();
+  const featured = all.slice(0, FEATURED);
+  const more = all.slice(FEATURED);
+
   return (
-    <>
-      <main id="main">
-        <Hero />
-        <div className="mx-auto max-w-5xl px-5 pt-4 sm:px-8" data-reveal>
-          <GithubGraph />
+    <main id="main">
+      <HeroSky>
+        <h1 id="hero-title" className="hx-name">
+          <span className="hx-line"><span>Ahmad</span></span>{" "}
+          <span className="hx-line"><span>Raza</span></span>
+        </h1>
+        <p className="hx-aka">
+          <b>MrReal</b> · RealMrHacker · founder of <b>Team RealHackers</b>
+        </p>
+        <p className="hx-lede">
+          Developer and designer from {site.location}. I build websites, apps and AI tools — plus the logos,
+          thumbnails and edits around them — and ship my own software like PK Launcher, Wispify and Nook.
+        </p>
+        <div className="hx-actions">
+          <a href="#work" className="hx-btn">
+            See the work <span className="arrow" aria-hidden="true">↓</span>
+          </a>
+          <Link href="/contact" className="hx-link link-u">Start a project</Link>
         </div>
-        <ProfileHeader />
-        <Projects projects={allProjects} />
-        <section aria-label="Experience" className="mx-auto max-w-5xl px-5 sm:px-8" data-reveal>
-          <Link
-            href="/experience"
-            className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-card px-5 py-5 transition hover:-translate-y-0.5"
-          >
-            <span>
-              <span className="text-xs uppercase tracking-[0.16em] text-muted">Where I&apos;ve worked</span>
-              <span className="mt-1 block text-xl font-semibold">Experience</span>
-              <span className="mt-1 block text-sm text-muted">Team RealHackers · WASA, Faisalabad · Minal Enterprises</span>
-            </span>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line px-3 py-1.5 text-xs">
-              See full experience <ArrowUpRight size={12} />
-            </span>
+      </HeroSky>
+
+      <section id="work" className="section wrap" aria-labelledby="work-title">
+        <div className="section-head">
+          <h2 id="work-title" className="section-title">Selected <em>work</em></h2>
+          <Link href="/work" className="section-link link">
+            All {all.length} projects <span className="arrow" aria-hidden="true">→</span>
           </Link>
-        </section>
-        <Reviews />
-        <GithubRepos />
-      </main>
-      <Footer />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-    </>
+        </div>
+        <WorkPlates projects={featured} />
+        {more.length ? (
+          <div style={{ marginTop: "clamp(72px, 9vw, 128px)" }}>
+            <h3 className="visually-hidden">More work</h3>
+            <WorkIndex projects={more} />
+          </div>
+        ) : null}
+      </section>
+
+      <section className="section wrap" aria-labelledby="services-title">
+        <div className="split">
+          <div className="split-aside">
+            <h2 id="services-title" className="section-title">What I <em>do</em></h2>
+            <p>
+              Through Team RealHackers I take on client work end to end — from the first sketch to the
+              shipped thing.
+            </p>
+          </div>
+          <ul className="rows">
+            {site.services.map((s) => (
+              <li key={s.title} className="row" data-reveal>
+                <span className="row-title">{s.title}</span>
+                <span className="row-note">{s.note}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section wrap" aria-labelledby="exp-title">
+        <div className="split">
+          <div className="split-aside">
+            <h2 id="exp-title" className="section-title">Where I&apos;ve <em>worked</em></h2>
+            <p>
+              <Link href="/experience" className="link-u">Full experience</Link>
+            </p>
+          </div>
+          <ul className="rows">
+            {EXPERIENCE.map((e) => (
+              <li key={e.org} className="row" data-reveal>
+                <span className="row-title">{e.org}</span>
+                <span className="row-note">
+                  {e.role !== "Worked with" ? `${e.role}${e.period ? `, ${e.period}` : ""}` : e.note.replace(/\.$/, "")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <Reviews />
+
+      <ContactBlock />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: ldJson([
+            profilePage("/", site.title, site.description),
+            {
+              "@type": "ItemList",
+              name: "Selected work by Ahmad Raza",
+              itemListElement: all.map((p, i) => ({ "@type": "ListItem", position: i + 1, item: projectNode(p) })),
+            },
+          ]),
+        }}
+      />
+    </main>
   );
 }

@@ -506,8 +506,8 @@ export function LifeGrid({ initialPosts, initialCounts, isAdmin = false }: { ini
       ) : posts.length === 0 ? (
         <div className="life-empty" data-reveal>
           <span className="life-empty-icon" aria-hidden="true"><ImagePlus size={27} /></span>
-          <h3>Your wall is empty.</h3>
-          <p>Moments Ahmad posts will live right here.</p>
+          <h3>Nothing posted yet.</h3>
+          <p>New moments show up here as soon as Ahmad posts them.</p>
           {isAdmin && (
             <button
               type="button"

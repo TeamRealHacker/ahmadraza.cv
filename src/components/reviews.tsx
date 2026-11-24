@@ -2,57 +2,40 @@
 
 import { useEffect, useState } from "react";
 
-type Review = {
-  id: string;
-  name: string;
-  rating: number;
-  message: string;
-  createdAt: string;
-};
+type Review = { id: string; name: string; rating: number; message: string; createdAt: string };
 
-function Stars({ rating, size = 15 }: { rating: number; size?: number }) {
-  return (
-    <span className="review-stars" aria-label={`${rating} out of 5 stars`} style={{ fontSize: size }}>
-      {Array.from({ length: 5 }).map((_, i) => (
-        <span key={i} className={i < rating ? "is-on" : "is-off"}>
-          ★
-        </span>
-      ))}
-    </span>
-  );
-}
+/**
+ * Words from people Ahmad has worked with. Reviews are posted from the admin
+ * console only. The four placeholder entries the old site shipped with
+ * (ids starting "rseed") are never shown publicly — a portfolio must not show
+ * invented testimonials. The section stays hidden until a real review exists.
+ */
+const isSeed = (r: Review) => r.id.startsWith("rseed");
 
-/** Seeded names carry a role after " — " ("Usman Khan — Business Owner"). */
-function splitName(full: string): { person: string; role: string } {
+function splitName(full: string) {
   const [person, role] = full.split(" — ");
   return { person: person.trim(), role: (role ?? "").trim() };
 }
 
-function initials(person: string): string {
-  return person
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join("");
-}
-
 export function Reviews() {
-  const [reviews, setReviews] = useState<Review[] | null>(null);
+  const [reviews, setReviews] = useState<Review[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    fetch("/api/reviews")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && Array.isArray(data.reviews)) setReviews(data.reviews);
-        else setReviews([]);
-      })
-      .catch(() => setReviews([]));
-    /* Admins get a delete button on each review; visitors never see it. */
-    fetch("/api/admin", { credentials: "same-origin" })
-      .then((res) => setIsAdmin(res.ok))
-      .catch(() => setIsAdmin(false));
+    let alive = true;
+    const idle = (cb: () => void) =>
+      "requestIdleCallback" in window ? (window as Window & { requestIdleCallback: (c: () => void) => void }).requestIdleCallback(cb) : setTimeout(cb, 1);
+    idle(() => {
+      fetch("/api/reviews")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((d) => { if (alive && d && Array.isArray(d.reviews)) setReviews((d.reviews as Review[]).filter((r) => !isSeed(r))); })
+        .catch(() => {});
+      fetch("/api/admin/status", { credentials: "same-origin" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((d) => { if (alive) setIsAdmin(Boolean(d?.admin)); })
+        .catch(() => {});
+    });
+    return () => { alive = false; };
   }, []);
 
   const remove = async (id: string) => {
@@ -62,95 +45,35 @@ export function Reviews() {
       credentials: "same-origin",
       body: JSON.stringify({ action: "delete", id }),
     });
-    if (res.ok) setReviews((current) => (current ?? []).filter((r) => r.id !== id));
+    if (res.ok) setReviews((list) => list.filter((r) => r.id !== id));
   };
 
-  const average =
-    reviews && reviews.length
-      ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
-      : null;
+  if (!reviews.length && !isAdmin) return null;
 
   return (
-    <section aria-labelledby="reviews-title" className="projects-section">
-      <div className="projects-head" data-reveal>
-        <div className="work-head">
-          <h2 id="reviews-title" className="work-head-title work-head-title--sm">
-            What people <em>say</em>
-          </h2>
-          <p className="work-head-note">Real words from people Ahmad has worked with.</p>
+    <section className="section wrap" aria-labelledby="reviews-title">
+      <div className="section-head">
+        <h2 id="reviews-title" className="section-title">Kind <em>words</em></h2>
+        {isAdmin ? <a href="/admin#reviews" className="section-link link">Manage reviews →</a> : null}
+      </div>
+      {reviews.length ? (
+        <div className="quotes">
+          {reviews.map((r) => {
+            const { person, role } = splitName(r.name);
+            return (
+              <blockquote key={r.id} className="quote" style={{ margin: 0 }}>
+                <p>“{r.message}”</p>
+                <footer>
+                  <b>{person}</b>{role ? `, ${role}` : ""} · <span aria-label={`${r.rating} out of 5`}>{"★".repeat(r.rating)}</span>
+                  {isAdmin ? <button type="button" className="quote-del" onClick={() => void remove(r.id)}>Delete</button> : null}
+                </footer>
+              </blockquote>
+            );
+          })}
         </div>
-      </div>
-
-      <div className="reviews-wrap">
-        {average !== null && reviews && (
-          <div className="reviews-summary" data-reveal>
-            <span className="reviews-summary-score">{average.toFixed(1)}</span>
-            <span className="reviews-summary-meta">
-              <Stars rating={Math.round(average)} size={18} />
-              <span>{reviews.length} review{reviews.length > 1 ? "s" : ""} and counting</span>
-            </span>
-          </div>
-        )}
-
-        {reviews === null ? (
-          <div aria-busy="true" className="reviews-grid">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="review-card" aria-hidden="true">
-                <div className="skeleton h-4 w-2/3" />
-                <div className="mt-3 skeleton h-4 w-full" />
-                <div className="mt-2 skeleton h-4 w-5/6" />
-              </div>
-            ))}
-          </div>
-        ) : reviews.length === 0 ? (
-          <p className="reviews-empty">No reviews yet — be the first to leave one.</p>
-        ) : (
-          <ul className="reviews-grid">
-            {reviews.map((r, i) => {
-              const { person, role } = splitName(r.name);
-              return (
-                <li
-                  key={r.id}
-                  className="review-card"
-                  data-reveal
-                  style={{ transitionDelay: `${Math.min(i, 4) * 80}ms` }}
-                >
-                  <span className="review-quote" aria-hidden="true">“</span>
-                  {isAdmin && (
-                    <button
-                      type="button"
-                      onClick={() => void remove(r.id)}
-                      aria-label={`Delete review by ${person}`}
-                      title="Delete this review"
-                      className="review-delete"
-                    >
-                      ×
-                    </button>
-                  )}
-                  <Stars rating={r.rating} size={16} />
-                  <p className="review-message">{r.message}</p>
-                  <div className="review-author">
-                    <span className="review-avatar" aria-hidden="true">{initials(person)}</span>
-                    <span>
-                      <strong className="review-person">{person}</strong>
-                      {role && <span className="review-role">{role}</span>}
-                      <span className="review-date">
-                        {new Date(r.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
-                      </span>
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
-        {isAdmin && (
-          <p className="reviews-admin-link" data-reveal>
-            <a href="/admin#reviews">Post or manage reviews in admin →</a>
-          </p>
-        )}
-      </div>
+      ) : (
+        <p className="muted">No public reviews yet. (Only you see this — post real ones from the admin console.)</p>
+      )}
     </section>
   );
 }

@@ -11,7 +11,6 @@ Disallow: /admin
 Disallow: /vault/
 
 Sitemap: ${site.url}/sitemap.xml
-Host: ${site.url}
 `;
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }

@@ -8,7 +8,13 @@ import { getStore } from "@/lib/storage";
  */
 export async function getProjects(): Promise<Project[]> {
   const overrides = await (await getStore()).getProjects();
-  return overrides?.length ? overrides : SEED;
+  if (!overrides?.length) return SEED;
+  /* Saved projects predate the optional display/schema fields: fill them in
+     from the seed by slug so the layout and JSON-LD stay right. */
+  return overrides.map((p) => {
+    const seed = SEED.find((s) => s.slug === p.slug);
+    return seed ? { ...p, shape: p.shape ?? seed.shape, app: p.app ?? seed.app } : p;
+  });
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | undefined> {
@@ -61,6 +67,8 @@ function build(input: Record<string, unknown>, index: number): Project | null {
     client: clean(input.client, 80) || "Personal project",
     featured: Boolean(input.featured),
     accent: safeAccent(input.accent),
+    ...(input.shape === "portrait" || input.shape === "square" || input.shape === "landscape" ? { shape: input.shape } : {}),
+    ...(input.app && typeof input.app === "object" ? { app: input.app as Project["app"] } : {}),
   };
 }
 

@@ -52,7 +52,7 @@ export function VisitorCounter() {
         <span>
           Visitor{" "}
           <strong className="tabular-nums">
-            {count === null ? <span className="skeleton skeleton-inline" aria-label="Loading visitor count" /> : `#${count}`}
+            {count === null ? <><span className="skeleton skeleton-inline" aria-hidden="true" /><span className="visually-hidden">loading</span></> : `#${count}`}
           </strong>
         </span>
       )}

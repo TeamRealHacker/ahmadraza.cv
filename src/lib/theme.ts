@@ -8,21 +8,28 @@ export function toggleTheme() {
   } catch {}
 }
 
+/** Session key for the first-visit intro. */
+export const INTRO_KEY = "ar_intro_seen";
+
 /**
- * Runs before first paint: restores light/dark AND the shared sky palette so
- * the whole UI (including the ambient wash and the banner picker) is correct
- * from the very first frame — no flash of the default Space palette.
+ * Runs before first paint.
+ * 1. Restores light/dark (saved choice, else the OS setting) with no flash.
+ * 2. Arms the intro on the first page of a session only: never with reduced
+ *    motion, never on the hidden rooms. The intro is pure CSS over content
+ *    that is already server-rendered underneath, so it never delays LCP or
+ *    hides anything from crawlers. Any key, click, touch or wheel skips it,
+ *    and it removes itself after ~1.1s regardless.
  */
 export const themeInitScript = `(function(){
-var d=document.documentElement;d.classList.add('js');
-var accents={space:'#a78bfa',redmoon:'#ff8258',sun:'#ffc46b',sunset:'#ff9066',midnight:'#63d6e8'};
+var d=document.documentElement;
+try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+d.classList.toggle('dark',t==='dark');d.style.colorScheme=t;}catch(e){}
 try{
-var t=localStorage.getItem('theme');
-if(!t){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}
-d.classList.toggle('dark',t==='dark');d.style.colorScheme=t;
-var s=localStorage.getItem('ar_sky_theme');if(!accents[s])s='space';
-d.dataset.sky=s;d.style.setProperty('--sky-ambient',accents[s]);
-}catch(e){
-d.classList.add('dark');d.dataset.sky='space';d.style.setProperty('--sky-ambient',accents.space);
-}
+var p=location.pathname;
+if(!sessionStorage.getItem('${INTRO_KEY}')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/^\\/(admin|vault)/.test(p)&&!/bot|crawl|spider|slurp/i.test(navigator.userAgent)){
+sessionStorage.setItem('${INTRO_KEY}','1');d.setAttribute('data-intro','');
+var done=function(){d.removeAttribute('data-intro');['keydown','pointerdown','wheel','touchstart'].forEach(function(e){removeEventListener(e,done,true)})};
+['keydown','pointerdown','wheel','touchstart'].forEach(function(e){addEventListener(e,done,{capture:true,passive:true})});
+setTimeout(done,1150);
+}}catch(e){}
 })();`;

@@ -1,5 +1,7 @@
 /**
- * Selected projects from https://realhackers.pages.dev/ — the weaker two
+ * Selected projects from https://realhackers.pages.dev/ plus his own apps
+ * PK Launcher and Wispify (added 2026-11-25 from their public sites).
+ * — the weaker two
  * (Knight HQ, MK Fashion Store) were removed at the owner's request.
  * #02 is Kite, the owner's Flutter + Firebase 1:1 messenger (verified
  * 2026-11-03 from kite_app.rar: Flutter source, Firebase backend, web admin,
@@ -22,6 +24,10 @@ export type Project = {
   client: string;
   featured: boolean;
   accent: string;
+  /** Shape of the main visual. Defaults to a landscape screen. */
+  shape?: "landscape" | "portrait" | "square";
+  /** Optional schema.org details for apps (used in JSON-LD only). */
+  app?: { os: string; category: string; free?: boolean };
 };
 
 export const projects: Project[] = [
@@ -62,6 +68,8 @@ export const projects: Project[] = [
     client: "Personal project",
     featured: true,
     accent: "#a3e635",
+    shape: "portrait",
+    app: { os: "Android", category: "CommunicationApplication" },
   },
   {
     slug: "minal-enterprises",
@@ -83,8 +91,48 @@ export const projects: Project[] = [
     accent: "#e8392e",
   },
   {
-    slug: "realxrtts",
+    slug: "pk-launcher",
     number: "04",
+    title: "PK Launcher",
+    tagline: "A fast, free Minecraft: Java Edition launcher",
+    description:
+      "A free launcher for Minecraft: Java Edition — real FPS gains with no fake numbers, animated themes, an assistant that finds and installs mods, and a Rust Edition powered by Horizon.",
+    longDescription:
+      "PK Launcher is a free desktop launcher for Minecraft: Java Edition, built on Tauri and Rust. Its focus is honest speed: a Boost FPS preset of checked performance mods, tuned memory and garbage-collector defaults, frame pacing and runtime choices — with no fake FPS numbers anywhere. Around that sit animated theme packs, a PK Assistant that searches and installs mods for you, an Instances page that detects worlds from other launchers already on the PC, and a Rust Edition mode powered by Horizon. Windows builds are out now; Linux is on the way.",
+    highlights: ["Real FPS gains — no fake numbers", "PK Assistant finds and installs mods", "Animated theme packs", "Detects instances from other launchers", "Rust Edition powered by Horizon"],
+    image: "/images/pk-launcher.webp",
+    href: "https://mrrealorg.github.io/pk-launcher-web/",
+    stack: ["Tauri", "Rust", "JavaScript", "Windows"],
+    year: "2026",
+    role: "Design & Build",
+    client: "Own product",
+    featured: true,
+    accent: "#f2333f",
+    app: { os: "Windows", category: "GameApplication", free: true },
+  },
+  {
+    slug: "wispify",
+    number: "05",
+    title: "Wispify",
+    tagline: "Hold F8, say the song · Windows",
+    description:
+      "A tiny music player that sits on your desktop and listens only when you ask. Hold F8, say the song — it's playing before you let go, even with a game in focus. Offline and free.",
+    longDescription:
+      "Wispify is a small music widget for Windows 10 and 11 with a voice agent built in. Hold F8 and say what you want to hear; speech is recognised on the device with Whisper, so nothing leaves the PC and it works mid-game. The Stage turns the desktop into a live visualizer — album-art disc, radial bars, synced lyrics and a curved queue — with eight templates, in full screen or as a live wallpaper. It is built with Tauri 2, React and Rust to stay light on low-spec machines.",
+    highlights: ["Hold F8 and say the song", "On-device speech recognition (Whisper)", "Stage: live visualizer with synced lyrics", "Eight Stage templates, wallpaper mode", "Light on low-spec PCs"],
+    image: "/images/wispify.webp",
+    href: "https://mrrealorg.github.io/wispify-web/",
+    stack: ["Tauri 2", "React", "Rust", "Whisper"],
+    year: "2026",
+    role: "Design & Build",
+    client: "Own product",
+    featured: true,
+    accent: "#a78bfa",
+    app: { os: "Windows 10, Windows 11", category: "MultimediaApplication", free: true },
+  },
+  {
+    slug: "realxrtts",
+    number: "06",
     title: "RealXrTTs",
     tagline: "Text to realistic speech",
     description:
@@ -103,7 +151,7 @@ export const projects: Project[] = [
   },
   {
     slug: "danger-agent-x",
-    number: "05",
+    number: "07",
     title: "Danger Agent X",
     tagline: "Real AI OSINT tool",
     description:
@@ -112,6 +160,7 @@ export const projects: Project[] = [
       "Danger Agent X is an AI-powered cybersecurity agent designed for digital investigation, threat analysis and security automation. It can analyse security incidents, investigate suspicious activity, assist with digital forensics, identify potential vulnerabilities and automate repetitive cybersecurity tasks. Built with an agentic workflow, it combines AI reasoning, investigation skills and PC-based automation to help users understand and respond to cyber threats more efficiently — all inside a clean command centre with an active-tool dashboard.",
     highlights: ["Incident & threat analysis", "Digital forensics assistance", "Vulnerability discovery", "Agentic PC-based automation", "Active tools dashboard"],
     image: "/images/danger-agent-x.webp",
+    shape: "square",
     href: "http://dangeragentx.web.app/",
     stack: ["AI", "OSINT", "Cybersecurity", "Automation"],
     year: "2026",
@@ -122,7 +171,7 @@ export const projects: Project[] = [
   },
   {
     slug: "auto-max",
-    number: "06",
+    number: "08",
     title: "Auto Max",
     tagline: "Autonomous content generator",
     description:
@@ -141,7 +190,7 @@ export const projects: Project[] = [
   },
   {
     slug: "tark-place",
-    number: "07",
+    number: "09",
     title: "Tark Place",
     tagline: "Premium e-commerce",
     description:
@@ -160,7 +209,7 @@ export const projects: Project[] = [
   },
   {
     slug: "nook",
-    number: "08",
+    number: "10",
     title: "Nook",
     tagline: "Cozy notes & deep focus · Windows",
     description:
@@ -176,6 +225,7 @@ export const projects: Project[] = [
     client: "Personal project",
     featured: true,
     accent: "#22c55e",
+    app: { os: "Windows 10, Windows 11", category: "ProductivityApplication", free: true },
   },
 ];
 

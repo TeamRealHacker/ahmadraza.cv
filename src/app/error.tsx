@@ -1,22 +1,16 @@
 "use client";
 
-/**
- * Global error boundary: a client error in any route shows a message and a
- * retry button instead of a blank page.
- */
+import Link from "next/link";
+
 export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main id="main" style={{ maxWidth: 640, margin: "0 auto", padding: "72px 20px", textAlign: "center" }}>
-      <p style={{ opacity: 0.6, fontSize: 13, letterSpacing: "0.08em", textTransform: "uppercase" }}>Something went wrong</p>
-      <h1 style={{ fontSize: 28, margin: "12px 0" }}>This page couldn&apos;t load</h1>
-      <p style={{ opacity: 0.75 }}>It might be a temporary glitch. Try again — if it keeps happening, reload the page.</p>
-      <button
-        type="button"
-        onClick={() => reset()}
-        style={{ marginTop: 20, padding: "10px 22px", borderRadius: 999, border: "1px solid currentColor", background: "transparent", cursor: "pointer", fontSize: 15 }}
-      >
-        Try again
-      </button>
+    <main id="main" className="wrap lost">
+      <h1 className="page-title">Something <em>broke.</em></h1>
+      <p className="page-intro">A part of this page failed to load. Trying again usually fixes it.</p>
+      <p style={{ marginTop: 32, display: "flex", gap: 24, flexWrap: "wrap", alignItems: "center" }}>
+        <button type="button" onClick={reset} className="btn" style={{ border: 0, cursor: "pointer", font: "inherit" }}>Try again</button>
+        <Link href="/" className="link-u">Home</Link>
+      </p>
     </main>
   );
 }

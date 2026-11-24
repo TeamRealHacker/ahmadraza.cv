@@ -1,70 +1,56 @@
 import type { Metadata } from "next";
-import { Footer } from "@/components/footer";
+import Link from "next/link";
 import { EXPERIENCE } from "@/data/experience";
-import { site } from "@/data/site";
+import { breadcrumbs, ldJson, webPage } from "@/lib/schema";
+import { ogImages } from "@/lib/seo";
+
+const DESCRIPTION =
+  "Experience of Ahmad Raza (MrReal): founder and full-stack developer at Team RealHackers since 2024, plus work with WASA Faisalabad and Minal Enterprises.";
 
 export const metadata: Metadata = {
   title: "Experience",
-  description: `Where ${site.name} has worked — Team RealHackers, WASA Faisalabad, and Minal Enterprises.`,
+  description: DESCRIPTION,
   alternates: { canonical: "/experience" },
   openGraph: {
-    title: `Experience — ${site.name}`,
-    description: "Where Ahmad Raza has worked, all in one place.",
-    images: ["/images/avatar.webp"],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `Experience — ${site.name}`,
-    description: "Where Ahmad Raza has worked, all in one place.",
-    images: ["/images/avatar.webp"],
-  },
+    images: ogImages("experience", "Experience — Ahmad Raza"), title: "Experience — Ahmad Raza", description: DESCRIPTION, url: "/experience" },
+  twitter: { card: "summary_large_image", images: ogImages("experience", "Experience — Ahmad Raza") },
 };
 
-/**
- * Experience gets its own page (not a cramped grid inside About):
- * one full-width row per place, period as a pill (never a vertical strip),
- * and no repeated "Worked with" — the description already says it.
- * Entries only carry dates/roles Ahmad actually gave; WASA and Minal
- * show location and sector instead of invented titles.
- */
+/** Only what Ahmad has given: no invented dates or titles (see data/experience.ts). */
 export default function ExperiencePage() {
   return (
-    <>
-      <main id="main">
-        <section className="projects-section">
-          <div className="projects-head" data-reveal>
-            <div className="work-head">
-              <h1 className="work-head-title work-head-title--sm">
-                Exper<em>ience</em>
-              </h1>
-              <p className="work-head-note">Every place, client and collaboration — all in one place.</p>
-            </div>
-          </div>
-
-          <ul className="exp-list">
-            {EXPERIENCE.map((e, i) => (
-              <li key={e.org} className="exp-card" data-reveal style={{ transitionDelay: `${i * 90}ms` }}>
-                <div className="exp-meta">
-                  {e.period && <span className="exp-period">{e.period}</span>}
-                  {!e.period && e.sector && <span className="exp-period exp-period--muted">{e.sector}</span>}
-                  <span className="exp-location">{e.location}</span>
-                </div>
-                <div className="exp-body">
-                  <h2 className="exp-org">{e.org}</h2>
-                  {e.role !== "Worked with" && <p className="exp-role">{e.role}</p>}
-                  <p className="exp-note">{e.note}</p>
-                  {e.sector && e.period && <p className="exp-sector">{e.sector}</p>}
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          <p className="exp-footnote" data-reveal>
-            More experience gets added here as it comes.
-          </p>
-        </section>
-      </main>
-      <Footer />
-    </>
+    <main id="main">
+      <header className="page-head wrap">
+        <h1 className="page-title">Experi<em>ence</em></h1>
+        <p className="page-intro">Where I&apos;ve worked and who I&apos;ve worked with. More gets added as it happens.</p>
+      </header>
+      <section className="wrap" aria-label="Experience">
+        <ol className="exp">
+          {EXPERIENCE.map((e) => (
+            <li key={e.org} className="exp-row" data-reveal>
+              <p className="exp-when">{e.period ?? e.sector ?? ""}</p>
+              <div>
+                <h2 className="exp-org">{e.org}</h2>
+                {e.role !== "Worked with" ? <p className="exp-role">{e.role}</p> : null}
+                <p className="exp-note">{e.note}</p>
+                <p className="exp-note" style={{ fontSize: 14 }}>{e.location}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p style={{ marginTop: 40 }}>
+          <Link href="/work" className="link-u">See the work</Link>
+        </p>
+      </section>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: ldJson([
+            webPage("/experience", "Experience — Ahmad Raza", DESCRIPTION),
+            breadcrumbs([{ name: "Ahmad Raza", path: "/" }, { name: "Experience", path: "/experience" }]),
+          ]),
+        }}
+      />
+    </main>
   );
 }

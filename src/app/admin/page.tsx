@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
+import "../legacy.css";
 
 /** The console is client-only (cookie session, localStorage) — never SSR it. */
 const AdminConsole = dynamic(() => import("@/components/admin-console").then((m) => m.AdminConsole), {
