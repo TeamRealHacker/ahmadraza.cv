@@ -177,6 +177,7 @@ function Brush({ held, onPick }: { held: boolean; onPick: () => void }) {
       className={`brush${held ? " is-held" : ""}`}
       aria-label={held ? "Put the brush down" : "Pick up the brush and draw on this page"}
       aria-pressed={held}
+      title="Pick up the brush to draw"
       onClick={onPick}
       onPointerEnter={(e) => { if (e.pointerType === "mouse") play("tick"); }}
     >
