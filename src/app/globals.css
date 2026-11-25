@@ -14,7 +14,7 @@
   --bg: #fbfbfa;
   --fg: #171716;
   --muted: #6d6d69;
-  --faint: #a2a29d;
+  --faint: #73736e; /* WCAG AA 4.6:1 on --bg (was #a2a29d, 2.5:1) */
   --line: rgba(23, 23, 22, 0.08);
   --line-strong: rgba(23, 23, 22, 0.16);
   --card: #ffffff;

@@ -1,5 +1,18 @@
 # Deploying to Cloudflare with D1
 
+## Live setup (2026-11-25)
+
+- Worker `ahmadraza-portfolio` (OpenNext), custom domains `ahmadraza.cv` + `www.ahmadraza.cv`.
+- Bindings: `DB` → D1 `ahmadraza-portfolio` (862e4844-4b06-4416-9d1f-adfd1a7bd5dd), `NEXT_INC_CACHE_KV`
+  → KV `ahmadraza-portfolio-next-cache` (ISR/fetch cache), `WORKER_SELF_REFERENCE`, `ASSETS`.
+- `www` → apex: zone Single Redirect rule (301, path + query kept). Always Use HTTPS is on.
+- Canonical origin is `https://ahmadraza.cv` (`src/data/site.ts`).
+- Static asset cache headers: `public/_headers`. OG cards: `node scripts/make-og.cjs <projects.json>`
+  (needs puppeteer-core + Chrome; writes `public/og/*.jpg`).
+- IndexNow key: `public/bf546839b023447d43d9b6dc8072089d.txt`.
+- Secret still to set by the owner: `npx wrangler secret put RESEND_API_KEY` (or Dashboard →
+  Workers → ahmadraza-portfolio → Settings → Variables and Secrets). Until then /api/contact returns 503.
+
 The site still runs completely standalone (`npm install && npm run build && npm start`)
 with zero configuration. When you deploy to Cloudflare, the same code switches
 automatically to a real **Cloudflare D1 (SQLite) database**.

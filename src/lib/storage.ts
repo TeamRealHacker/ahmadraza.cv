@@ -29,6 +29,9 @@ export type Store = {
   /** Per-visitor reactions: one row per (target, emoji, voter). */
   reactionRows(targets: string[]): Promise<ReactionRow[]>;
   setReaction(target: string, emoji: string, voter: string, on: boolean): Promise<void>;
+  /** Generic JSON document by key (e.g. "reviews"); null when absent. */
+  readDoc(key: string): Promise<unknown | null>;
+  writeDoc(key: string, value: unknown): Promise<void>;
 };
 
 export type ReactionRow = { target: string; emoji: string; voter: string };
@@ -239,6 +242,24 @@ class D1Store implements Store {
       await this.db.exec(`DELETE FROM reactions WHERE target = ? AND emoji = ? AND voter = ?`, [target, emoji, voter]);
     }
   }
+
+  async readDoc(key: string): Promise<unknown | null> {
+    const rows = await this.db.query<{ payload: string }>(`SELECT payload FROM documents WHERE key = ? LIMIT 1`, [key]);
+    if (!rows.length) return null;
+    try {
+      return JSON.parse(rows[0].payload);
+    } catch {
+      return null;
+    }
+  }
+
+  async writeDoc(key: string, value: unknown): Promise<void> {
+    await this.db.exec(
+      `INSERT INTO documents (key, payload, updated_at) VALUES (?, ?, ?)
+       ON CONFLICT(key) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
+      [key, JSON.stringify(value), new Date().toISOString()],
+    );
+  }
 }
 
 const BOARD_FILE = "board.json";
@@ -321,6 +342,18 @@ class JsonStore implements Store {
     const rows = (await this.allReactions()).filter((r) => !(r.target === target && r.emoji === emoji && r.voter === voter));
     if (on) rows.push({ target, emoji, voter });
     await this.write(REACTIONS_FILE, rows);
+  }
+
+  async readDoc(key: string): Promise<unknown | null> {
+    try {
+      return JSON.parse(await this.read(`${key}.json`));
+    } catch {
+      return null;
+    }
+  }
+
+  async writeDoc(key: string, value: unknown): Promise<void> {
+    await this.write(`${key}.json`, value);
   }
 }
 

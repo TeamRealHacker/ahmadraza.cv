@@ -10,8 +10,8 @@ export const site = {
   alternateNames: ["ahmadraza", "MrReal", "RealMrHacker"],
   handle: "MrRealORG",
   domain: "ahmadraza.cv",
-  /** The live site serves from www; the apex 308-redirects here. */
-  url: "https://www.ahmadraza.cv",
+  /** Canonical origin: the apex. www 301-redirects here (Cloudflare redirect rule). */
+  url: "https://ahmadraza.cv",
   title: "Ahmad Raza (MrReal) — Developer & Designer · Team RealHackers",
   role: "Founder & Developer",
   jobTitle: "Founder & Full-Stack Developer",

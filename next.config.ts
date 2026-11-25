@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   // Allows the sandboxed preview host to load the dev server without origin warnings.
   allowedDevOrigins: ["*.e2b.app"],
   images: {
+    /* Cloudflare Workers: every image ships pre-sized as WebP in /public, so
+       Next's optimizer (unavailable on Workers) is bypassed. */
+    unoptimized: true,
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 31536000,
     deviceSizes: [420, 640, 828, 1080, 1280, 1600],

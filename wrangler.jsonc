@@ -1,13 +1,23 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ahmadraza-portfolio",
+  "account_id": "fcecc81a1b1293f363f70a9333c79c50",
   "main": ".open-next/worker.js",
   "compatibility_date": "2025-04-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    // Serve /googleXXXX.html, /llms.txt etc. at their exact URLs (no .html stripping redirects).
+    "html_handling": "none"
   },
+  // Production hostnames. www 301-redirects to the apex via a zone redirect rule.
+  "routes": [
+    { "pattern": "ahmadraza.cv", "custom_domain": true },
+    { "pattern": "www.ahmadraza.cv", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
   // Opt-in flag read by src/lib/storage.ts before it touches env.DB.
   "vars": {
     "AR_D1_BINDING": "1"
@@ -16,9 +26,15 @@
     {
       "binding": "DB",
       "database_name": "ahmadraza-portfolio",
-      // Replace with the id printed by `npm run db:create` (or use `wrangler d1 create`).
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+      "database_id": "862e4844-4b06-4416-9d1f-adfd1a7bd5dd"
     }
+  ],
+  // OpenNext incremental (ISR / fetch) cache.
+  "kv_namespaces": [
+    { "binding": "NEXT_INC_CACHE_KV", "id": "0cffd13f568f40dbab17a4efc7ae7b63" }
+  ],
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "ahmadraza-portfolio" }
   ],
   "observability": { "enabled": true }
 }

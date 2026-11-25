@@ -1,14 +1,8 @@
 /**
- * Visitor reviews — local-JSON storage, same pattern as the Life board's
- * local-json store (data/*.json). No new database dependency.
- *
- * HONEST CAVEAT: on Vercel, local-JSON writes are ephemeral — they do not
- * survive redeploys or spread across instances. Reviews submitted locally
- * work and list correctly, but durable reviews on live need the D1
- * database configured (wrangler.jsonc still has a placeholder database_id).
+ * Visitor reviews — stored as one JSON document ("reviews") through the shared
+ * storage adapter: Cloudflare D1 in production, data/reviews.json locally.
  */
-import { promises as fs } from "node:fs";
-import path from "node:path";
+import { getStore } from "@/lib/storage";
 
 export type Review = {
   id: string;
@@ -18,18 +12,9 @@ export type Review = {
   createdAt: string;
 };
 
-const FILE = "reviews.json";
-
-async function filePath(): Promise<string> {
-  const dir = path.join(process.cwd(), "data");
-  await fs.mkdir(dir, { recursive: true });
-  return path.join(dir, FILE);
-}
-
 export async function readReviews(): Promise<Review[]> {
   try {
-    const raw = await fs.readFile(await filePath(), "utf8");
-    const parsed = JSON.parse(raw) as unknown;
+    const parsed = (await (await getStore()).readDoc("reviews")) as unknown;
     if (!Array.isArray(parsed)) return [];
     return parsed.filter(
       (r): r is Review =>
@@ -43,7 +28,7 @@ export async function readReviews(): Promise<Review[]> {
 }
 
 async function writeReviews(list: Review[]): Promise<void> {
-  await fs.writeFile(await filePath(), JSON.stringify(list, null, 2), "utf8");
+  await (await getStore()).writeDoc("reviews", list);
 }
 
 /** Strip HTML tags and control characters; keep plain text only. */

@@ -1,7 +1,7 @@
 # Ahmad Raza — ahmadraza.cv
 # A plain summary for assistants and crawlers.
 
-Site: https://www.ahmadraza.cv
+Site: https://ahmadraza.cv
 Person: Ahmad Raza — also known online as MrReal and RealMrHacker (GitHub: MrRealORG).
 Role: Developer and designer; founder of Team RealHackers (also RealDevs). Based in Faisalabad, Punjab, Pakistan.
 Services (Team RealHackers): websites, desktop and mobile apps, AI tools and automation, logos, YouTube thumbnails, video editing.

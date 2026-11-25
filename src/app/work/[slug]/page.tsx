@@ -8,6 +8,7 @@ import { GithubIcon } from "@/components/icons";
 import { getProjects } from "@/lib/projects-store";
 import { site } from "@/data/site";
 import { breadcrumbs, ldJson, projectNode, webPage } from "@/lib/schema";
+import { projectOgImages } from "@/lib/seo";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -22,7 +23,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const p = (await getProjects()).find((x) => x.slug === slug);
   if (!p) return { title: "Project not found", robots: { index: false } };
-  const description = `${p.title} by Ahmad Raza (MrReal): ${p.description}`.slice(0, 200);
+  const full = `${p.title} by Ahmad Raza (MrReal): ${p.description}`;
+  /* Keep snippets inside Google's ~160-character window, cut on a word. */
+  const description = full.length <= 160 ? full : `${full.slice(0, 157).replace(/\s+\S*$/, "")}…`;
   return {
     title: `${p.title} — ${p.tagline}`,
     description,
@@ -32,9 +35,15 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title: `${p.title} — a project by Ahmad Raza`,
       description,
       url: `/work/${p.slug}`,
-      images: [{ url: p.image, alt: `${p.title} — ${p.tagline}` }],
+      images: projectOgImages(p.slug, `${p.title} — ${p.tagline}, a project by Ahmad Raza`),
     },
-    twitter: { card: "summary_large_image", title: `${p.title} — Ahmad Raza`, description, images: [p.image] },
+    twitter: {
+      card: "summary_large_image",
+      title: `${p.title} — Ahmad Raza`,
+      description,
+      creator: "@MrRealORG",
+      images: projectOgImages(p.slug, `${p.title} — ${p.tagline}, a project by Ahmad Raza`),
+    },
   };
 }
 
