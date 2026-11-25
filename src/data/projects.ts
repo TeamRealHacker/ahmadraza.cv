@@ -1,6 +1,9 @@
 /**
  * Selected projects from https://realhackers.pages.dev/ plus his own apps
  * PK Launcher and Wispify (added 2026-11-25 from their public sites).
+ * POX (private repo MrRealORG/POX, README/tech report; screenshots of its demo
+ * restaurant) and the WASA app (client work under NDA: abstract cover only)
+ * added 2026-11-25. Nook is now branded Flownook (cover from its live site).
  * — the weaker two
  * (Knight HQ, MK Fashion Store) were removed at the owner's request.
  * Kite (last, at the owner's request 2026-11-25) is his Flutter + Firebase 1:1 messenger (verified
@@ -28,6 +31,12 @@ export type Project = {
   shape?: "landscape" | "portrait" | "square";
   /** Optional schema.org details for apps (used in JSON-LD only). */
   app?: { os: string; category: string; free?: boolean };
+  /** Public GitHub repo for the project, when there is one. */
+  repo?: string;
+  /** Extra real screenshots shown on the case study. */
+  gallery?: { src: string; alt: string }[];
+  /** Client work under NDA: shows a Confidential badge and no live link or details. */
+  confidential?: boolean;
 };
 
 export const projects: Project[] = [
@@ -81,6 +90,7 @@ export const projects: Project[] = [
     highlights: ["Real FPS gains — no fake numbers", "PK Assistant finds and installs mods", "Animated theme packs", "Detects instances from other launchers", "Rust Edition powered by Horizon"],
     image: "/images/pk-launcher.webp",
     href: "https://mrrealorg.github.io/pk-launcher-web/",
+    repo: "https://github.com/MrRealORG/pk-launcher-web",
     stack: ["Tauri", "Rust", "JavaScript", "Windows"],
     year: "2026",
     role: "Design & Build",
@@ -101,6 +111,7 @@ export const projects: Project[] = [
     highlights: ["Hold F8 and say the song", "On-device speech recognition (Whisper)", "Stage: live visualizer with synced lyrics", "Eight Stage templates, wallpaper mode", "Light on low-spec PCs"],
     image: "/images/wispify.webp",
     href: "https://mrrealorg.github.io/wispify-web/",
+    repo: "https://github.com/MrRealORG/wispify-web",
     stack: ["Tauri 2", "React", "Rust", "Whisper"],
     year: "2026",
     role: "Design & Build",
@@ -189,26 +200,73 @@ export const projects: Project[] = [
   {
     slug: "nook",
     number: "09",
-    title: "Nook",
-    tagline: "Cozy notes & deep focus · Windows",
+    title: "Flownook",
+    tagline: "Deep focus, cozy notes, tiny friend · Windows",
     description:
-      "A small, fast Windows app for notes, focus sessions and study rooms — earn coins for real focus, raise a pixel pet and flex your stats with friends. Free forever and local-first, with notes mirrored to plain .md files.",
+      "Flownook (formerly Nook) is a small, fast and free Windows app for notes, tasks, focus sessions and study rooms — earn coins for real focus, raise a pixel pet and flex your stats with friends. Local-first, with an Android app alongside.",
     longDescription:
-      "Nook 1.6.2 is a small, fast Windows app for notes, focus sessions and study rooms. Notes link themselves together with Markdown, folders, tags, slash commands and wikilinks, every link shown as a backlink, every note mirrored to a plain .md file, with full-text search, version history and one-click restore. Focus sessions earn coins for real focus (checked on the server, so the leaderboard stays honest), 12 pixel pets to raise — including Mochi, who walks across the desktop — 13 mini games for breaks, and shareable animated flex cards. An AI reads your notes with your own key or fully offline, and a built-in MCP server exposes 26 tools to Claude, Cursor, VS Code and Codex. It plays nicely with Obsidian, Google Drive, Calendar and Tasks, Notion, GitHub issues, Todoist, Keep, webhooks and Discord presence, and runs on Windows 10 and 11 through WebView2, so it stays small and fast. Everything free today stays free; Nook Pro is on the way.",
-    highlights: ["Markdown notes with wikilinks & backlinks", "Focus sessions, coins, leaderboard & study rooms", "12 pixel pets & 13 mini games", "26 MCP tools for AI apps", "Local-first — notes mirrored to plain .md"],
-    image: "/images/nook.webp",
+      "Flownook — the app formerly called Nook — is a small, fast Windows app for notes, focus sessions and study rooms. Notes link themselves together with Markdown, folders, tags, slash commands and wikilinks, every link shown as a backlink, every note mirrored to a plain .md file, with full-text search, version history and one-click restore. Focus sessions earn coins for real focus (checked on the server, so the leaderboard stays honest), with pixel pets to raise — including one who walks across the desktop — mini games for breaks, and shareable animated flex cards. Version 1.7 adds voice, auto sync, the desktop pet and music. An AI reads your notes with your own key or fully offline, and a built-in MCP server exposes tools to Claude, Cursor, VS Code and Codex. It runs on Windows 10 and 11 through WebView2, so it stays small and fast, and it is free.",
+    highlights: ["Markdown notes with wikilinks & backlinks", "Focus timer, coins, leaderboard & study rooms", "A pixel pet that lives on your desktop", "Voice, auto sync and music (v1.7)", "Local-first — notes mirrored to plain .md"],
+    image: "/images/nook-flownook.webp",
+    gallery: [{ src: "/images/nook-flownook-light.webp", alt: "Flownook website hero in light mode" }],
     href: "https://nook-web-7cj.pages.dev/",
+    repo: "https://github.com/MrRealORG/nook-releases",
     stack: ["Windows", "WebView2", "Local-first", "AI"],
     year: "2026",
     role: "Design & Build",
-    client: "Personal project",
+    client: "Own product",
     featured: true,
-    accent: "#22c55e",
+    accent: "#8b5cf6",
     app: { os: "Windows 10, Windows 11", category: "ProductivityApplication", free: true },
   },
   {
-    slug: "kite",
+    slug: "pox",
     number: "10",
+    title: "POX",
+    tagline: "AI-powered, local-first restaurant POS",
+    description:
+      "A full restaurant point of sale for Windows — POS terminal, orders, kitchen display, tables, menu and stock, deals and coupons, reports — with an AI agent that can actually run tasks. Works offline; Google Sheets sync is optional.",
+    longDescription:
+      "POX is a full-featured, AI-powered, local-first restaurant point of sale, built as a desktop app with React 19, Vite and Tauri 2 (Rust). It covers the whole service loop: a POS terminal with category channels, size variants, extras, hold/resume and dine-in, takeaway and delivery carts; an order lifecycle from new to preparing, ready and delivered; a live kitchen display; a visual table map; menu, stock and low-stock alerts; deals, coupons, featured items and events; and dashboards, analytics and date-range reports. Its AI agent works with OpenRouter, OpenAI, Groq, Together or a local Ollama model and calls real tools — searching the menu, creating orders, updating stock, building deals. Data lives on the machine in IndexedDB with a write-ahead log, crash recovery and automatic backups, so it keeps working without internet; Google Sheets sync and Drive backup are optional. Roles (admin, manager, watcher) gate every screen, and it ships as signed Windows installers built in CI. Screenshots show the app running on its built-in demo restaurant.",
+    highlights: ["POS terminal, orders & kitchen display", "AI agent that runs real tools (menu, orders, stock, deals)", "Local-first: IndexedDB + WAL crash recovery, offline", "Roles: admin, manager, watcher", "Reports, analytics & optional Google Sheets sync"],
+    image: "/images/pox-pos.webp",
+    gallery: [
+      { src: "/images/pox-dashboard.webp", alt: "POX dashboard with orders, revenue and top sellers (demo data)" },
+      { src: "/images/pox-kitchen.webp", alt: "POX kitchen display with new and preparing orders (demo data)" },
+    ],
+    href: "",
+    stack: ["React 19", "Tauri 2", "Rust", "IndexedDB", "AI agent"],
+    year: "2026",
+    role: "Design & Build",
+    client: "Own product",
+    featured: true,
+    accent: "#ff6b35",
+    app: { os: "Windows", category: "BusinessApplication" },
+  },
+  {
+    slug: "wasa-app",
+    number: "11",
+    title: "WASA app",
+    tagline: "Internal management app for WASA · Android · Kotlin",
+    description:
+      "A native Android app built in Kotlin for WASA (Water & Sanitation Agency) for internal management. The work is under NDA, so the details and the real screens stay private.",
+    longDescription:
+      "A native Android app built in Kotlin for WASA, the Water & Sanitation Agency, used for internal management. The project is confidential and under NDA, so its features, screens and data are not shown here — the cover is an abstract illustration, not the real app. Happy to talk about the approach in person.",
+    highlights: ["Native Android, written in Kotlin", "Built for internal staff use", "Confidential — under NDA"],
+    image: "/images/wasa-app.webp",
+    href: "",
+    stack: ["Android", "Kotlin"],
+    year: "",
+    role: "Android development",
+    client: "WASA (Water & Sanitation Agency)",
+    featured: true,
+    accent: "#1e90e0",
+    confidential: true,
+    app: { os: "Android", category: "BusinessApplication" },
+  },
+  {
+    slug: "kite",
+    number: "12",
     title: "Kite",
     tagline: "1:1 messenger · Flutter + Firebase",
     description:

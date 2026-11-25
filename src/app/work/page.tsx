@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHead } from "@/components/page-head";
+import { LockIcon } from "@/components/ui-icons";
 import { getProjects } from "@/lib/projects-store";
 import { breadcrumbs, ldJson, projectNode, webPage } from "@/lib/schema";
 import { ogImages } from "@/lib/seo";
@@ -11,7 +12,7 @@ import { ogImages } from "@/lib/seo";
 export const revalidate = 3600;
 
 const DESCRIPTION =
-  "Work by Ahmad Raza (MrReal) and Team RealHackers — PK Launcher, Wispify, Nook, CenterFace AI, Kite and client sites: apps, AI tools and websites, designed and built end to end.";
+  "Work by Ahmad Raza (MrReal) and Team RealHackers — PK Launcher, Wispify, Flownook, POX, CenterFace AI, Kite and client sites: apps, AI tools and websites, designed and built end to end.";
 
 export const metadata: Metadata = {
   title: "Work — apps, AI tools & websites",
@@ -47,17 +48,18 @@ export default async function WorkPage() {
                       className="wcard-pic"
                     />
                     <span className="wcard-num" aria-hidden="true">{p.number}</span>
+                    {p.confidential ? <span className="nda-badge"><LockIcon /> Confidential · NDA</span> : null}
                   </span>
                   <div className="wcard-body">
                     <div className="wcard-row">
                       <h2 className="wcard-t">{p.title}</h2>
-                      <span className="wcard-year">{p.year}</span>
+                      {p.year ? <span className="wcard-year">{p.year}</span> : null}
                     </div>
                     <span className="wcard-s">{p.tagline}</span>
                     <span className="wcard-tags">
                       {p.stack.slice(0, 3).map((t) => <span key={t} className="tag">{t}</span>)}
                     </span>
-                    <span className="wcard-cta">Case study <span className="arrow" aria-hidden="true">→</span></span>
+                    <span className="wcard-cta">{p.confidential ? "About this project" : "Case study"} <span className="arrow" aria-hidden="true">→</span></span>
                   </div>
                 </Link>
               </li>

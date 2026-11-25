@@ -22,7 +22,9 @@ async function loadProjects(): Promise<Project[]> {
      from the seed by slug so the layout and JSON-LD stay right. */
   return overrides.map((p) => {
     const seed = SEED.find((s) => s.slug === p.slug);
-    return seed ? { ...p, shape: p.shape ?? seed.shape, app: p.app ?? seed.app } : p;
+    return seed
+      ? { ...p, shape: p.shape ?? seed.shape, app: p.app ?? seed.app, repo: p.repo ?? seed.repo, gallery: p.gallery ?? seed.gallery, confidential: p.confidential ?? seed.confidential }
+      : p;
   });
 }
 
@@ -71,13 +73,23 @@ function build(input: Record<string, unknown>, index: number): Project | null {
     image: safeImage(input.image),
     href: safeHref(input.href),
     stack: stack.length ? stack : ["Web"],
-    year: clean(input.year, 8) || String(new Date().getFullYear()),
+    year: input.year === "" ? "" : clean(input.year, 8) || String(new Date().getFullYear()),
     role: clean(input.role, 80) || "Design & Build",
     client: clean(input.client, 80) || "Personal project",
     featured: Boolean(input.featured),
     accent: safeAccent(input.accent),
     ...(input.shape === "portrait" || input.shape === "square" || input.shape === "landscape" ? { shape: input.shape } : {}),
     ...(input.app && typeof input.app === "object" ? { app: input.app as Project["app"] } : {}),
+    ...(safeHref(input.repo).startsWith("https://github.com/") ? { repo: safeHref(input.repo) } : {}),
+    ...(Array.isArray(input.gallery)
+      ? {
+          gallery: (input.gallery as { src?: unknown; alt?: unknown }[])
+            .filter((g) => g && typeof g === "object")
+            .map((g) => ({ src: safeImage(g.src), alt: clean(g.alt, 160) }))
+            .slice(0, 6),
+        }
+      : {}),
+    ...(input.confidential === true ? { confidential: true } : {}),
   };
 }
 

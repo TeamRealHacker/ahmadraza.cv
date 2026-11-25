@@ -112,7 +112,7 @@ export function projectNode(p: Project) {
     mainEntityOfPage: `${site.url}/work/${p.slug}`,
     creator: { "@id": IDS.person },
     author: { "@id": IDS.person },
-    dateCreated: p.year,
+    ...(p.year ? { dateCreated: p.year } : {}),
     keywords: p.stack.join(", "),
   };
   if (p.app) {

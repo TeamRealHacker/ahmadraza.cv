@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHead } from "@/components/page-head";
+import { LockIcon } from "@/components/ui-icons";
+import { GithubIcon } from "@/components/icons";
 import { getProjects } from "@/lib/projects-store";
 import { site } from "@/data/site";
 import { breadcrumbs, ldJson, projectNode, webPage } from "@/lib/schema";
@@ -50,13 +52,21 @@ export default async function CaseStudy({ params }: Params) {
       <PageHead crumbs={[{ name: "Work", href: "/work" }, { name: p.title }]} title={p.title} intro={p.tagline} />
       <div className="col">
         <div className={`case-media case-media--${p.shape ?? "landscape"}`}>
-          <Image src={p.image} alt={`${p.title} — ${p.tagline}, screenshot`} fill sizes="(max-width: 700px) 92vw, 640px" priority />
+          <Image
+            src={p.image}
+            alt={p.confidential ? `${p.title} — abstract cover illustration (the real app is under NDA)` : `${p.title} — ${p.tagline}, screenshot`}
+            fill
+            sizes="(max-width: 700px) 92vw, 640px"
+            priority
+          />
+          {p.confidential ? <span className="nda-badge nda-badge--lg"><LockIcon /> Confidential · NDA</span> : null}
         </div>
         <dl className="facts">
           <div><dt>Role</dt><dd>{p.role}</dd></div>
           <div><dt>For</dt><dd>{p.client}</dd></div>
-          <div><dt>Year</dt><dd>{p.year}</dd></div>
-          {p.href ? <div><dt>Live</dt><dd><a href={p.href} target="_blank" rel="noopener noreferrer" className="link-u">{host} ↗</a></dd></div> : null}
+          {p.year ? <div><dt>Year</dt><dd>{p.year}</dd></div> : null}
+          {p.confidential ? <div><dt>Status</dt><dd>Under NDA</dd></div> : null}
+          {p.href && !p.confidential ? <div><dt>Live</dt><dd><a href={p.href} target="_blank" rel="noopener noreferrer" className="link-u">{host} ↗</a></dd></div> : null}
         </dl>
         <section className="sec" aria-labelledby="overview" style={{ marginTop: 40 }}>
           <h2 id="overview" className="sec-title" style={{ marginBottom: 12 }}>Overview</h2>
@@ -66,9 +76,19 @@ export default async function CaseStudy({ params }: Params) {
             {p.highlights.map((h, i) => <li key={h}><span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>{h}</li>)}
           </ol>
           <p className="chips" style={{ marginTop: 18 }}>{p.stack.map((t) => <span key={t} className="chip">{t}</span>)}</p>
+          {p.gallery?.length ? (
+            <div className="case-gallery">
+              {p.gallery.map((g) => (
+                <figure key={g.src} className="case-shot" data-reveal>
+                  <Image src={g.src} alt={g.alt} fill sizes="(max-width: 700px) 92vw, 640px" />
+                </figure>
+              ))}
+            </div>
+          ) : null}
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 26 }}>
-            {p.href ? <a href={p.href} target="_blank" rel="noopener noreferrer" className="btn btn-solid">Visit {p.title} ↗</a> : null}
-            <Link href="/contact" className="btn">Start a project like this</Link>
+            {p.href && !p.confidential ? <a href={p.href} target="_blank" rel="noopener noreferrer" className="btn btn-solid">Visit {p.title} ↗</a> : null}
+            {p.repo ? <a href={p.repo} target="_blank" rel="noopener noreferrer" className="btn"><GithubIcon /> GitHub</a> : null}
+            <Link href="/contact" className={p.href || p.repo ? "btn" : "btn btn-solid"}>{p.confidential ? "Ask me about it" : "Start a project like this"}</Link>
           </div>
         </section>
         {next && next.slug !== p.slug ? (

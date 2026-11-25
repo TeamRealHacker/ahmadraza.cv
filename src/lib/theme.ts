@@ -15,11 +15,11 @@ export const INTRO_KEY = "ar_intro_seen";
  * Runs before first paint.
  * 1. Restores light/dark (saved choice, else the OS setting) with no flash.
  * 2. Arms the intro on every hard load of the home page and on the first
- *    page of a session elsewhere (~1.2 s): never with reduced
+ *    page of a session elsewhere (~1.9 s): never with reduced
  *    motion, never on the hidden rooms. The intro is pure CSS over content
  *    that is already server-rendered underneath, so it never delays LCP or
  *    hides anything from crawlers. Any key, click, touch or wheel skips it,
- *    and it removes itself after ~1.4s regardless.
+ *    and it removes itself after ~2s regardless.
  */
 export const themeInitScript = `(function(){
 var d=document.documentElement;
@@ -31,6 +31,6 @@ if((p==='/'||!sessionStorage.getItem('${INTRO_KEY}'))&&!matchMedia('(prefers-red
 sessionStorage.setItem('${INTRO_KEY}','1');d.setAttribute('data-intro','');
 var done=function(){d.removeAttribute('data-intro');['keydown','pointerdown','wheel','touchstart'].forEach(function(e){removeEventListener(e,done,true)})};
 ['keydown','pointerdown','wheel','touchstart'].forEach(function(e){addEventListener(e,done,{capture:true,passive:true})});
-setTimeout(done,1400);
+setTimeout(done,2050);
 }}catch(e){}
 })();`;

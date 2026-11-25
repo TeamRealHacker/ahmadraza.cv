@@ -45,7 +45,7 @@ export default function AboutPage() {
           <p>
             Clients come to me for websites, apps, AI tools, logos, YouTube thumbnails and video edits. In between, I ship
             my own software — <Link href="/work/pk-launcher" className="link-u">PK Launcher</Link>,{" "}
-            <Link href="/work/wispify" className="link-u">Wispify</Link> and <Link href="/work/nook" className="link-u">Nook</Link>.
+            <Link href="/work/wispify" className="link-u">Wispify</Link> and <Link href="/work/nook" className="link-u">Flownook</Link>.
           </p>
         </div>
 

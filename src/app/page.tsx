@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CvButton } from "@/components/cv-button";
 import { Projector } from "@/components/projector";
 import { Reviews } from "@/components/reviews";
+import { GithubSection } from "@/components/github-section";
 import { Cover, SocialLinks } from "@/components/profile-bits";
 import { LinkIcon, PinIcon } from "@/components/ui-icons";
 import { site } from "@/data/site";
@@ -31,7 +32,7 @@ export default async function HomePage() {
         <p className="profile-handle">@MrReal · Team RealHackers</p>
         <p className="profile-bio">
           Developer &amp; designer. I build websites, apps and AI tools — and ship my own software like
-          PK Launcher, Wispify and Nook.
+          PK Launcher, Wispify, Flownook and POX.
         </p>
         <p className="profile-meta">
           <span><PinIcon /> {site.location}</span>
@@ -73,8 +74,15 @@ export default async function HomePage() {
       <div className="col"><Reviews /></div>
 
       <div className="col sec">
-        <Projector reels={all.map((p) => ({ slug: p.slug, title: p.title, tagline: p.tagline, image: p.image, shape: p.shape }))} />
+        <Projector
+          reels={all.map((p) => ({
+            slug: p.slug, title: p.title, tagline: p.tagline, image: p.image, shape: p.shape,
+            stack: p.stack, year: p.year, href: p.href, repo: p.repo, accent: p.accent, confidential: p.confidential,
+          }))}
+        />
       </div>
+
+      <GithubSection />
 
       <section className="col sec" aria-labelledby="links-title">
         <div className="sec-head"><h2 id="links-title" className="sec-title">Links</h2></div>
