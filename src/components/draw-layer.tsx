@@ -15,7 +15,7 @@ const COLORS = [
   { name: "Sky", value: "#0a84ff" },
   { name: "Violet", value: "#a855f7" },
 ];
-const SIZES = [3, 6, 12];
+const SIZES = [2, 4, 8];
 
 /** Strokes live in page coordinates, per page, for this visit only. */
 const store = new Map<string, Stroke[]>();
@@ -108,8 +108,9 @@ export function DrawLayer({ active, onExit }: { active: boolean; onExit: () => v
   useEffect(() => {
     const paint = color === "ink" ? ink() : color;
     document.documentElement.style.setProperty("--brush-paint", paint);
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'><g transform='rotate(45 18 18)'><rect x='15.5' y='-6' width='5' height='16' rx='1.5' fill='#c98a4b' stroke='#6b3e1a' stroke-width='.6'/><rect x='15' y='9' width='6' height='7' fill='#d9dadf' stroke='#6f7178' stroke-width='.6'/><path d='M15 16h6c.4 6-1 12-3 17-2-5-3.4-11-3-17z' fill='#3a2a1d'/><path d='M15.6 24c.6 3 1.3 6 2.4 9 1.1-3 1.8-6 2.4-9z' fill='${paint}' stroke='rgba(0,0,0,.35)' stroke-width='.5'/></g></svg>`;
-    const url = `url("data:image/svg+xml,${encodeURIComponent(svg)}") 7 29, crosshair`;
+    /* 22px cursor: slim brush, tip at bottom-left (hotspot 4,18) */
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'><g transform='rotate(45 11 11)'><rect x='9.6' y='-3' width='2.8' height='10' rx='1' fill='#b98a52' stroke='#5a3a18' stroke-width='.45'/><rect x='9.3' y='6.6' width='3.4' height='4' fill='#e2e3e7' stroke='#5f6168' stroke-width='.45'/><path d='M9.3 10.6h3.4c.2 3.6-.5 7.2-1.7 10.2-1.2-3-1.9-6.6-1.7-10.2z' fill='#2b2018' stroke='rgba(255,255,255,.55)' stroke-width='.4'/><path d='M9.7 15.4c.3 1.9.7 3.6 1.3 5.4.6-1.8 1-3.5 1.3-5.4z' fill='${paint}'/></g></svg>`;
+    const url = `url("data:image/svg+xml,${encodeURIComponent(svg)}") 4 18, crosshair`;
     if (canvas.current) canvas.current.style.cursor = url;
   }, [color, active]);
 

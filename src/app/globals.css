@@ -19,8 +19,8 @@
   --line-strong: rgba(23, 23, 22, 0.16);
   --card: #ffffff;
   --surface: #f2f2f0;
-  --accent: #6d5dfc;
-  --accent-ink: #4b3fd6;
+  --accent: #8a6a3e;
+  --accent-ink: #6e5230;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .05), 0 1px 1px rgba(0, 0, 0, .03);
   --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px -8px rgba(0, 0, 0, .12);
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -30,10 +30,12 @@
   --pad: 22px;
   --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument-italic), "Iowan Old Style", Georgia, serif;
-  /* cover blobs */
-  --c1: #ffb38a; --c2: #b9a6ff; --c3: #8fd3ff; --c4: #ff9fcf; --c5: #ffe08a;
-  --cover-o: .95;
-  --brush-paint: #ff5a5f;
+  /* cover light: bulb is ON in light mode → one soft warm pool, near the bulb */
+  --light-warm: 255, 214, 156;
+  --cover-a: .42; --cover-b: .1;
+  --amb: 255, 222, 176; --amb-o: .14;
+  --cover-o: 1;
+  --brush-paint: #171716;
 
   /* Legacy names still read by the admin console and vault styles. */
   --sky-ambient: var(--accent);
@@ -55,12 +57,15 @@
   --line-strong: rgba(255, 255, 255, 0.16);
   --card: #141415;
   --surface: #1a1a1c;
-  --accent: #9d92ff;
-  --accent-ink: #b9b1ff;
+  --accent: #d3b98d;
+  --accent-ink: #e4d1ae;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5);
   --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px -10px rgba(0, 0, 0, .7);
-  --c1: #ff7a45; --c2: #7c5cff; --c3: #2f8cff; --c4: #e0479e; --c5: #ffb020;
-  --cover-o: .55;
+  /* bulb OFF in dark mode → calm graphite, the faintest neutral spotlight */
+  --light-warm: 236, 230, 220;
+  --cover-a: .075; --cover-b: .03;
+  --amb: 236, 232, 225; --amb-o: .035;
+  --cover-o: 1;
   color-scheme: dark;
 }
 
@@ -135,8 +140,7 @@ a:hover .arrow-ne { transform: translate(2px, -2px); }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(1200px 600px at 50% -10%, color-mix(in oklab, var(--c2) 8%, transparent), transparent 70%),
-    radial-gradient(900px 500px at 100% 100%, color-mix(in oklab, var(--c1) 5%, transparent), transparent 70%);
+    radial-gradient(1200px 600px at 50% -10%, rgba(var(--amb), var(--amb-o)), transparent 70%);
 }
 
 /* sections ------------------------------------------------------------- */
@@ -157,6 +161,10 @@ body::before {
 }
 .row-title { font-weight: 500; }
 .row-note { color: var(--muted); font-size: 14px; text-align: right; }
+@media (max-width: 560px) { /* stack so a long note never runs over the title */
+  .row:not(a) { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .row:not(a) .row-note { text-align: left; }
+}
 a.row { transition: padding .3s var(--ease), color .2s; }
 a.row:hover { padding-left: 6px; }
 a.row:hover .row-title { color: var(--accent); }
@@ -189,16 +197,13 @@ a.row:hover .row-title { color: var(--accent); }
   mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
   opacity: var(--cover-o);
 }
-.cover-blob {
-  position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; will-change: transform;
-  background: radial-gradient(circle at center, var(--c) 0%, color-mix(in oklab, var(--c) 40%, transparent) 30%, transparent 62%);
-  animation: drift 22s ease-in-out infinite alternate;
+.cover-light { /* one restrained light source, anchored under the bulb (top-right) */
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(48vmax 34vmax at calc(100% - clamp(48px, 6vw + 30px, 102px)) -6%, rgba(var(--light-warm), var(--cover-a)), rgba(var(--light-warm), calc(var(--cover-a) * .35)) 38%, transparent 72%),
+    radial-gradient(90vmax 40vmax at 38% -30%, rgba(var(--light-warm), var(--cover-b)), transparent 70%);
+  transition: opacity .5s var(--ease);
 }
-.cover-blob:nth-child(1) { --c: var(--c1); left: -25vmax; top: -45vmax; }
-.cover-blob:nth-child(2) { --c: var(--c2); left: 18vw; top: -50vmax; animation-duration: 26s; animation-delay: -6s; }
-.cover-blob:nth-child(3) { --c: var(--c3); right: -30vmax; top: -40vmax; animation-duration: 30s; animation-delay: -12s; }
-.cover-blob:nth-child(4) { --c: var(--c4); left: 40vw; top: -38vmax; width: 50vmax; height: 50vmax; animation-duration: 24s; animation-delay: -3s; }
-.cover-blob:nth-child(5) { --c: var(--c5); left: -10vw; top: -30vmax; width: 45vmax; height: 45vmax; animation-duration: 28s; animation-delay: -9s; }
 @keyframes drift {
   0% { transform: translate3d(0, 0, 0) scale(1); }
   50% { transform: translate3d(6vw, 3vh, 0) scale(1.08); }
@@ -630,70 +635,83 @@ a.row:hover .row-title { color: var(--accent); }
    BULB — glass, socket, filament glow, light cast, spring pull chain
    ====================================================================== */
 .bulb {
+  --wire: 46px;
   position: fixed; top: 0; right: clamp(18px, 6vw, 72px); z-index: 55; width: 60px;
   display: flex; flex-direction: column; align-items: center; pointer-events: none;
 }
-.bulb-lamp { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; will-change: transform; }
-.bulb-wire { width: 1.5px; height: 46px; background: linear-gradient(color-mix(in oklab, var(--fg) 20%, transparent), color-mix(in oklab, var(--fg) 55%, transparent)); }
-.bulb-svg { width: 48px; height: 77px; overflow: visible; margin-top: -1px; }
-.bulb-glass-on, .bulb-fil-glow { opacity: 0; transition: opacity .35s var(--ease); }
-.bulb-rim { stroke: color-mix(in oklab, var(--fg) 28%, transparent); }
-.bulb-stem { stroke: color-mix(in oklab, var(--fg) 35%, transparent); }
-.bulb-fil { stroke: color-mix(in oklab, var(--fg) 50%, transparent); transition: stroke .3s var(--ease); }
-.bulb-fil-glow { stroke: #ffb238; }
-.bulb[data-lit="1"] .bulb-glass-on { opacity: 1; }
+.bulb-lamp { position: relative; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; will-change: transform; }
+.bulb-wire { width: 1.5px; height: var(--wire); background: linear-gradient(color-mix(in oklab, var(--fg) 14%, transparent), color-mix(in oklab, var(--fg) 62%, transparent)); }
+.bulb-svg { width: 48px; height: 80px; overflow: visible; margin-top: -1px; transition: filter .4s var(--ease); }
+.bulb-glass-on, .bulb-fil-glow { opacity: 0; transition: opacity .4s var(--ease); }
+.bulb-rim { stroke: color-mix(in oklab, var(--fg) 30%, transparent); }
+.bulb-stem { stroke: color-mix(in oklab, var(--fg) 34%, transparent); }
+.bulb-fil { stroke: color-mix(in oklab, var(--fg) 52%, transparent); transition: stroke .3s var(--ease); }
+.bulb-fil-glow { stroke: #ffb347; }
+.bulb[data-lit="1"] .bulb-glass-on,
 .bulb[data-lit="1"] .bulb-fil-glow { opacity: 1; }
-.bulb[data-lit="1"] .bulb-fil { stroke: #fff4c9; }
-.bulb[data-lit="1"] .bulb-rim { stroke: rgba(226,160,60,.55); }
-.bulb[data-lit="1"] .bulb-svg { filter: drop-shadow(0 0 14px rgba(255,190,80,.55)) drop-shadow(0 6px 28px rgba(255,170,60,.35)); }
-.bulb-svg { transition: filter .35s var(--ease); }
-.bulb-cast { /* warm pool of light under the bulb, opacity only */
-  position: absolute; top: 40px; left: 50%; width: 520px; height: 520px; margin-left: -260px; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(255,200,110,.22), rgba(255,200,110,.07) 45%, transparent 70%);
-  opacity: 0; transition: opacity .45s var(--ease); z-index: -1;
+.bulb[data-lit="1"] .bulb-fil { stroke: #fff6d8; }
+.bulb[data-lit="1"] .bulb-stem { stroke: rgba(176,128,60,.55); }
+.bulb[data-lit="1"] .bulb-rim { stroke: rgba(214,160,80,.5); }
+.bulb[data-lit="1"] .bulb-svg { filter: drop-shadow(0 0 10px rgba(255,196,110,.55)) drop-shadow(0 8px 26px rgba(255,180,90,.3)); }
+.dark .bulb-svg { filter: drop-shadow(0 0 .5px rgba(255,255,255,.35)); }
+.bulb-cast { /* soft warm pool of light under the bulb, opacity only */
+  position: absolute; top: 60px; left: 50%; width: 560px; height: 560px; margin-left: -280px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255,206,140,.16), rgba(255,206,140,.07) 35%, rgba(255,206,140,.02) 70%, transparent);
+  opacity: 0; transition: opacity .5s var(--ease); z-index: -1;
 }
 .bulb[data-lit="1"] .bulb-cast { opacity: 1; }
+/* pull cord: hangs from the socket's side eyelet (svg 43.2,23 → 10.5px right of centre, 17px below the wire) */
 .bulb-chain {
-  --pull: 0px;
-  pointer-events: auto; position: relative; margin-top: -10px; margin-left: 20px; width: 28px; height: 72px; border: 0; padding: 0;
-  background: none; cursor: grab; touch-action: none; display: flex; flex-direction: column; align-items: center;
-  -webkit-tap-highlight-color: transparent;
+  --pull: 0px; --swing: 0deg;
+  pointer-events: auto; position: absolute; top: calc(var(--wire) + 16.6px); left: calc(50% + 10.5px - 16px);
+  width: 32px; height: 74px; border: 0; padding: 0; background: none; cursor: grab; touch-action: none;
+  display: flex; flex-direction: column; align-items: center;
+  transform-origin: 50% 0; transform: rotate(var(--swing));
+  -webkit-tap-highlight-color: transparent; outline-offset: 2px;
 }
 .bulb-chain:active { cursor: grabbing; }
 .bulb-string {
-  width: 1px; height: 46px; transform-origin: 50% 0; transform: scaleY(calc(1 + var(--pull) / 46px));
-  background: repeating-linear-gradient(color-mix(in oklab, var(--fg) 55%, transparent) 0 2px, color-mix(in oklab, var(--fg) 25%, transparent) 2px 3px);
+  flex: none; width: 1.2px; height: 54px; transform-origin: 50% 0; transform: scaleY(calc(1 + var(--pull) / 54px));
+  background: repeating-linear-gradient(color-mix(in oklab, var(--fg) 62%, transparent) 0 1.6px, color-mix(in oklab, var(--fg) 28%, transparent) 1.6px 2.6px);
 }
-.bulb-bead {
-  width: 9px; height: 13px; border-radius: 45% 45% 50% 50% / 40% 40% 60% 60%; transform: translateY(var(--pull));
-  background: radial-gradient(circle at 35% 30%, #fff 0 8%, #e9eaee 20%, #9da0a8 65%, #5f6168);
-  box-shadow: 0 2px 4px rgba(0,0,0,.28);
+.bulb-bead { /* brass acorn pull */
+  flex: none; position: relative; width: 7px; height: 12px; margin-top: -1px; transform: translateY(var(--pull));
+  border-radius: 40% 40% 50% 50% / 30% 30% 70% 70%;
+  background: linear-gradient(90deg, #6b5530, #d8bd84 40%, #f6e8c4 55%, #8a6f40);
+  box-shadow: 0 2px 3px rgba(0,0,0,.3);
+  transition: box-shadow .2s var(--ease);
 }
-.bulb-chain:hover .bulb-bead { box-shadow: 0 2px 4px rgba(0,0,0,.28), 0 0 0 4px color-mix(in oklab, var(--fg) 8%, transparent); }
+.bulb-bead::before { /* collar */
+  content: ""; position: absolute; left: 50%; top: -2px; width: 3px; height: 3px; margin-left: -1.5px; border-radius: 1px;
+  background: #9c8150;
+}
+.bulb-chain:hover .bulb-bead { box-shadow: 0 2px 3px rgba(0,0,0,.3), 0 0 0 4px color-mix(in oklab, var(--fg) 8%, transparent); }
 @media (max-width: 640px) {
-  .bulb { right: 8px; transform: scale(.8); transform-origin: 50% 0; }
-  .bulb-wire { height: 22px; }
-  .bulb-cast { width: 320px; height: 320px; margin-left: -160px; }
+  .bulb { --wire: 22px; right: 8px; transform: scale(.82); transform-origin: 50% 0; }
+  .bulb-cast { width: 340px; height: 340px; margin-left: -170px; }
 }
 
 /* ======================================================================
    BRUSH — rests on the right edge; pick it up to draw
    ====================================================================== */
-.brush {
-  position: fixed; right: 30px; top: calc(50vh - 110px); z-index: 56; width: 40px; height: 220px; padding: 0; border: 0; background: none; cursor: pointer;
+.brush { /* small, neat: a 12×66 brush in a 36×80 hit area */
+  position: fixed; right: 22px; top: calc(50vh - 40px); z-index: 56; width: 36px; height: 80px; padding: 7px 12px; border: 0; background: none; cursor: pointer;
   transform: rotate(14deg); transform-origin: 50% 50%;
-  transition: transform .5s var(--spring), opacity .25s var(--ease);
-  filter: drop-shadow(-5px 7px 7px rgba(0,0,0,.2)) drop-shadow(-1px 2px 1px rgba(0,0,0,.16));
+  transition: transform .45s var(--spring), opacity .25s var(--ease);
+  filter: drop-shadow(-2px 3px 3px rgba(0,0,0,.18)) drop-shadow(0 1px .5px rgba(0,0,0,.14));
   -webkit-tap-highlight-color: transparent;
 }
-.dark .brush { filter: drop-shadow(0 0 1px rgba(255,255,255,.45)) drop-shadow(0 0 10px rgba(255,255,255,.08)) drop-shadow(-6px 8px 10px rgba(0,0,0,.6)); }
+.dark .brush { filter: drop-shadow(0 0 .6px rgba(255,255,255,.4)) drop-shadow(-2px 4px 5px rgba(0,0,0,.6)); }
 .brush svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.brush:hover, .brush:focus-visible { transform: translate(-4px, -8px) rotate(6deg); }
-.brush:active { transform: translate(-2px, -4px) rotate(8deg) scale(.98); }
-.brush.is-held { transform: translate(-40px, -60px) rotate(-10deg) scale(1.06); opacity: 0; pointer-events: none; }
+.brush:hover, .brush:focus-visible { transform: translate(-2px, -4px) rotate(6deg); }
+.brush:active { transform: translate(-1px, -2px) rotate(8deg) scale(.97); }
+.brush.is-held { transform: translate(-16px, -24px) rotate(-10deg) scale(1.04); opacity: 0; pointer-events: none; }
 .brush-tip-label { display: none; }
 html[data-drawing] .brush { pointer-events: none; }
-@media (max-width: 640px) { .brush { right: 10px; top: auto; bottom: 96px; transform: rotate(14deg) scale(.6); transform-origin: 100% 100%; } .brush:hover { transform: rotate(8deg) scale(.6); } }
+@media (max-width: 640px) {
+  .brush { right: 6px; top: auto; bottom: 92px; width: 32px; height: 70px; padding: 6px 11px; }
+  .brush:hover { transform: rotate(8deg); }
+}
 @media print { .brush, .bulb, .dock, .sound-toggle { display: none; } }
 
 /* sound toggle (top-left corner) */
@@ -752,12 +770,12 @@ html[data-drawing] .brush { pointer-events: none; }
 }
 .siri::before, .siri::after {
   content: ""; position: absolute; inset: 0; padding: 4px;
-  background: conic-gradient(from var(--a), #ff5f6d, #ffc371, #47e3ff, #a66bff, #ff6ec7, #ff5f6d);
+  background: conic-gradient(from var(--a), #f4e6c8, #b8945c, #fff8ea, #8a6a3e, #e9d5ad, #f4e6c8);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   animation: siriSpin 3.2s linear infinite;
 }
-.siri::after { padding: 22px; filter: blur(22px); opacity: .9; }
+.siri::after { padding: 22px; filter: blur(22px); opacity: .55; }
 @keyframes siriSpin { to { --a: 360deg; } }
 @keyframes siriIn {
   0% { opacity: 0; transform: scale(1.03); }
@@ -1005,8 +1023,6 @@ html[data-intro] .intro {
 
   .cover { animation: coverIn 1.4s var(--ease) both; }
   @keyframes coverIn { from { opacity: 0; transform: scale(1.04); } }
-  .cover-blob:nth-child(odd) { animation-name: drift, hue; animation-duration: 22s, 18s; animation-direction: alternate, alternate; animation-timing-function: ease-in-out, ease-in-out; animation-iteration-count: infinite, infinite; }
-  @keyframes hue { from { opacity: 1; } to { opacity: .65; } }
   .avatar { animation: avIn .9s var(--spring) .1s both; transition: transform .5s var(--spring); }
   @keyframes avIn { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.86); } }
   .avatar:hover { transform: scale(1.04) rotate(-2deg); }

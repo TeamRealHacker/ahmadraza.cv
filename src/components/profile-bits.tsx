@@ -4,11 +4,7 @@ import { site } from "@/data/site";
 export function Cover() {
   return (
     <div className="cover" aria-hidden="true">
-      <span className="cover-blob" />
-      <span className="cover-blob" />
-      <span className="cover-blob" />
-      <span className="cover-blob" />
-      <span className="cover-blob" />
+      <span className="cover-light" />
     </div>
   );
 }
