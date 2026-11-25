@@ -24,7 +24,7 @@ export default async function HomePage() {
       <header className="col profile">
         <div className="profile-top">
           <div className="avatar">
-            <Image src="/images/avatar.webp" alt="Ahmad Raza (MrReal) profile picture" width={224} height={224} sizes="112px" priority fetchPriority="high" />
+            <Image src="/images/ahmad-raza.webp" alt="Ahmad Raza (MrReal) profile picture" width={224} height={224} sizes="112px" priority fetchPriority="high" />
           </div>
           <CvButton />
         </div>

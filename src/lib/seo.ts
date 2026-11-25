@@ -1,5 +1,5 @@
 /** On-brand Open Graph cards in /public/og (1200×630 JPEG), rendered by scripts/make-og.cjs. */
-export function ogImages(name: "home" | "work" | "about" | "experience" | "contact" | "life", alt: string) {
+export function ogImages(name: "home" | "work" | "about" | "experience" | "contact" | "life" | "socials" | "resume", alt: string) {
   return [{ url: `/og/${name}.jpg`, width: 1200, height: 630, alt, type: "image/jpeg" }];
 }
 

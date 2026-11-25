@@ -15,7 +15,7 @@ export function personNode() {
     name: site.name,
     alternateName: [...site.alternateNames],
     url: site.url,
-    image: { "@type": "ImageObject", url: `${site.url}/images/avatar.webp`, width: 400, height: 400 },
+    image: { "@type": "ImageObject", url: `${site.url}/images/ahmad-raza-800.webp`, width: 800, height: 800 },
     jobTitle: site.jobTitle,
     description: site.description,
     email: `mailto:${site.email}`,

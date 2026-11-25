@@ -206,7 +206,7 @@ export function HeroSky({ children }: { children: React.ReactNode }) {
             <div className="hx-orbit hx-orbit--a"><span className="hx-moon" style={{ backgroundImage: `url(${current.planet})` }} /></div>
             <div className="hx-orbit hx-orbit--b"><span className="hx-moon hx-moon--sm" /></div>
             <div className="hx-avatar">
-              <Image src="/images/avatar.webp" alt="" width={400} height={400} sizes="(max-width: 820px) 180px, 280px" loading="eager" />
+              <Image src="/images/ahmad-raza.webp" alt="" width={400} height={400} sizes="(max-width: 820px) 180px, 280px" loading="eager" />
             </div>
             <div className="hx-disk hx-disk--front" />
           </div>

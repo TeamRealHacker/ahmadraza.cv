@@ -17,7 +17,7 @@ export function CopyEmail({ email }: { email: string }) {
           window.location.href = `mailto:${email}`;
         }
       }}
-      style={{ border: 0, cursor: "pointer", font: "inherit" }}
+      style={{ border: 0, cursor: "var(--cur-pointer, pointer)", font: "inherit" }}
       aria-live="polite"
     >
       {copied ? "Copied ✓" : "Copy email address"}

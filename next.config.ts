@@ -17,6 +17,23 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],
   },
+  /* Short links (ahmadraza.cv/github …). Permanent (308); excluded from the sitemap.
+     /email is a route handler (src/app/email): a mailto: target isn't allowed here. */
+  async redirects() {
+    const pdf = "/resume/Ahmad-Raza-Resume.pdf";
+    return [
+      { source: "/github", destination: "https://github.com/MrRealORG", permanent: true },
+      { source: "/linkedin", destination: "https://www.linkedin.com/in/ahmadstack/", permanent: true },
+      { source: "/youtube", destination: "https://www.youtube.com/@TeamRealHackers", permanent: true },
+      { source: "/x", destination: "https://x.com/MrRealORG", permanent: true },
+      { source: "/twitter", destination: "https://x.com/MrRealORG", permanent: true },
+      { source: "/resume.pdf", destination: pdf, permanent: true },
+      { source: "/cv", destination: pdf, permanent: true },
+      { source: "/cv.pdf", destination: pdf, permanent: true },
+      /* the old CV path, linked from earlier shares */
+      { source: "/ahmad-raza-cv.pdf", destination: pdf, permanent: true },
+    ];
+  },
   async headers() {
     const security = [
       { key: "X-Content-Type-Options", value: "nosniff" },
@@ -36,6 +53,10 @@ const nextConfig: NextConfig = {
       {
         source: "/sounds/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/resume/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
       {
         source: "/fonts/:path*",

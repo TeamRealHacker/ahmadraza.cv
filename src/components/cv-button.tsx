@@ -3,21 +3,24 @@
 import { useState } from "react";
 import { DownloadIcon } from "./ui-icons";
 import { play } from "@/lib/sound";
+import { onResumeLink } from "./resume";
 
-/** A physical-looking round key that downloads the CV (public/ahmad-raza-cv.pdf). */
+/** A physical-looking round key that opens the résumé viewer (falls back to /resume without JS). */
 export function CvButton() {
   const [pressed, setPressed] = useState(false);
   return (
     <span className="cv-wrap">
       <a
-        href="/ahmad-raza-cv.pdf"
-        download="Ahmad-Raza-CV.pdf"
+        href="/resume"
         className={`cv-btn${pressed ? " is-pressed" : ""}`}
-        aria-label="Download Ahmad Raza's CV (PDF)"
+        aria-label="View Ahmad Raza's CV"
+        aria-haspopup="dialog"
+        aria-controls="resume-viewer"
+        data-tip="View my CV"
+        onClick={onResumeLink}
         onPointerDown={() => { setPressed(true); play("press"); }}
         onPointerUp={() => setPressed(false)}
         onPointerLeave={() => setPressed(false)}
-        onKeyDown={(e) => { if (e.key === "Enter") play("press"); }}
       >
         <DownloadIcon />
       </a>

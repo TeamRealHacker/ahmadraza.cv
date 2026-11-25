@@ -28,7 +28,7 @@ export default function AboutPage() {
       <div className="col" style={{ marginTop: 28 }}>
         <div className="about-top">
           <div className="avatar">
-            <Image src="/images/avatar.webp" alt="Ahmad Raza's profile picture" width={144} height={144} sizes="72px" priority />
+            <Image src="/images/ahmad-raza.webp" alt="Ahmad Raza's profile picture" width={144} height={144} sizes="72px" priority />
           </div>
           <div>
             <p style={{ fontWeight: 600 }}>Ahmad Raza</p>

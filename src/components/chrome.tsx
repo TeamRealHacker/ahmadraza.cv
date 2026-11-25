@@ -1,22 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode, type SVGProps } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AboutIcon, HomeIcon, LifeIcon, MailIcon, SoundOffIcon, SoundOnIcon, WorkIcon } from "./ui-icons";
+import { AboutIcon, AtIcon, GridIcon, LifeIcon, MailIcon, MoonIcon, SoundOffIcon, SoundOnIcon, SunIcon, WorkIcon } from "./ui-icons";
+import { Cursor } from "./cursor";
+import { onResumeLink, ResumePeek, ResumeViewer } from "./resume";
+import { RESUME } from "@/lib/resume";
 import { play, setSound, soundOn, SOUND_EVENT } from "@/lib/sound";
 
 /* Draw mode is only downloaded the first time someone picks up the brush. */
 const DrawLayer = dynamic(() => import("./draw-layer").then((m) => m.DrawLayer), { ssr: false });
 
-const DOCK = [
-  { href: "/", label: "Home", Icon: HomeIcon },
-  { href: "/life", label: "Life", Icon: LifeIcon },
-  { href: "/about", label: "About", Icon: AboutIcon },
-  { href: "/experience", label: "Experience", Icon: WorkIcon },
-  { href: "/contact", label: "Contact", Icon: MailIcon },
-] as const;
 
 const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isDark = () => document.documentElement.classList.contains("dark");
@@ -272,49 +268,106 @@ function SoundToggle() {
 }
 
 /* ---------------------------------------------------------------- dock */
+type DockLink = { href: string; label: string; Icon?: (p: SVGProps<SVGSVGElement>) => ReactNode; mono?: boolean };
+const NAV: DockLink[] = [
+  { href: "/", label: "Home", mono: true },
+  { href: "/work", label: "Work", Icon: GridIcon },
+  { href: "/experience", label: "Experience", Icon: WorkIcon },
+  { href: "/about", label: "About", Icon: AboutIcon },
+  { href: "/life", label: "Life", Icon: LifeIcon },
+  { href: "/contact", label: "Contact", Icon: MailIcon },
+];
+
+function ThemeItem() {
+  const [dark, setDark] = useState<boolean | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read the theme class once after hydration
+    setDark(isDark());
+    const h = () => setDark(isDark());
+    window.addEventListener(THEME_EVENT, h);
+    return () => window.removeEventListener(THEME_EVENT, h);
+  }, []);
+  const label = dark ? "Light mode" : "Dark mode";
+  return (
+    <button
+      type="button"
+      className="dock-item dock-theme"
+      aria-label={dark === null ? "Toggle dark mode" : `Switch to ${label.toLowerCase()}`}
+      onClick={() => { play("bulb"); switchTheme(); }}
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") play("tick"); }}
+    >
+      <span className="dock-ico"><SunIcon className="ico-sun" /><MoonIcon className="ico-moon" /></span>
+      <span className="dock-tip" aria-hidden="true">{dark === null ? "Theme" : label}</span>
+    </button>
+  );
+}
+
 /**
- * Spring magnification: one rAF loop eases each icon's scale toward its
- * target with a damped spring and writes transform only. Settles and stops.
+ * macOS-style magnification, GPU only: one rAF spring eases each icon's scale
+ * toward a cosine falloff around the pointer. Instead of growing margins (which
+ * would reflow), neighbours are pushed apart with translateX and the glass
+ * behind them stretches with scaleX, so layout never changes and there is no CLS.
  */
 function Dock() {
   const pathname = usePathname();
   const router = useRouter();
   const ref = useRef<HTMLElement>(null);
-  const st = useRef({ x: null as number | null, s: [1, 1, 1, 1], v: [0, 0, 0, 0], raf: 0, c: null as number[] | null });
+  const glass = useRef<HTMLSpanElement>(null);
+  const st = useRef({ x: null as number | null, s: [] as number[], v: [] as number[], raf: 0, c: null as number[] | null, w: 44, W: 0 });
 
-  useEffect(() => { DOCK.forEach(({ href }) => router.prefetch(href)); }, [router]);
+  useEffect(() => { NAV.forEach(({ href }) => router.prefetch(href)); router.prefetch("/socials"); }, [router]);
   useEffect(() => () => cancelAnimationFrame(st.current.raf), []);
 
   const step = useCallback(() => {
     const s = st.current;
-    const items = ref.current?.querySelectorAll<HTMLElement>(".dock-item");
-    if (!items) { s.raf = 0; return; }
-    /* read resting centres once (before any writes) so the loop never thrashes layout */
-    if (!s.c) s.c = Array.from(items, (el) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; });
+    const nav = ref.current;
+    /* the separator rides along with the icons (translate only) so nothing overlaps it */
+    const items = nav?.querySelectorAll<HTMLElement>(":scope > .dock-item, :scope > .dock-sep");
+    if (!nav || !items) { s.raf = 0; return; }
+    /* read resting geometry once (before any writes) so the loop never thrashes layout */
+    if (!s.c) {
+      s.c = Array.from(items, (el) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; });
+      s.w = nav.querySelector<HTMLElement>(".dock-item")?.offsetWidth || 44;
+      s.W = nav.offsetWidth;
+      if (s.s.length !== items.length) { s.s = Array(items.length).fill(1); s.v = Array(items.length).fill(0); }
+    }
     let moving = false;
+    const extra: number[] = [];
     items.forEach((el, i) => {
       let target = 1;
-      if (s.x !== null) {
+      if (s.x !== null && !el.classList.contains("dock-sep")) {
         const d = Math.abs(s.x - (s.c?.[i] ?? 0));
-        const k = Math.max(0, 1 - d / 110);
-        target = 1 + 0.34 * (Math.cos((1 - k) * Math.PI) * -0.5 + 0.5) * (k > 0 ? 1 : 0);
+        const k = Math.max(0, 1 - d / 120);
+        target = 1 + 0.42 * (0.5 - 0.5 * Math.cos(k * Math.PI));
       }
-      s.v[i] += (target - s.s[i]) * 0.24;
-      s.v[i] *= 0.68;
+      s.v[i] += (target - s.s[i]) * 0.26;
+      s.v[i] *= 0.66;
       s.s[i] += s.v[i];
       if (Math.abs(target - s.s[i]) > 0.0008 || Math.abs(s.v[i]) > 0.0008) moving = true;
-      const m = s.s[i];
-      el.style.transform = `translate3d(0, ${((1 - m) * 15).toFixed(2)}px, 0) scale(${m.toFixed(4)})`;
-      el.style.marginInline = `${((m - 1) * 11).toFixed(2)}px`;
+      extra[i] = (s.s[i] - 1) * s.w;
     });
+    const total = extra.reduce((a, b) => a + b, 0);
+    let acc = 0;
+    items.forEach((el, i) => {
+      const m = s.s[i];
+      const dx = acc + extra[i] / 2 - total / 2;
+      acc += extra[i];
+      el.style.transform = el.classList.contains("dock-sep")
+        ? `translate3d(${dx.toFixed(2)}px, 0, 0)`
+        : `translate3d(${dx.toFixed(2)}px, ${((1 - m) * 10).toFixed(2)}px, 0) scale(${m.toFixed(4)})`;
+    });
+    if (glass.current) glass.current.style.transform = `scaleX(${((s.W + total) / (s.W || 1)).toFixed(4)})`;
     s.raf = moving ? requestAnimationFrame(step) : 0;
     if (!moving && s.x === null) s.c = null;
   }, []);
 
   const aim = (x: number | null) => {
+    if (x !== null && reduced()) return;
     st.current.x = x;
     if (!st.current.raf) st.current.raf = requestAnimationFrame(step);
   };
+
+  const tick = (e: RPointerEvent) => { if (e.pointerType === "mouse") play("tick"); };
 
   return (
     <nav
@@ -324,23 +377,53 @@ function Dock() {
       onPointerMove={(e) => { if (e.pointerType === "mouse") aim(e.clientX); }}
       onPointerLeave={() => aim(null)}
     >
-      {DOCK.map(({ href, label, Icon }) => {
-        const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+      <span ref={glass} className="dock-glass" aria-hidden="true" />
+      {NAV.map(({ href, label, Icon, mono }) => {
+        const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
         return (
           <Link
             key={href}
             href={href}
             prefetch
-            className="dock-item"
-            aria-label={label}
+            className={`dock-item${mono ? " dock-home" : ""}`}
+            aria-label={mono ? "AR — Ahmad Raza, home" : label}
             aria-current={active ? "page" : undefined}
-            onPointerEnter={(e) => { if (e.pointerType === "mouse") play("tick"); }}
+            onPointerEnter={tick}
           >
-            <Icon />
+            {mono ? <span className="dock-mono" aria-hidden="true">AR</span> : Icon ? <Icon /> : null}
             <span className="dock-tip" aria-hidden="true">{label}</span>
           </Link>
         );
       })}
+      <span className="dock-sep" aria-hidden="true" />
+      <a
+        href="/resume"
+        className="dock-item dock-cv"
+        aria-label="Résumé"
+        aria-haspopup="dialog"
+        aria-controls="resume-viewer"
+        aria-current={pathname === "/resume" ? "page" : undefined}
+        onClick={onResumeLink}
+        onPointerEnter={tick}
+      >
+        <span className="dock-cv-sheet" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={RESUME.thumb} alt="" width={150} height={212} decoding="async" />
+        </span>
+        <span className="dock-tip" aria-hidden="true">Résumé</span>
+      </a>
+      <Link
+        href="/socials"
+        prefetch
+        className="dock-item"
+        aria-label="Socials"
+        aria-current={pathname === "/socials" ? "page" : undefined}
+        onPointerEnter={tick}
+      >
+        <AtIcon />
+        <span className="dock-tip" aria-hidden="true">Socials</span>
+      </Link>
+      <ThemeItem />
     </nav>
   );
 }
@@ -397,6 +480,9 @@ export function Chrome() {
       <Bulb />
       <Brush held={draw} onPick={toggleDraw} />
       <Dock />
+      <ResumePeek />
+      <ResumeViewer />
+      <Cursor />
       {drawLoaded ? <DrawLayer active={draw} onExit={() => setDraw(false)} /> : null}
     </>
   );

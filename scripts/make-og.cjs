@@ -1,13 +1,15 @@
 /* Renders the Open Graph cards in public/og (1200x630) from the live design.
    Usage: node scripts/make-og.cjs <projects.json> ; needs puppeteer-core + Chrome. */
 const fs = require("fs"), path = require("path");
-const puppeteer = require(process.env.PUPPETEER || "puppeteer-core");
+/* puppeteer-core by default; set PLAYWRIGHT=/path/to/playwright to use Playwright's Chromium instead.
+   ONLY=socials,resume renders just those cards. */
+const puppeteer = process.env.PLAYWRIGHT ? null : require(process.env.PUPPETEER || "puppeteer-core");
 const root = path.resolve(__dirname, "..");
 const pub = path.join(root, "public");
 const b64 = (f, mime) => `data:${mime};base64,${fs.readFileSync(path.join(pub, f)).toString("base64")}`;
 const font = `data:font/woff2;base64,${fs.readFileSync(path.join(root, "src/fonts/geist-latin.woff2")).toString("base64")}`;
 const serif = `data:font/woff2;base64,${fs.readFileSync(path.join(root, "src/fonts/instrument-serif-italic.woff2")).toString("base64")}`;
-const avatar = b64("images/avatar.webp", "image/webp");
+const avatar = b64("images/ahmad-raza.webp", "image/webp");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 const css = `
@@ -78,12 +80,19 @@ function projectCard(p) {
     ["experience", pageCard("Experience", "What I’ve <em>built</em>", "Founder &amp; developer at Team RealHackers — websites, AI tools, software and automation.")],
     ["contact", pageCard("Contact", "Say <em>hello</em>", "Websites, apps, AI tools, logos, thumbnails and video editing — hello@ahmadraza.cv")],
     ["life", pageCard("Life", "Moments <em>&amp;</em> notes", "Snapshots and small updates from Ahmad Raza (MrReal).")],
+    ["socials", pageCard("Socials", "Find me <em>online</em>", "GitHub, YouTube, LinkedIn, X, my projects and résumé — every link of Ahmad Raza in one place.")],
+    ["resume", pageCard("Résumé", "Ahmad Raza <em>CV</em>", "Founder &amp; full-stack developer, Team RealHackers. One page — view it or download the PDF.")],
     ...projects.map((p) => [`work-${p.slug}`, projectCard(p)]),
   ];
-  const browser = await puppeteer.launch({ executablePath: process.env.CHROME, args: ["--no-sandbox"] });
+  const only = process.env.ONLY ? process.env.ONLY.split(",") : null;
+  const browser = puppeteer
+    ? await puppeteer.launch({ executablePath: process.env.CHROME, args: ["--no-sandbox"] })
+    : await require(process.env.PLAYWRIGHT).chromium.launch();
   const page = await browser.newPage();
-  await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
+  if (page.setViewport) await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
+  else await page.setViewportSize({ width: 1200, height: 630 });
   for (const [name, html] of cards) {
+    if (only && !only.includes(name)) continue;
     await page.setContent(html, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: path.join(pub, "og", `${name}.jpg`), type: "jpeg", quality: 88 });

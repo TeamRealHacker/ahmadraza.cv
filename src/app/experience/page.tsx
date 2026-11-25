@@ -37,7 +37,7 @@ export default function ExperiencePage() {
           ))}
         </ol>
         <p style={{ marginTop: 28, display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <a href="/ahmad-raza-cv.pdf" download="Ahmad-Raza-CV.pdf" className="btn">Download CV</a>
+          <a href="/resume/Ahmad-Raza-Resume.pdf" download="Ahmad-Raza-Resume.pdf" className="btn">Download CV</a>
           <Link href="/work" className="btn btn-ghost">See the work →</Link>
         </p>
       </section>
