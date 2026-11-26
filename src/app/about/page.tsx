@@ -38,7 +38,7 @@ export default function AboutPage() {
 
         <div className="prose" style={{ marginTop: 26 }}>
           <p>
-            I&apos;m <strong>Ahmad Raza</strong> — online I go by <strong>MrReal</strong> (Mr Real). I&apos;m a self-taught full stack developer
+            I&apos;m <strong>Ahmad Raza</strong> — online I go by <strong>MrReal</strong>{" "}(Mr Real). I&apos;m a self-taught full stack developer
             and designer from Faisalabad, and the founder of <strong>Team RealHackers</strong> (RealDevs).
           </p>
           <p>{site.bio.replace("Founder & Developer at Team RealHackers. ", "")}</p>
