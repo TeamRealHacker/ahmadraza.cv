@@ -17,7 +17,7 @@ const REACTIONS_STORE = "ar_reactions_v1";
 const POSTS_STORE = "ar_local_posts_v1";
 const OWNED_STORE = "ar_my_posts_v1";
 const CUSTOM_STORE = "ar_custom_reactions_v1";
-const LIFE_ACCENTS = ["#eab308", "#a78bfa", "#ef4444", "#63d6e8", "#ff9066", "#3b6ef6"];
+const LIFE_ACCENTS = ["#6366f1", "#a78bfa", "#ef4444", "#63d6e8", "#ff9066", "#3b6ef6"];
 
 function readJSON<T>(key: string, fallback: T): T {
   try {

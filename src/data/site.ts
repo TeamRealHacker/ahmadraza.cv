@@ -7,16 +7,16 @@
 export const site = {
   name: "Ahmad Raza",
   /** Names people search for him by. Shown on the page and in JSON-LD. */
-  alternateNames: ["ahmadraza", "MrReal", "RealMrHacker"],
+  alternateNames: ["MrReal", "Mr Real", "Mr. Real", "RealMrHacker", "MrRealORG", "ahmadraza"],
   handle: "MrRealORG",
   domain: "ahmadraza.cv",
   /** Canonical origin: the apex. www 301-redirects here (Cloudflare redirect rule). */
   url: "https://ahmadraza.cv",
-  title: "Ahmad Raza (MrReal) — Developer & Designer · Team RealHackers",
+  title: "Ahmad Raza (MrReal) – Full Stack Developer & Designer",
   role: "Founder & Developer",
-  jobTitle: "Founder & Full-Stack Developer",
+  jobTitle: "Full Stack Developer",
   description:
-    "Ahmad Raza (MrReal, RealMrHacker) — developer & designer from Faisalabad and founder of Team RealHackers (RealDevs): websites, apps, AI tools, logos, YouTube thumbnails and video editing.",
+    "Ahmad Raza, known as MrReal (Mr Real), is a full stack developer & designer from Faisalabad, Pakistan and founder of Team RealHackers: websites, apps and AI tools.",
   bio: "Founder & Developer at Team RealHackers. I build premium websites, AI-powered tools, software, automation systems and digital products. Self-taught, obsessed with details, performance and things that just work.",
   location: "Faisalabad, Punjab",
   country: "Pakistan",
@@ -56,9 +56,23 @@ export const site = {
   /** Every public profile of his, for schema.org sameAs. */
   sameAs: [
     "https://github.com/MrRealORG",
-    "https://github.com/TeamRealHacker",
-    "https://www.linkedin.com/in/ahmadstack",
-    "https://x.com/MrRealORG",
+    "https://www.linkedin.com/in/ahmadstack/",
     "https://www.youtube.com/@TeamRealHackers",
+    "https://huggingface.co/RealMrHacker",
+    "https://dev.to/ahmadstack",
+    "https://peerlist.io/ahmadraza",
+    "https://wellfound.com/u/ahmad-raza-200",
+    "https://contra.com/ahmadstack",
+    "https://gravatar.com/ahmadstack",
+    "https://github.com/TeamRealHacker",
+  ],
+  /** Further profiles shown on /socials (all checked to answer 200, Nov 2026). */
+  moreProfiles: [
+    { label: "Hugging Face", sub: "huggingface.co/RealMrHacker", href: "https://huggingface.co/RealMrHacker" },
+    { label: "DEV", sub: "dev.to/ahmadstack", href: "https://dev.to/ahmadstack" },
+    { label: "Peerlist", sub: "peerlist.io/ahmadraza", href: "https://peerlist.io/ahmadraza" },
+    { label: "Wellfound", sub: "wellfound.com/u/ahmad-raza-200", href: "https://wellfound.com/u/ahmad-raza-200" },
+    { label: "Contra", sub: "contra.com/ahmadstack", href: "https://contra.com/ahmadstack" },
+    { label: "Gravatar", sub: "gravatar.com/ahmadstack", href: "https://gravatar.com/ahmadstack" },
   ],
 } as const;

@@ -24,7 +24,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const P = {
   name: "Ahmad Raza",
   aka: "MrReal",
-  title: "Founder & Full-Stack Developer · Team RealHackers",
+  title: "Full Stack Developer · Founder, Team RealHackers",
   contact: [
     ["Email", "hello@ahmadraza.cv", "mailto:hello@ahmadraza.cv"],
     ["Web", "ahmadraza.cv", "https://ahmadraza.cv"],
@@ -70,23 +70,23 @@ const css = `
 html,body{width:210mm;height:297mm}
 body{font-family:Geist,sans-serif;color:#171716;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;position:relative;overflow:hidden;font-size:9.1pt;line-height:1.45}
 .page{position:absolute;inset:0;padding:15mm 15mm 12mm}
-.glow{position:absolute;right:-60mm;top:-70mm;width:170mm;height:170mm;border-radius:50%;background:radial-gradient(circle,rgba(255,214,150,.42),rgba(255,226,180,.14) 45%,rgba(255,255,255,0) 70%)}
-.band{position:absolute;left:0;top:0;bottom:0;width:3.2mm;background:linear-gradient(#d8bd84,#8a6a3e 60%,#6e5230)}
-header{position:relative;display:grid;grid-template-columns:1fr auto;gap:8mm;align-items:center;padding-bottom:6mm;border-bottom:.3mm solid #e8e4da}
+.glow{position:absolute;right:-60mm;top:-70mm;width:170mm;height:170mm;border-radius:50%;background:radial-gradient(circle,rgba(129,140,248,.22),rgba(165,180,252,.08) 45%,rgba(255,255,255,0) 70%)}
+.band{position:absolute;left:0;top:0;bottom:0;width:3.2mm;background:linear-gradient(#818cf8,#4f46e5 60%,#4338ca)}
+header{position:relative;display:grid;grid-template-columns:1fr auto;gap:8mm;align-items:center;padding-bottom:6mm;border-bottom:.3mm solid #e6e7ec}
 .who{display:flex;align-items:center;gap:6mm}
-.photo{flex:none;width:25mm;height:25mm;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.2mm #fff,0 0 0 1.5mm #d8bd84,0 4mm 9mm -3mm rgba(60,40,10,.35)}
-.mark{display:inline-grid;place-items:center;width:11mm;height:11mm;border-radius:3mm;background:linear-gradient(150deg,#d8bd84,#8a6a3e);color:#fff;font-weight:650;font-size:11pt;letter-spacing:.02em;box-shadow:inset 0 .3mm 0 rgba(255,255,255,.5)}
+.photo{flex:none;width:25mm;height:25mm;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.2mm #fff,0 0 0 1.5mm #818cf8,0 4mm 9mm -3mm rgba(30,27,75,.3)}
+.mark{display:inline-grid;place-items:center;width:11mm;height:11mm;border-radius:3mm;background:linear-gradient(150deg,#818cf8,#4f46e5);color:#fff;font-weight:650;font-size:11pt;letter-spacing:.02em;box-shadow:inset 0 .3mm 0 rgba(255,255,255,.5)}
 h1{font-size:28pt;font-weight:600;letter-spacing:-.025em;line-height:1;white-space:nowrap}
-.role2{margin-top:.8mm;font-size:9.6pt;color:#6d6d69;white-space:nowrap}.role2 em{font-family:Serif;color:#8a6a3e;font-size:11.5pt}
-h1 em{font-family:Serif;font-weight:400;color:#8a6a3e;font-size:.82em;letter-spacing:0;margin-left:2mm}
+.role2{margin-top:.8mm;font-size:9.6pt;color:#6d6d69;white-space:nowrap}.role2 em{font-family:Serif;color:#4f46e5;font-size:11.5pt}
+h1 em{font-family:Serif;font-weight:400;color:#4f46e5;font-size:.82em;letter-spacing:0;margin-left:2mm}
 .role{margin-top:2.4mm;font-size:11pt;color:#3d3c39;white-space:nowrap}
 .contact{display:grid;grid-template-columns:auto auto;gap:1.1mm 4mm;font-size:8.4pt;text-align:left}
 .contact dt{color:#8b8a84;text-transform:uppercase;letter-spacing:.08em;font-size:6.6pt;padding-top:.5mm}
 .contact dd a,.contact dd{color:#171716;text-decoration:none}
 .summary{margin-top:5.5mm;font-size:10pt;line-height:1.55;color:#2c2b28;max-width:165mm}
 .grid{display:grid;grid-template-columns:1fr 54mm;gap:9mm;margin-top:6mm}
-h2{display:flex;align-items:center;gap:3mm;font-size:7.2pt;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:#8a6a3e;margin:0 0 3mm}
-h2:after{content:"";flex:1;height:.25mm;background:#ebe7de}
+h2{display:flex;align-items:center;gap:3mm;font-size:7.2pt;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:#4f46e5;margin:0 0 3mm}
+h2:after{content:"";flex:1;height:.25mm;background:#e8e9ef}
 section+section{margin-top:5mm}
 .job{margin-bottom:3.6mm}
 .job-top{display:flex;justify-content:space-between;gap:4mm;align-items:baseline}
@@ -98,21 +98,21 @@ section+section{margin-top:5mm}
 .proj b{font-weight:600;font-size:9.6pt}
 .proj .y{font-size:7.6pt;color:#8b8a84;margin-left:1.4mm;font-variant-numeric:tabular-nums}
 .proj p{color:#3d3c39;font-size:8.4pt;line-height:1.42;margin-top:.5mm}
-.proj .s{display:block;color:#8a6a3e;font-size:7.4pt;margin-top:.6mm;letter-spacing:.01em}
+.proj .s{display:block;color:#4f46e5;font-size:7.4pt;margin-top:.6mm;letter-spacing:.01em}
 aside ul{list-style:none}
 .chips{display:flex;flex-wrap:wrap;gap:1.4mm}
-.chips li{font-size:7.8pt;padding:.7mm 2.2mm;border:.25mm solid #e4dfd3;border-radius:10mm;background:#fbfaf7;color:#3d3c39}
-.list li{padding:1mm 0;border-bottom:.25mm dashed #ece8df;font-size:8.5pt}
+.chips li{font-size:7.8pt;padding:.7mm 2.2mm;border:.25mm solid #e2e4ec;border-radius:10mm;background:#f8f9fc;color:#3d3c39}
+.list li{padding:1mm 0;border-bottom:.25mm dashed #e9eaf0;font-size:8.5pt}
 .list li:last-child{border-bottom:0}
 .edu li{position:relative;padding:0 0 2.2mm 4mm;font-size:8.5pt}
-.edu li:before{content:"";position:absolute;left:0;top:1.6mm;width:1.6mm;height:1.6mm;border-radius:50%;background:#d8bd84}
-.edu li:after{content:"";position:absolute;left:.7mm;top:3.6mm;bottom:-.2mm;width:.25mm;background:#e6dfcf}
+.edu li:before{content:"";position:absolute;left:0;top:1.6mm;width:1.6mm;height:1.6mm;border-radius:50%;background:#818cf8}
+.edu li:after{content:"";position:absolute;left:.7mm;top:3.6mm;bottom:-.2mm;width:.25mm;background:#dfe1ea}
 .edu li:last-child:after{display:none}
-.kv li{display:flex;justify-content:space-between;gap:2mm;padding:.9mm 0;font-size:8.3pt;border-bottom:.25mm dashed #ece8df}
+.kv li{display:flex;justify-content:space-between;gap:2mm;padding:.9mm 0;font-size:8.3pt;border-bottom:.25mm dashed #e9eaf0}
 .kv li span{color:#8b8a84}
 .kv li:last-child{border-bottom:0}
-footer{position:absolute;left:15mm;right:15mm;bottom:9mm;display:flex;justify-content:space-between;font-size:7.4pt;color:#8b8a84;border-top:.25mm solid #eeeae2;padding-top:2.4mm}
-footer em{font-family:Serif;color:#8a6a3e;font-size:9pt}
+footer{position:absolute;left:15mm;right:15mm;bottom:9mm;display:flex;justify-content:space-between;font-size:7.4pt;color:#8b8a84;border-top:.25mm solid #ebecf1;padding-top:2.4mm}
+footer em{font-family:Serif;color:#4f46e5;font-size:9pt}
 `;
 
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ahmad Raza — Resume</title><style>${css}</style></head><body>

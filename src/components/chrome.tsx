@@ -131,9 +131,9 @@ function Bulb() {
               <stop offset="0" stopColor="#141416" /><stop offset=".32" stopColor="#3b3b40" />
               <stop offset=".5" stopColor="#5a5a60" /><stop offset=".72" stopColor="#2a2a2e" /><stop offset="1" stopColor="#0f0f11" />
             </linearGradient>
-            <linearGradient id="bBrass" x1="0" x2="1">
-              <stop offset="0" stopColor="#6b5530" /><stop offset=".4" stopColor="#d8bd84" />
-              <stop offset=".6" stopColor="#f3e2b8" /><stop offset="1" stopColor="#5e4a28" />
+            <linearGradient id="bBand" x1="0" x2="1">
+              <stop offset="0" stopColor="#55585f" /><stop offset=".4" stopColor="#c9ccd3" />
+              <stop offset=".6" stopColor="#f2f3f6" /><stop offset="1" stopColor="#4c4f56" />
             </linearGradient>
             <linearGradient id="bThread" x1="0" x2="1">
               <stop offset="0" stopColor="#77787d" /><stop offset=".38" stopColor="#e6e7ea" />
@@ -145,21 +145,21 @@ function Bulb() {
               <stop offset="1" stopColor="#9aa0aa" stopOpacity=".3" />
             </radialGradient>
             <radialGradient id="bGlassOn" cx=".5" cy=".55" r=".62">
-              <stop offset="0" stopColor="#fffdf4" />
-              <stop offset=".3" stopColor="#fff1cf" />
-              <stop offset=".72" stopColor="#ffdc9a" stopOpacity=".92" />
-              <stop offset="1" stopColor="#f2bb6a" stopOpacity=".88" />
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset=".3" stopColor="#f6f8ff" />
+              <stop offset=".72" stopColor="#e3e9fb" stopOpacity=".92" />
+              <stop offset="1" stopColor="#c9d2ee" stopOpacity=".88" />
             </radialGradient>
             <filter id="bBlur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="1.6" /></filter>
           </defs>
-          {/* cord grip + matte black socket with a brass band */}
+          {/* cord grip + matte black socket with a steel band */}
           <rect x="25" y="0" width="10" height="7" rx="1.5" fill="#1b1b1e" />
           <path d="M19 8.5c0-1.4 1.1-2.5 2.5-2.5h17c1.4 0 2.5 1.1 2.5 2.5V25H19z" fill="url(#bSock)" />
           <path d="M20.5 9.5h19" stroke="#fff" strokeOpacity=".08" strokeWidth=".8" />
-          <rect x="18.5" y="23" width="23" height="3.2" rx="1.2" fill="url(#bBrass)" />
+          <rect x="18.5" y="23" width="23" height="3.2" rx="1.2" fill="url(#bBand)" />
           {/* side eyelet the pull cord hangs from */}
-          <circle cx="43.2" cy="21" r="2" fill="none" stroke="url(#bBrass)" strokeWidth="1.3" />
-          <path d="M41 19.6h1.2" stroke="#6b5530" strokeWidth="1.3" strokeLinecap="round" />
+          <circle cx="43.2" cy="21" r="2" fill="none" stroke="url(#bBand)" strokeWidth="1.3" />
+          <path d="M41 19.6h1.2" stroke="#55585f" strokeWidth="1.3" strokeLinecap="round" />
           {/* threaded base */}
           <rect x="22" y="26" width="16" height="9" rx="1.5" fill="url(#bThread)" />
           <path d="M22.2 28.6l15.6-1.2M22.2 31.4l15.6-1.2M22.2 34.2l15.6-1.2" stroke="#000" strokeOpacity=".2" strokeWidth=".8" />
@@ -466,7 +466,7 @@ export function Chrome() {
     return () => { cancelAnimationFrame(id); io?.disconnect(); };
   }, [pathname]);
   useEffect(() => { document.documentElement.toggleAttribute("data-drawing", draw); }, [draw]);
-  /* warm the draw chunk when idle so picking up the brush is instant */
+  /* preload the draw chunk when idle so picking up the brush is instant */
   useEffect(() => {
     if (reduced()) return;
     const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };

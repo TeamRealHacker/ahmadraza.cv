@@ -13,7 +13,7 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="refresh" content="0; url=mailto:${site.email}">
 <link rel="canonical" href="${site.url}/contact">
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif;background:#fbfbfa;color:#171716;text-align:center}
-a{color:#6e5230}@media (prefers-color-scheme:dark){body{background:#0b0b0c;color:#ececea}a{color:#e4d1ae}}</style></head>
+a{color:#4338ca}@media (prefers-color-scheme:dark){body{background:#0b0b0c;color:#ececea}a{color:#a5b4fc}}</style></head>
 <body><main><h1 style="font-size:20px;font-weight:600">Opening your email app…</h1>
 <p>Write to <a href="mailto:${site.email}">${site.email}</a> — or <a href="/contact">send a message here</a>.</p></main>
 <script>location.replace("mailto:${site.email}")</script></body></html>`;

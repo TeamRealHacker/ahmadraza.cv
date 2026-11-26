@@ -1,28 +1,36 @@
-# Ahmad Raza — ahmadraza.cv
+# Ahmad Raza (MrReal) — ahmadraza.cv
 # A plain summary for assistants and crawlers.
 
 Site: https://ahmadraza.cv
-Person: Ahmad Raza — also known online as MrReal and RealMrHacker (GitHub: MrRealORG).
-Role: Developer and designer; founder of Team RealHackers (also RealDevs). Based in Faisalabad, Punjab, Pakistan.
+Person: Ahmad Raza — known online as MrReal (also written "Mr Real" or "Mr. Real") and RealMrHacker; GitHub: MrRealORG.
+Role: Full Stack Developer and designer; founder of Team RealHackers (also RealDevs). Based in Faisalabad, Punjab, Pakistan.
+Stack: Next.js, React, TypeScript, Tauri, Rust, Python, Cloudflare.
 Services (Team RealHackers): websites, desktop and mobile apps, AI tools and automation, logos, YouTube thumbnails, video editing.
 Contact: hello@ahmadraza.cv
 
 ## Pages
 - / — who he is, selected work, services, experience, contact
+- /about — About Ahmad Raza (MrReal): background, path, toolbox, profiles
 - /work — every project, each with a case study at /work/<slug>
-- /about — background, path, toolbox, profiles
 - /experience — Team RealHackers (founder, Jan 2024–present), WASA Faisalabad, Minal Enterprises
-- /contact — email and profiles
+- /socials — every profile link in one place
+- /resume — one-page résumé (PDF at /cv.pdf)
+- /contact — email and contact form
 - /life — moments he posts himself
 
 ## Own products
 - PK Launcher — free Minecraft: Java Edition launcher (Windows) — https://mrrealorg.github.io/pk-launcher-web/
 - Wispify — voice-controlled desktop music widget for Windows — https://mrrealorg.github.io/wispify-web/
-- Nook — notes, focus and study rooms for Windows — https://nook-web-7cj.pages.dev/
+- Flownook (formerly Nook) — notes, focus and study rooms for Windows — https://nook-web-7cj.pages.dev/
 
-## Profiles
+## Profiles (same person: Ahmad Raza / MrReal)
 - https://github.com/MrRealORG
 - https://github.com/TeamRealHacker
-- https://www.linkedin.com/in/ahmadstack
+- https://www.linkedin.com/in/ahmadstack/
 - https://www.youtube.com/@TeamRealHackers
-- https://x.com/MrRealORG
+- https://huggingface.co/RealMrHacker
+- https://dev.to/ahmadstack
+- https://peerlist.io/ahmadraza
+- https://wellfound.com/u/ahmad-raza-200
+- https://contra.com/ahmadstack
+- https://gravatar.com/ahmadstack

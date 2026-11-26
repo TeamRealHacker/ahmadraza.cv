@@ -41,7 +41,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       card: "summary_large_image",
       title: `${p.title} — Ahmad Raza`,
       description,
-      creator: "@MrRealORG",
       images: projectOgImages(p.slug, `${p.title} — ${p.tagline}, a project by Ahmad Raza`),
     },
   };

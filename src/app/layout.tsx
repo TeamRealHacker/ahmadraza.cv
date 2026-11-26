@@ -34,13 +34,13 @@ const serifItalic = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: site.title, template: `%s — Ahmad Raza` },
+  title: { default: site.title, template: `%s — Ahmad Raza (MrReal)` },
   description: site.description,
   applicationName: "Ahmad Raza",
   authors: [{ name: site.name, url: site.url }],
   creator: site.name,
   publisher: site.name,
-  keywords: ["Ahmad Raza", "ahmadraza", "MrReal", "RealMrHacker", "Team RealHackers", "TeamRealHackers", "RealHackers", "RealDevs", "developer", "designer", "Faisalabad"],
+  keywords: ["Ahmad Raza", "Ahmad Raza MrReal", "MrReal", "Mr Real", "Mr. Real", "ahmadraza", "RealMrHacker", "MrRealORG", "full stack developer", "Team RealHackers", "TeamRealHackers", "RealHackers", "RealDevs", "developer", "designer", "Faisalabad"],
   alternates: { canonical: "/" },
   formatDetection: { telephone: false },
   icons: {
@@ -54,10 +54,10 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.webmanifest",
   openGraph: {
-    images: ogImages("home", "Ahmad Raza — developer & designer, MrReal, Team RealHackers"),
+    images: ogImages("home", "Ahmad Raza (MrReal) – Full Stack Developer & Designer"),
     type: "profile",
     url: site.url,
-    siteName: "Ahmad Raza",
+    siteName: "Ahmad Raza (MrReal)",
     title: site.title,
     description: site.description,
     locale: "en_US",
@@ -66,11 +66,10 @@ export const metadata: Metadata = {
     username: "MrReal",
   },
   twitter: {
-    images: ogImages("home", "Ahmad Raza — developer & designer, MrReal, Team RealHackers"),
+    images: ogImages("home", "Ahmad Raza (MrReal) – Full Stack Developer & Designer"),
     card: "summary_large_image",
     title: site.title,
     description: site.description,
-    creator: "@MrRealORG",
   },
   robots: {
     index: true,

@@ -160,7 +160,7 @@ function ProjectorArt() {
       {[0, 1, 2, 3, 4, 5, 6].map((k) => <rect key={k} x={46 + k * 7} y="132" width="3.2" height="28" rx="1.6" fill="#0c0c0e" opacity=".9" />)}
       {/* plate + rivets */}
       <rect x="104" y="128" width="40" height="13" rx="2.5" fill="#1a1a1e" stroke="rgba(255,255,255,.1)" />
-      <text x="124" y="137.6" textAnchor="middle" fontSize="7" fontWeight="700" letterSpacing="1.4" fill="#c9b98f" fontFamily="ui-monospace, monospace">RH·16</text>
+      <text x="124" y="137.6" textAnchor="middle" fontSize="7" fontWeight="700" letterSpacing="1.4" fill="#a5b4fc" fontFamily="ui-monospace, monospace">RH·16</text>
       {[[36, 118], [188, 118], [36, 168], [188, 168]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.3" fill="url(#pjMetal)" />)}
       {/* knobs + LED */}
       <circle cx="118" cy="157" r="8" fill="url(#pjMetal)" />

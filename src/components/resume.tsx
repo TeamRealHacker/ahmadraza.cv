@@ -35,8 +35,8 @@ function OpenGlyph() {
 }
 
 /**
- * Modal viewer: a warm drawer slides in from the right and the page "feeds out"
- * of a brass slot (clip reveal, transform/clip only). Native <dialog> gives the
+ * Modal viewer: a soft drawer slides in from the right and the page "feeds out"
+ * of a graphite-and-indigo slot (clip reveal, transform/clip only). Native <dialog> gives the
  * focus trap, Esc and inert background for free.
  */
 export function ResumeViewer() {

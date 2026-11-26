@@ -29,9 +29,9 @@ export default async function HomePage() {
           <CvButton />
         </div>
         <h1 className="profile-name">Ahmad Raza</h1>
-        <p className="profile-handle">@MrReal · Team RealHackers</p>
+        <p className="profile-handle">Known as <strong>MrReal</strong> · Full Stack Developer · Team RealHackers</p>
         <p className="profile-bio">
-          Developer &amp; designer. I build websites, apps and AI tools — and ship my own software like
+          Full stack developer &amp; designer. I build websites, apps and AI tools — and ship my own software like
           PK Launcher, Wispify, Flownook and POX.
         </p>
         <p className="profile-meta">

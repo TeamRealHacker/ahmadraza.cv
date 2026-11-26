@@ -15,14 +15,14 @@ export const revalidate = 3600;
 
 const TITLE = "Ahmad Raza (MrReal) — Socials & links";
 const DESCRIPTION =
-  "Every link of Ahmad Raza (MrReal) in one place: GitHub, YouTube, LinkedIn, X, Team RealHackers, his projects, résumé and email hello@ahmadraza.cv.";
+  "Every link of Ahmad Raza, known as MrReal, in one place: GitHub, YouTube, LinkedIn, Hugging Face, DEV, Peerlist, his projects, résumé and email.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/socials" },
   openGraph: { images: ogImages("socials", TITLE), type: "profile", title: TITLE, description: DESCRIPTION, url: "/socials" },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ogImages("socials", TITLE), creator: "@MrRealORG" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ogImages("socials", TITLE) },
 };
 
 type Item = { brand: string; title: string; sub: string; href: string; icon: ReactNode; tip: string };
@@ -62,7 +62,7 @@ export default async function SocialsPage() {
           <Image src="/images/ahmad-raza.webp" alt="Ahmad Raza (MrReal) profile picture" width={208} height={208} sizes="104px" priority fetchPriority="high" />
         </div>
         <h1 className="bio-name">Ahmad Raza <em>MrReal</em></h1>
-        <p className="bio-role">{site.jobTitle}<span className="bio-org">Team RealHackers</span></p>
+        <p className="bio-role">Known as MrReal · {site.jobTitle}<span className="bio-org">Founder, Team RealHackers</span></p>
         <p className="bio-where"><PinIcon /> {site.location}, {site.country}</p>
 
         <ul className="bio-list" aria-label="Profiles">
@@ -82,6 +82,13 @@ export default async function SocialsPage() {
             </a>
           </li>
         </ul>
+
+        <section className="bio-sec" aria-labelledby="more-t">
+          <h2 id="more-t">More profiles</h2>
+          <ul className="bio-list" style={{ marginTop: 0 }}>
+            {site.moreProfiles.map((m) => <Row key={m.href} it={{ brand: "site", title: m.label, sub: m.sub, href: m.href, icon: <GlobeIcon />, tip: m.label }} />)}
+          </ul>
+        </section>
 
         <section className="bio-sec" aria-labelledby="studio-t">
           <h2 id="studio-t">Studio</h2>

@@ -1,0 +1,16 @@
+/* TEAM */
+Developer & designer: Ahmad Raza (MrReal)
+Also known as: Mr Real, RealMrHacker, MrRealORG
+Role: Full Stack Developer · Founder, Team RealHackers
+Site: https://ahmadraza.cv
+Contact: hello [at] ahmadraza.cv
+GitHub: https://github.com/MrRealORG
+LinkedIn: https://www.linkedin.com/in/ahmadstack/
+From: Faisalabad, Punjab, Pakistan
+
+/* SITE */
+Last update: 2026/11/26
+Language: English
+Standards: HTML5, CSS, schema.org JSON-LD
+Components: Next.js, React, TypeScript, Tailwind CSS, Cloudflare Workers (OpenNext), D1
+Fonts: Geist, Instrument Serif

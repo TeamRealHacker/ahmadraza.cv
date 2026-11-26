@@ -5,9 +5,9 @@ import { useEffect } from "react";
 /**
  * Custom cursor, two layers:
  *  1. The pointer itself is a CSS cursor (globals.css, --cur / --cur-pointer):
- *     an ink arrow that turns brass over anything clickable. CSS cursors are
+ *     an ink arrow that turns indigo over anything clickable. CSS cursors are
  *     drawn by the OS, so they never lag a frame behind the mouse.
- *  2. This component adds the flourish: a soft brass halo that trails the
+ *  2. This component adds the flourish: a soft indigo halo that trails the
  *     pointer and swells over links, and a little label that types itself out
  *     over anything with [data-tip]. One rAF loop writes transforms only and
  *     stops once settled. Mouse/trackpad only; nothing on touch; the halo is

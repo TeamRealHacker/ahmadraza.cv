@@ -22,7 +22,7 @@ const C = {
   body: "#d4d4d8",
   muted: "#8b8b96",
   faint: "#5f5f6b",
-  accent: "#a78bfa",
+  accent: "#818cf8",
   quote: "#0c0c10",
 };
 
@@ -52,7 +52,7 @@ const paragraphs = (s: string) => esc(s).replace(/\r?\n/g, "<br>");
 function avatar(size: number): string {
   const ring = Math.max(2, Math.round(size / 26));
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr>
-<td style="padding:${ring}px;border-radius:999px;background:#8b5cf6;background-image:linear-gradient(135deg,#f0abfc 0%,#a78bfa 45%,#60a5fa 100%);">
+<td style="padding:${ring}px;border-radius:999px;background:#6366f1;background-image:linear-gradient(135deg,#c7d2fe 0%,#818cf8 45%,#4f46e5 100%);">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr><td style="padding:${ring}px;border-radius:999px;background:#07070a;">
 <img src="cid:avatar" width="${size}" height="${size}" alt="Ahmad Raza" style="display:block;width:${size}px;height:${size}px;border-radius:999px;border:0;outline:none;">
 </td></tr></table></td></tr></table>`;
@@ -85,7 +85,7 @@ function brand(): string {
 
 /** Dark hero band with a subtle nebula gradient. */
 function hero(inner: string): string {
-  return `<tr><td class="px" style="padding:30px 40px 34px;border-radius:20px 20px 0 0;background-color:#0d0b1a;background-image:radial-gradient(120% 140% at 100% 0%,rgba(167,139,250,.32) 0%,rgba(96,165,250,.10) 38%,rgba(13,11,26,0) 70%),radial-gradient(90% 120% at 0% 100%,rgba(240,171,252,.14) 0%,rgba(13,11,26,0) 60%),linear-gradient(180deg,#120f24 0%,#0b0a14 100%);border-bottom:1px solid ${C.line};">
+  return `<tr><td class="px" style="padding:30px 40px 34px;border-radius:20px 20px 0 0;background-color:#0d0b1a;background-image:radial-gradient(120% 140% at 100% 0%,rgba(129,140,248,.32) 0%,rgba(96,165,250,.10) 38%,rgba(13,11,26,0) 70%),radial-gradient(90% 120% at 0% 100%,rgba(240,171,252,.14) 0%,rgba(13,11,26,0) 60%),linear-gradient(180deg,#120f24 0%,#0b0a14 100%);border-bottom:1px solid ${C.line};">
 ${inner}
 </td></tr>`;
 }
@@ -126,11 +126,11 @@ ${rows}
 }
 
 const kicker = (label: string) =>
-  `<span style="display:inline-block;padding:5px 11px;border-radius:999px;background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.35);font-family:${FONT};font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#c4b5fd;">${label}</span>`;
+  `<span style="display:inline-block;padding:5px 11px;border-radius:999px;background:rgba(129,140,248,.14);border:1px solid rgba(129,140,248,.35);font-family:${FONT};font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#a5b4fc;">${label}</span>`;
 
 function quote(text: string, accent = C.accent): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr>
-<td width="4" style="width:4px;border-radius:4px 0 0 4px;background:${accent};background-image:linear-gradient(180deg,#f0abfc,#a78bfa 50%,#60a5fa);font-size:0;line-height:0;">&nbsp;</td>
+<td width="4" style="width:4px;border-radius:4px 0 0 4px;background:${accent};background-image:linear-gradient(180deg,#c7d2fe,#818cf8 50%,#4f46e5);font-size:0;line-height:0;">&nbsp;</td>
 <td style="padding:20px 22px;background:${C.quote};border:1px solid ${C.line};border-left:0;border-radius:0 14px 14px 0;font-family:${FONT};font-size:15.5px;line-height:1.7;color:${C.body};">${paragraphs(text)}</td>
 </tr></table>`;
 }

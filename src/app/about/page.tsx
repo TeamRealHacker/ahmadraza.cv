@@ -8,12 +8,12 @@ import { site } from "@/data/site";
 import { breadcrumbs, ldJson, profilePage } from "@/lib/schema";
 import { ogImages } from "@/lib/seo";
 
-const TITLE = "About Ahmad Raza (MrReal)";
+const TITLE = "About Ahmad Raza (MrReal) – Full Stack Developer";
 const DESCRIPTION =
-  "About Ahmad Raza — known online as MrReal and RealMrHacker. Self-taught developer and designer from Faisalabad, Punjab, and founder of Team RealHackers (RealDevs).";
+  "About Ahmad Raza, known online as MrReal (Mr Real): self-taught full stack developer and designer from Faisalabad, Pakistan, founder of Team RealHackers.";
 
 export const metadata: Metadata = {
-  title: TITLE,
+  title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/about" },
   openGraph: { images: ogImages("about", TITLE), type: "profile", title: TITLE, description: DESCRIPTION, url: "/about" },
@@ -23,22 +23,22 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <main id="main">
-      <PageHead crumbs={[{ name: "About" }]} title="About" />
+      <PageHead crumbs={[{ name: "About" }]} title="About Ahmad Raza (MrReal)" />
 
       <div className="col" style={{ marginTop: 28 }}>
         <div className="about-top">
           <div className="avatar">
-            <Image src="/images/ahmad-raza.webp" alt="Ahmad Raza's profile picture" width={144} height={144} sizes="72px" priority />
+            <Image src="/images/ahmad-raza.webp" alt="Ahmad Raza (MrReal) profile picture" width={144} height={144} sizes="72px" priority />
           </div>
           <div>
-            <p style={{ fontWeight: 600 }}>Ahmad Raza</p>
-            <p className="muted" style={{ fontSize: 14 }}>MrReal · RealMrHacker · {site.location}</p>
+            <p style={{ fontWeight: 600 }}>Ahmad Raza — known as MrReal</p>
+            <p className="muted" style={{ fontSize: 14 }}>Full Stack Developer · RealMrHacker · {site.location}</p>
           </div>
         </div>
 
         <div className="prose" style={{ marginTop: 26 }}>
           <p>
-            I&apos;m <strong>Ahmad Raza</strong> — online I go by <strong>MrReal</strong>. I&apos;m a self-taught developer
+            I&apos;m <strong>Ahmad Raza</strong> — online I go by <strong>MrReal</strong> (Mr Real). I&apos;m a self-taught full stack developer
             and designer from Faisalabad, and the founder of <strong>Team RealHackers</strong> (RealDevs).
           </p>
           <p>{site.bio.replace("Founder & Developer at Team RealHackers. ", "")}</p>
@@ -69,7 +69,7 @@ export default function AboutPage() {
       </section>
 
       <section className="col sec" aria-labelledby="find">
-        <div className="sec-head"><h2 id="find" className="sec-title">Find me</h2></div>
+        <div className="sec-head"><h2 id="find" className="sec-title">Find Ahmad Raza (MrReal) online</h2></div>
         <SocialLinks />
       </section>
 

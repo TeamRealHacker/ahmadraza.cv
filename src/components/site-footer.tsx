@@ -6,7 +6,7 @@ export function SiteFooter() {
   return (
     <footer className="col" style={{ paddingBottom: 110 }}>
       <div className="foot">
-        <span>© {year} Ahmad Raza · Team RealHackers</span>
+        <span>© {year} Ahmad Raza — known as MrReal · Team RealHackers</span>
         <VisitorCounter />
         <span>
           <Link href="/work">Work</Link> · <Link href="/contact">Contact</Link> ·{" "}
