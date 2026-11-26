@@ -58,7 +58,7 @@ const P = {
   skills: ["UX/UI", "AI", "Web Development", "Android", "iOS", "SEO", "Automation", "Software Engineering", "JavaScript", "React", "Python", "Cloud"],
   education: ["Matriculation (Computer Science)", "ICS", "Self-taught software developer & technology practitioner"],
   elsewhere: [
-    ["YouTube", "@TeamRealHackers"], ["X", "@MrRealORG"], ["GitHub", "MrRealORG · TeamRealHacker"], ["Studio", "realhackers.pages.dev"],
+    ["YouTube", "@TeamRealHackers"], ["Hugging Face", "RealMrHacker"], ["DEV", "ahmadstack"], ["GitHub", "MrRealORG · TeamRealHacker"], ["Studio", "realhackers.pages.dev"],
   ],
 };
 

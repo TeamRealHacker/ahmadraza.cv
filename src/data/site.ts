@@ -48,9 +48,14 @@ export const site = {
   },
   socials: [
     { label: "GitHub", href: "https://github.com/MrRealORG", icon: "github" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/ahmadstack/", icon: "linkedin" },
     { label: "YouTube", href: "https://www.youtube.com/@TeamRealHackers", icon: "youtube" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/ahmadstack", icon: "linkedin" },
-    { label: "X", href: "https://x.com/MrRealORG", icon: "x" },
+    { label: "Hugging Face", href: "https://huggingface.co/RealMrHacker", icon: "globe" },
+    { label: "Wellfound", href: "https://wellfound.com/u/ahmad-raza-200", icon: "globe" },
+    { label: "Peerlist", href: "https://peerlist.io/ahmadraza", icon: "globe" },
+    { label: "Contra", href: "https://contra.com/ahmadstack", icon: "globe" },
+    { label: "DEV", href: "https://dev.to/ahmadstack", icon: "globe" },
+    { label: "Gravatar", href: "https://gravatar.com/ahmadstack", icon: "globe" },
     { label: "Email", href: "mailto:hello@ahmadraza.cv", icon: "mail" },
   ],
   /** Every public profile of his, for schema.org sameAs. */

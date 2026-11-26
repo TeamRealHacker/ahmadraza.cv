@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { GithubIcon, LinkedinIcon, XIcon, YoutubeIcon } from "@/components/icons";
+import { GithubIcon, LinkedinIcon, YoutubeIcon } from "@/components/icons";
 import { ArrowUpRight, FileIcon, GlobeIcon, MailIcon, PinIcon } from "@/components/ui-icons";
 import { ResumeLink } from "@/components/resume";
 import { site } from "@/data/site";
@@ -31,14 +31,13 @@ const LINKS: Item[] = [
   { brand: "github", title: "GitHub", sub: "github.com/MrRealORG", href: "https://github.com/MrRealORG", icon: <GithubIcon />, tip: "Code & releases" },
   { brand: "youtube", title: "YouTube", sub: "@TeamRealHackers", href: "https://www.youtube.com/@TeamRealHackers", icon: <YoutubeIcon />, tip: "Watch on YouTube" },
   { brand: "linkedin", title: "LinkedIn", sub: "in/ahmadstack", href: "https://www.linkedin.com/in/ahmadstack/", icon: <LinkedinIcon />, tip: "Connect on LinkedIn" },
-  { brand: "x", title: "X", sub: "@MrRealORG", href: "https://x.com/MrRealORG", icon: <XIcon />, tip: "Follow on X" },
 ];
 const STUDIO: Item[] = [
   { brand: "site", title: "Team RealHackers", sub: "realhackers.pages.dev — my studio", href: site.org.url, icon: <GlobeIcon />, tip: "The studio" },
   { brand: "github", title: "Team RealHackers on GitHub", sub: "github.com/TeamRealHacker", href: "https://github.com/TeamRealHacker", icon: <GithubIcon />, tip: "Team repos" },
 ];
 const SHORT = [
-  ["/github", "GitHub"], ["/linkedin", "LinkedIn"], ["/youtube", "YouTube"], ["/x", "X"], ["/cv", "CV (PDF)"], ["/email", "Email"],
+  ["/github", "GitHub"], ["/linkedin", "LinkedIn"], ["/youtube", "YouTube"], ["/cv", "CV (PDF)"], ["/email", "Email"],
 ] as const;
 
 function Row({ it }: { it: Item }) {

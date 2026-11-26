@@ -1,5 +1,5 @@
 import type { SVGProps } from "react";
-import { Mail } from "lucide-react";
+import { Globe, Mail } from "lucide-react";
 
 type P = SVGProps<SVGSVGElement>;
 
@@ -45,6 +45,8 @@ export function SocialIcon({ name, ...props }: { name: string } & P) {
       return <LinkedinIcon {...props} />;
     case "youtube":
       return <YoutubeIcon {...props} />;
+    case "globe":
+      return <Globe aria-hidden="true" {...(props as object)} />;
     default:
       return <Mail aria-hidden="true" {...(props as object)} />;
   }
