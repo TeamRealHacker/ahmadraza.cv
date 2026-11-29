@@ -60,8 +60,28 @@ export const projects: Project[] = [
     accent: "#eab308",
   },
   {
-    slug: "minal-enterprises",
+    slug: "doto-ui",
     number: "02",
+    title: "Doto UI",
+    tagline: "Open-source dot-matrix React components",
+    description:
+      "An open-source React component library in a dot-matrix visual language inspired by Nothing OS — monochrome surfaces, one red accent, animated glyph icons, live widgets and tactile motion. Built with React 19, Vite 7 and Tailwind CSS 4, MIT licensed.",
+    longDescription:
+      "Doto UI is an open-source design system for React in a dot-matrix visual language inspired by Nothing OS: black and white surfaces, a single red accent, LED-style type and iOS-grade motion. Each component lives in its own self-registering .tsx file, so it can be read, copied and adapted without installing a package. The showcase site lets you play with every piece live — a hand-drawn 5×7 dot font, glyph progress bars, a flip clock, cover flow, a magnify dock, goo and liquid switches — and open its source, with reference ports for Jetpack Compose and SwiftUI on many entries. Interaction sounds are synthesised with the Web Audio API, and the whole library is MIT licensed on GitHub.",
+    highlights: ["Dot-matrix components inspired by Nothing OS", "One self-contained .tsx file per component", "Live showcase with source for every piece", "Synthesised Web Audio interaction sounds", "React 19 · Tailwind CSS 4 · MIT licensed"],
+    image: "/images/doto-ui.webp",
+    href: "https://doto-ui.pklauncher.workers.dev",
+    repo: "https://github.com/MrRealORG/doto-ui",
+    stack: ["React", "Tailwind CSS", "Design System", "Open Source"],
+    year: "2026",
+    role: "Design & Build",
+    client: "Open source",
+    featured: true,
+    accent: "#ff1f2c",
+  },
+  {
+    slug: "minal-enterprises",
+    number: "03",
     title: "Minal Enterprises",
     tagline: "Printing, Packaging & Finishing — Faisalabad",
     description:
@@ -80,7 +100,7 @@ export const projects: Project[] = [
   },
   {
     slug: "pk-launcher",
-    number: "03",
+    number: "04",
     title: "PK Launcher",
     tagline: "A fast, free Minecraft: Java Edition launcher",
     description:
@@ -101,7 +121,7 @@ export const projects: Project[] = [
   },
   {
     slug: "wispify",
-    number: "04",
+    number: "05",
     title: "Wispify",
     tagline: "Hold F8, say the song · Windows",
     description:
@@ -122,7 +142,7 @@ export const projects: Project[] = [
   },
   {
     slug: "realxrtts",
-    number: "05",
+    number: "06",
     title: "RealXrTTs",
     tagline: "Text to realistic speech",
     description:
@@ -141,7 +161,7 @@ export const projects: Project[] = [
   },
   {
     slug: "danger-agent-x",
-    number: "06",
+    number: "07",
     title: "Danger Agent X",
     tagline: "Real AI OSINT tool",
     description:
@@ -161,7 +181,7 @@ export const projects: Project[] = [
   },
   {
     slug: "auto-max",
-    number: "07",
+    number: "08",
     title: "Auto Max",
     tagline: "Autonomous content generator",
     description:
@@ -180,7 +200,7 @@ export const projects: Project[] = [
   },
   {
     slug: "tark-place",
-    number: "08",
+    number: "09",
     title: "Tark Place",
     tagline: "Premium e-commerce",
     description:
@@ -199,7 +219,7 @@ export const projects: Project[] = [
   },
   {
     slug: "nook",
-    number: "09",
+    number: "10",
     title: "Flownook",
     tagline: "Deep focus, cozy notes, tiny friend · Windows",
     description:
@@ -221,7 +241,7 @@ export const projects: Project[] = [
   },
   {
     slug: "pox",
-    number: "10",
+    number: "11",
     title: "POX",
     tagline: "AI-powered, local-first restaurant POS",
     description:
@@ -245,7 +265,7 @@ export const projects: Project[] = [
   },
   {
     slug: "wasa-app",
-    number: "11",
+    number: "12",
     title: "WASA app",
     tagline: "Internal management app for WASA · Android · Kotlin",
     description:
@@ -266,7 +286,7 @@ export const projects: Project[] = [
   },
   {
     slug: "kite",
-    number: "12",
+    number: "13",
     title: "Kite",
     tagline: "1:1 messenger · Flutter + Firebase",
     description:
