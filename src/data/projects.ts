@@ -58,7 +58,7 @@ export const projects: Project[] = [
       "Doto UI is an open-source design system for React in a dot-matrix visual language inspired by Nothing OS: black and white surfaces, a single red accent, LED-style type and iOS-grade motion. Each component lives in its own self-registering .tsx file, so it can be read, copied and adapted without installing a package. The showcase site lets you play with every piece live — a hand-drawn 5×7 dot font, glyph progress bars, a flip clock, cover flow, a magnify dock, goo and liquid switches — and open its source, with reference ports for Jetpack Compose and SwiftUI on many entries. Interaction sounds are synthesised with the Web Audio API, and the whole library is MIT licensed on GitHub.",
     highlights: ["Dot-matrix components inspired by Nothing OS", "One self-contained .tsx file per component", "Live showcase with source for every piece", "Synthesised Web Audio interaction sounds", "React 19 · Tailwind CSS 4 · MIT licensed"],
     image: "/images/doto-ui.webp",
-    href: "https://doto-ui.pklauncher.workers.dev",
+    href: "https://doto-ui.ahmadraza.cv",
     repo: "https://github.com/MrRealORG/doto-ui",
     stack: ["React", "Tailwind CSS", "Design System", "Open Source"],
     year: "2026",
