@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     "Ahmad Raza", "MrRealORG", "portfolio", "developer", "designer", "RealHackers",
     "Next.js", "React", "AI tools", "web developer", "Faisalabad", "Python", "automation",
     "NookNook", "free-ui", "Kanso UI", "GTA-REAL", "Tide Island", "dotnote",
-    "CenterFace AI", "Kite", "open source", "GitHub",
+    "CenterFace AI", "Doto UI", "Kite", "open source", "GitHub",
   ],
   alternates: { canonical: "/" },
   openGraph: {

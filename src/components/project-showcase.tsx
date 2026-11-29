@@ -62,6 +62,11 @@ export function ProjectShowcase({ projects = seedProjects, limit, showMore = fal
                 Live site <ArrowUpRight size={14} />
               </a>
             )}
+            {feature.repo && (
+              <a href={feature.repo} target="_blank" rel="noopener noreferrer" className="showcase-live">
+                GitHub <ArrowUpRight size={14} />
+              </a>
+            )}
           </div>
         </div>
       </article>
@@ -106,6 +111,11 @@ export function ProjectShowcase({ projects = seedProjects, limit, showMore = fal
               {p.href && (
                 <a href={p.href} target="_blank" rel="noopener noreferrer" className="showcase-live">
                   Live site <ArrowUpRight size={14} />
+                </a>
+              )}
+              {p.repo && (
+                <a href={p.repo} target="_blank" rel="noopener noreferrer" className="showcase-live">
+                  GitHub <ArrowUpRight size={14} />
                 </a>
               )}
             </div>
