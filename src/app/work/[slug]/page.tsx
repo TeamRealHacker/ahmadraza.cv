@@ -79,6 +79,11 @@ export default async function CaseStudy({ params }: Params) {
                   Visit live site <ArrowUpRight size={16} />
                 </a>
               )}
+              {p.repo && (
+                <a href={p.repo} target="_blank" rel="noopener noreferrer" className="case-button">
+                  View on GitHub <ArrowUpRight size={16} />
+                </a>
+              )}
               <a href={`mailto:${site.email}`} className="case-button">Start a project <ArrowRight size={16} /></a>
             </div>
           </div>

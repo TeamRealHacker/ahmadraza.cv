@@ -1,7 +1,8 @@
 /**
  * Selected projects from https://realhackers.pages.dev/ — the weaker two
  * (Knight HQ, MK Fashion Store) were removed at the owner's request.
- * #02 is Kite, the owner's Flutter + Firebase 1:1 messenger (verified
+ * #02 is Doto UI, the owner's open-source dot-matrix React component
+ * library (github.com/MrRealORG/doto-ui). #03 is Kite, the owner's Flutter + Firebase 1:1 messenger (verified
  * 2026-11-03 from kite_app.rar: Flutter source, Firebase backend, web admin,
  * docs screenshots; it runs in demo mode until a Firebase project is
  * connected, and its showcase video is a slideshow of its own screenshots).
@@ -16,6 +17,8 @@ export type Project = {
   highlights: string[];
   image: string;
   href: string;
+  /** Public source repository, when the project is open source. */
+  repo?: string;
   stack: string[];
   year: string;
   role: string;
@@ -45,8 +48,28 @@ export const projects: Project[] = [
     accent: "#eab308",
   },
   {
-    slug: "kite",
+    slug: "doto-ui",
     number: "02",
+    title: "Doto UI",
+    tagline: "Open-source dot-matrix React components",
+    description:
+      "An open-source React component library in a dot-matrix visual language inspired by Nothing OS — monochrome surfaces, one red accent, animated glyph icons, live widgets and tactile motion. Built with React 19, Vite 7 and Tailwind CSS 4, MIT licensed.",
+    longDescription:
+      "Doto UI is an open-source design system for React in a dot-matrix visual language inspired by Nothing OS: black and white surfaces, a single red accent, LED-style type and iOS-grade motion. Each component lives in its own self-registering .tsx file, so it can be read, copied and adapted without installing a package. The showcase site lets you play with every piece live — a hand-drawn 5×7 dot font, glyph progress bars, a flip clock, cover flow, a magnify dock, goo and liquid switches — and open its source, with reference ports for Jetpack Compose and SwiftUI on many entries. Interaction sounds are synthesised with the Web Audio API, and the whole library is MIT licensed on GitHub.",
+    highlights: ["Dot-matrix components inspired by Nothing OS", "One self-contained .tsx file per component", "Live showcase with source for every piece", "Synthesised Web Audio interaction sounds", "React 19 · Tailwind CSS 4 · MIT licensed"],
+    image: "/images/doto-ui.webp",
+    href: "https://doto-ui.pklauncher.workers.dev",
+    repo: "https://github.com/MrRealORG/doto-ui",
+    stack: ["React", "Tailwind CSS", "Design System", "Open Source"],
+    year: "2026",
+    role: "Design & Build",
+    client: "Open source",
+    featured: true,
+    accent: "#ff1f2c",
+  },
+  {
+    slug: "kite",
+    number: "03",
     title: "Kite",
     tagline: "1:1 messenger · Flutter + Firebase",
     description:
@@ -65,7 +88,7 @@ export const projects: Project[] = [
   },
   {
     slug: "minal-enterprises",
-    number: "03",
+    number: "04",
     title: "Minal Enterprises",
     tagline: "Printing, Packaging & Finishing — Faisalabad",
     description:
@@ -84,7 +107,7 @@ export const projects: Project[] = [
   },
   {
     slug: "realxrtts",
-    number: "04",
+    number: "05",
     title: "RealXrTTs",
     tagline: "Text to realistic speech",
     description:
@@ -103,7 +126,7 @@ export const projects: Project[] = [
   },
   {
     slug: "danger-agent-x",
-    number: "05",
+    number: "06",
     title: "Danger Agent X",
     tagline: "Real AI OSINT tool",
     description:
@@ -122,7 +145,7 @@ export const projects: Project[] = [
   },
   {
     slug: "auto-max",
-    number: "06",
+    number: "07",
     title: "Auto Max",
     tagline: "Autonomous content generator",
     description:
@@ -141,7 +164,7 @@ export const projects: Project[] = [
   },
   {
     slug: "tark-place",
-    number: "07",
+    number: "08",
     title: "Tark Place",
     tagline: "Premium e-commerce",
     description:
@@ -160,7 +183,7 @@ export const projects: Project[] = [
   },
   {
     slug: "nook",
-    number: "08",
+    number: "09",
     title: "Nook",
     tagline: "Cozy notes & deep focus · Windows",
     description:
