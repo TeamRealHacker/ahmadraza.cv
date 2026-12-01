@@ -20,45 +20,12 @@ export function setSkin(on: boolean) {
 export function VelvetPeek() {
   return (
     <div className="velvet-tall" aria-hidden="true">
-      {/* head */}
-      <svg className="vt-head" viewBox="0 0 200 190">
-        <defs>
-          <radialGradient id="vt-fur" cx="45%" cy="35%" r="70%">
-            <stop offset="0" stopColor="#fcd5e8" />
-            <stop offset=".55" stopColor="#f9a8d4" />
-            <stop offset="1" stopColor="#ec4899" />
-          </radialGradient>
-        </defs>
-        <path d="M44 78C36 40 46 14 56 10c12 6 30 30 36 44M156 78c8-38-2-64-12-68-12 6-30 30-36 44" fill="url(#vt-fur)" stroke="#9d174d" strokeWidth="3" strokeLinejoin="round" />
-        <path d="M54 62c-2-18 2-32 6-36 6 6 14 18 18 26M146 62c2-18-2-32-6-36-6 6-14 18-18 26" fill="#fdf2f8" opacity=".75" />
-        <ellipse cx="100" cy="104" rx="70" ry="62" fill="url(#vt-fur)" stroke="#9d174d" strokeWidth="3" />
-        <ellipse cx="74" cy="98" rx="15" ry="17" fill="#fff" />
-        <ellipse cx="126" cy="98" rx="15" ry="17" fill="#fff" />
-        <circle cx="77" cy="101" r="9" fill="#1f0a16" />
-        <circle cx="123" cy="101" r="9" fill="#1f0a16" />
-        <circle cx="80" cy="97" r="3.2" fill="#fff" />
-        <circle cx="126" cy="97" r="3.2" fill="#fff" />
-        <path d="M62 78q12-8 24-2M114 76q12-6 24 2" stroke="#9d174d" strokeWidth="3.5" strokeLinecap="round" fill="none" />
-        <path d="M100 124c-5-6-14-2-10 4l10 8 10-8c4-6-5-10-10-4Z" fill="#be185d" />
-        <path d="M88 140q12 10 24 0" stroke="#9d174d" strokeWidth="3" strokeLinecap="round" fill="none" />
-        <ellipse cx="56" cy="128" rx="10" ry="6" fill="#ec4899" opacity=".35" />
-        <ellipse cx="144" cy="128" rx="10" ry="6" fill="#ec4899" opacity=".35" />
-      </svg>
-      {/* hoodie torso: stretches to mid-page; arms end in hands at the middle */}
-      <div className="vt-body">
-        <span className="vt-string vt-string-l" /><span className="vt-string vt-string-r" /><span className="vt-pocket" />
-        <div className="vt-arm vt-arm-l"><svg className="vt-hand" viewBox="0 0 60 60"><path d="M12 30c-6-10 2-22 12-16 2-8 14-8 16 0 8-4 16 4 12 12 6 4 4 14-4 16-6 10-26 10-32 0-6-2-8-8-4-12Z" fill="#f9a8d4" stroke="#9d174d" strokeWidth="2.5" /></svg></div>
-        <div className="vt-arm vt-arm-r"><svg className="vt-hand" viewBox="0 0 60 60"><path d="M12 30c-6-10 2-22 12-16 2-8 14-8 16 0 8-4 16 4 12 12 6 4 4 14-4 16-6 10-26 10-32 0-6-2-8-8-4-12Z" fill="#f9a8d4" stroke="#9d174d" strokeWidth="2.5" /></svg></div>
-      </div>
-      {/* long legs down to the bottom of the page */}
-      <div className="vt-legs">
-        <span className="vt-leg" /><span className="vt-leg" />
-        <svg className="vt-tail" viewBox="0 0 120 220"><path d="M20 10c50 20 70 70 40 110s-30 80 30 96" stroke="#f472b6" strokeWidth="14" strokeLinecap="round" fill="none" /></svg>
-      </div>
-      <div className="vt-feet">
-        <span className="vt-shoe vt-shoe-l"><svg viewBox="0 0 110 50"><path d="M8 40c0-16 14-28 34-28h12c22 0 50 8 50 22v6c0 4-4 6-8 6H14c-4 0-6-2-6-6Z" fill="#18181b" /><path d="M8 38h96v4c0 4-4 6-8 6H14c-4 0-6-2-6-6Z" fill="#fafafa" /></svg></span>
-        <span className="vt-shoe"><svg viewBox="0 0 110 50"><path d="M8 40c0-16 14-28 34-28h12c22 0 50 8 50 22v6c0 4-4 6-8 6H14c-4 0-6-2-6-6Z" fill="#18181b" /><path d="M8 38h96v4c0 4-4 6-8 6H14c-4 0-6-2-6-6Z" fill="#fafafa" /></svg></span>
-      </div>
+      {/* rendered illustration in five slices; torso and legs stretch so the hands sit mid-page and the sneakers at the very bottom */}
+      <i className="vt-s vt-s0" />
+      <i className="vt-s vt-s1" />
+      <i className="vt-s vt-s2" />
+      <i className="vt-s vt-s3" />
+      <i className="vt-s vt-s4" />
     </div>
   );
 }
