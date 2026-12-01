@@ -107,6 +107,10 @@ export async function nextVisitor(): Promise<number> {
   return (await getStore()).nextVisitor();
 }
 
+export async function countVisit(day: string, visitor: string): Promise<number> {
+  return (await getStore()).countVisit(day, visitor);
+}
+
 export async function readVisitorCount(): Promise<number> {
   return (await getStore()).readVisitors();
 }

@@ -42,6 +42,19 @@ Node 20.9+. Zero configuration by default (local JSON files). On Cloudflare it u
 
 **Soft + smooth, across the whole site:** three non-fixed, sky-tinted radial gradients sit behind every route and follow the sky chosen on the banner. No grain layer, no `background-attachment: fixed`, no infinite background pulse. The palette is registered with CSS `@property`, so switching light/dark or changing the sky **cross-fades** the entire page instead of snapping. Smooth scrolling with `scroll-padding-top` for the floating navbar, an `is-scrolled` glass state on that navbar, soft image fade-ins, consistent easing on cards/buttons/links, a slim themed scrollbar, and `MotionConfig reducedMotion="user"` + CSS reduced-motion rules for anyone who prefers less motion. No extra widgets, no parallax clutter, no heavy blur layers over the content.
 
+## /space (unlisted)
+
+Type **space** anywhere on the site (outside a text field) or tap the dock's pixel face five
+times quickly. `/space` is `noindex` and never linked. It has a public **links wallet** (owner
+can add / edit / remove / reorder while unlocked) and a private **canvas** (images, pasted
+images and image URLs, link cards with server-fetched previews, notes, indigo sticky notes,
+drag-and-drop) behind a PIN + password, autosaved to D1 + R2 and synced across devices.
+First-run setup only works while signed in to `/admin`. Details: CLOUDFLARE.md.
+
+The dock's home tile is a 12×12 pixel face (blinks, glances, follows the pointer, smiles on
+hover; static with reduced motion). Hovering any dock item with a mouse shows a small glass
+preview of what's inside; touch devices get no preview.
+
 ## Hidden vault & admin console (secret easter egg)
 
 An **ultra-hard-to-find, deliberately analysable** easter egg. Nothing is linked from the navbar, sitemap or any page.

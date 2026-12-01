@@ -13,10 +13,29 @@ export const ADMIN_SESSION_COOKIE = "ar_admin_session";
 export const ADMIN_SESSION_MAX_AGE_SECONDS = 2 * 60 * 60; // 2 hours
 
 let runtimeSecret: string | null = null;
+let storedSecret: string | null = null;
+let priming: Promise<void> | undefined;
+
+/**
+ * Loads the signing key that D1 keeps for every Worker isolate (generated at
+ * random on first use, see space-db `serverSecret`). Without it each isolate
+ * would sign with its own random key and a session could fail on the next
+ * request. Call before verifying or creating a session.
+ */
+export function primeAdminSession(): Promise<void> {
+  if (process.env.ADMIN_SESSION_SECRET || storedSecret) return Promise.resolve();
+  priming ??= import("@/lib/space-db")
+    .then((m) => m.serverSecret("admin_session_secret"))
+    .then((v) => { if (v) storedSecret = v; })
+    .catch(() => {})
+    .finally(() => { priming = undefined; });
+  return priming;
+}
 
 function sessionSecret(): string {
   const env = process.env.ADMIN_SESSION_SECRET;
   if (env) return env;
+  if (storedSecret) return storedSecret;
   if (!runtimeSecret) runtimeSecret = randomBytes(32).toString("hex");
   return runtimeSecret;
 }
@@ -64,7 +83,8 @@ export function verifySessionToken(token: string | null): boolean {
   return safeEqual(signature, sign(expiry));
 }
 
-export function isAdminRequest(req: Request): boolean {
+export async function isAdminRequest(req: Request): Promise<boolean> {
+  await primeAdminSession();
   return verifySessionToken(parseSessionCookie(req));
 }
 

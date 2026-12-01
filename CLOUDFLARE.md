@@ -13,6 +13,39 @@
 - Secret still to set by the owner: `npx wrangler secret put RESEND_API_KEY` (or Dashboard →
   Workers → ahmadraza-portfolio → Settings → Variables and Secrets). Until then /api/contact returns 503.
 
+## /space, visitor counter and analytics (2026-12-02)
+
+- **R2:** private bucket `ahmadraza-space` bound as `SPACE_BUCKET` (no public URL / r2.dev).
+  Canvas images and link-preview images live there under random keys (`img/…`, `pv/…`)
+  and are only served through `GET /api/space/file?key=…`, which checks the /space session.
+- **New D1 tables** (created lazily, also in `db/schema.sql`): `visits`, `meta`, `space_auth`,
+  `space_sessions`, `space_attempts`, `space_items`, `space_links`.
+  `meta` holds server-generated random secrets (visit salt, attempt salt and the admin
+  session signing key, so an /admin session now works across Worker isolates).
+- **Visitor counter:** `POST /api/visitors` counts each real visitor once per UTC day with a
+  salted SHA-256 of IP + user agent + day (`visits` table, pruned to today/yesterday).
+  Bots (UA list, non-same-origin, prefetch) are not counted. No cookie, no consent needed.
+  Baseline was set with `UPDATE counters SET value = 399 WHERE name = 'visitors'` so the
+  next visitor is #400.
+- **/space** (unlisted, `noindex`, not in nav/sitemap/footer). Easter eggs: type `space`
+  anywhere outside a text field, or tap the dock face five times quickly.
+  - Public: links wallet (D1 `space_links`, seeded once from `site.socials` + live projects).
+  - Private canvas: PIN (4–8 digits) + password, PBKDF2-SHA256 (100k iterations, random
+    salts) in `space_auth`. First run / reset only while signed in to `/admin`.
+    Unlock is rate-limited in D1 (5 wrong tries per IP, 25 overall, per 15 min). Session =
+    random 256-bit token in an `HttpOnly; Secure; SameSite=Strict` cookie `ar_space`
+    (12 h), only its SHA-256 stored in `space_sessions`. Changing the PIN logs every device out.
+  - APIs: `/api/space/{status,setup,unlock,lock,items,items/[id],upload,import,file,links,links/[id]}`.
+    Everything except `status` and `GET links` returns 401 without the session.
+- **Google Analytics 4** `G-XGSKZQ95WE` with Consent Mode v2: `src/lib/analytics.ts`
+  (inline consent defaults, all denied, then `config`) + `src/components/analytics.tsx`
+  (gtag.js via `next/script`). The cookie banner's Accept grants `analytics_storage` only.
+  Client-side route changes are sent by GA4 enhanced measurement (*Page changes based on
+  browser history events*, on for this stream — keep it on). Sending them manually too
+  doubled every navigation, so the code doesn't.
+- Rollback target before this release: Worker version `69d2b495-737d-4fd2-be9c-0eea5b729b46`
+  (`npx wrangler rollback 69d2b495-737d-4fd2-be9c-0eea5b729b46`).
+
 The site still runs completely standalone (`npm install && npm run build && npm start`)
 with zero configuration. When you deploy to Cloudflare, the same code switches
 automatically to a real **Cloudflare D1 (SQLite) database**.

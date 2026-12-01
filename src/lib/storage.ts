@@ -26,6 +26,12 @@ export type Store = {
   writeBoard(state: BoardState): Promise<void>;
   readVisitors(): Promise<number>;
   nextVisitor(): Promise<number>;
+  /**
+   * Cookieless unique visit: `visitor` is a salted, one-way daily hash. The
+   * first call for a (day, visitor) pair takes the next number; later calls
+   * that day return the same number without counting again.
+   */
+  countVisit(day: string, visitor: string): Promise<number>;
   /** Per-visitor reactions: one row per (target, emoji, voter). */
   reactionRows(targets: string[]): Promise<ReactionRow[]>;
   setReaction(target: string, emoji: string, voter: string, on: boolean): Promise<void>;
@@ -44,7 +50,7 @@ type BoundStatement = {
 };
 type D1Binding = { prepare(sql: string): BoundStatement };
 
-type D1Client = {
+export type D1Client = {
   mode: "binding" | "rest";
   query<T extends Row = Row>(sql: string, params?: unknown[]): Promise<T[]>;
   exec(sql: string, params?: unknown[]): Promise<void>;
@@ -133,6 +139,12 @@ const SCHEMA = [
      value INTEGER NOT NULL DEFAULT 0
    )`,
   `INSERT OR IGNORE INTO counters (name, value) VALUES ('visitors', 20)`,
+  `CREATE TABLE IF NOT EXISTS visits (
+     day TEXT NOT NULL,
+     visitor TEXT NOT NULL,
+     number INTEGER NOT NULL DEFAULT 0,
+     PRIMARY KEY (day, visitor)
+   )`,
   `CREATE TABLE IF NOT EXISTS reactions (
      target TEXT NOT NULL,
      emoji TEXT NOT NULL,
@@ -141,6 +153,12 @@ const SCHEMA = [
      PRIMARY KEY (target, emoji, voter)
    )`,
 ];
+
+function previousDay(day: string): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
 
 let clientPromise: Promise<D1Client | null> | undefined;
 function getClient(): Promise<D1Client | null> {
@@ -221,6 +239,27 @@ class D1Store implements Store {
        RETURNING value`,
     );
     return Number(rows[0]?.value ?? 21) || 21;
+  }
+
+  async countVisit(day: string, visitor: string): Promise<number> {
+    /* ON CONFLICT DO NOTHING + RETURNING yields a row only for a brand-new pair. */
+    const fresh = await this.db.query<{ visitor: string }>(
+      `INSERT INTO visits (day, visitor, number) VALUES (?, ?, 0)
+       ON CONFLICT(day, visitor) DO NOTHING RETURNING visitor`,
+      [day, visitor],
+    );
+    if (fresh.length) {
+      const n = await this.nextVisitor();
+      await this.db.exec(`UPDATE visits SET number = ? WHERE day = ? AND visitor = ?`, [n, day, visitor]);
+      /* keep the table tiny: only today and yesterday are ever needed */
+      if (Math.random() < 0.05) await this.db.exec(`DELETE FROM visits WHERE day < ?`, [previousDay(day)]).catch(() => {});
+      return n;
+    }
+    const rows = await this.db.query<{ number: number }>(
+      `SELECT number FROM visits WHERE day = ? AND visitor = ? LIMIT 1`, [day, visitor],
+    );
+    const n = Number(rows[0]?.number ?? 0);
+    return n > 0 ? n : this.readVisitors();
   }
 
   async reactionRows(targets: string[]): Promise<ReactionRow[]> {
@@ -324,6 +363,16 @@ class JsonStore implements Store {
     return count;
   }
 
+  private seen = new Map<string, number>();
+  async countVisit(day: string, visitor: string): Promise<number> {
+    const key = `${day}:${visitor}`;
+    const known = this.seen.get(key);
+    if (known) return known;
+    const n = await this.nextVisitor();
+    this.seen.set(key, n);
+    return n;
+  }
+
   private async allReactions(): Promise<ReactionRow[]> {
     try {
       const parsed = JSON.parse(await this.read(REACTIONS_FILE)) as unknown;
@@ -380,4 +429,11 @@ export function getStore(): Promise<Store> {
 
 export async function storageKind(): Promise<StorageKind> {
   return (await getStore()).kind;
+}
+
+/** The raw D1 client (binding or REST) for modules with their own tables, or null locally. */
+export async function getD1(): Promise<D1Client | null> {
+  const store = await getStore();
+  if (store.kind !== "cloudflare-d1") return null;
+  return getClient().catch(() => null);
 }

@@ -36,3 +36,56 @@ CREATE TABLE IF NOT EXISTS reactions (
   created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (target, emoji, voter)
 );
+
+-- Cookieless unique visits: one row per (UTC day, salted one-way hash of
+-- IP + user agent + day). Rows older than yesterday are pruned by the app.
+CREATE TABLE IF NOT EXISTS visits (
+  day      TEXT NOT NULL,
+  visitor  TEXT NOT NULL,
+  number   INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, visitor)
+);
+
+-- Key/value settings the server generates for itself (salts, session secret).
+CREATE TABLE IF NOT EXISTS meta (
+  k  TEXT PRIMARY KEY,
+  v  TEXT NOT NULL
+);
+
+-- /space: PIN + password hashes (PBKDF2-SHA256), sessions, unlock attempts,
+-- the private canvas items and the public links wallet.
+CREATE TABLE IF NOT EXISTS space_auth (
+  id          INTEGER PRIMARY KEY CHECK (id = 1),
+  pin_hash    TEXT NOT NULL,
+  pin_salt    TEXT NOT NULL,
+  pass_hash   TEXT NOT NULL,
+  pass_salt   TEXT NOT NULL,
+  iterations  INTEGER NOT NULL,
+  updated_at  TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS space_sessions (
+  token_hash  TEXT PRIMARY KEY,
+  expires_at  INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS space_attempts (
+  scope       TEXT PRIMARY KEY,
+  fails       INTEGER NOT NULL,
+  first_at    INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS space_items (
+  id          TEXT PRIMARY KEY,
+  kind        TEXT NOT NULL,
+  x REAL NOT NULL, y REAL NOT NULL, w REAL NOT NULL, h REAL NOT NULL,
+  z           INTEGER NOT NULL DEFAULT 0,
+  payload     TEXT NOT NULL,
+  updated_at  INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS space_links (
+  id          TEXT PRIMARY KEY,
+  position    INTEGER NOT NULL,
+  label       TEXT NOT NULL,
+  sub         TEXT NOT NULL,
+  href        TEXT NOT NULL,
+  kind        TEXT NOT NULL,
+  updated_at  INTEGER NOT NULL
+);

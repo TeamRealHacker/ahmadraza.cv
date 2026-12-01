@@ -29,6 +29,11 @@
       "database_id": "862e4844-4b06-4416-9d1f-adfd1a7bd5dd"
     }
   ],
+  // /space canvas images. Private bucket (no public URL); served only through
+  // the session-checked /api/space/file route.
+  "r2_buckets": [
+    { "binding": "SPACE_BUCKET", "bucket_name": "ahmadraza-space" }
+  ],
   // OpenNext incremental (ISR / fetch) cache.
   "kv_namespaces": [
     { "binding": "NEXT_INC_CACHE_KV", "id": "0cffd13f568f40dbab17a4efc7ae7b63" }

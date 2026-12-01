@@ -25,7 +25,7 @@ export async function POST(req: Request) {
      hidden for visitors; this server gate is what actually enforces it —
      reactions above stay public. */
   if (body.action === "post" || body.action === "delete") {
-    if (!isAdminRequest(req)) {
+    if (!(await isAdminRequest(req))) {
       return NextResponse.json({ error: "Admin only" }, { status: 401 });
     }
   }
