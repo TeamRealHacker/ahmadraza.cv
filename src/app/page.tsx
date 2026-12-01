@@ -4,6 +4,7 @@ import { CvButton } from "@/components/cv-button";
 import { Projector } from "@/components/projector";
 import { Reviews } from "@/components/reviews";
 import { GithubSection } from "@/components/github-section";
+import { IntroPlayer } from "@/components/intro-player";
 import { Cover, SocialLinks } from "@/components/profile-bits";
 import { LinkIcon, PinIcon } from "@/components/ui-icons";
 import { site } from "@/data/site";
@@ -20,6 +21,7 @@ export default async function HomePage() {
   return (
     <main id="main">
       <Cover />
+      <IntroPlayer />
 
       <header className="col profile">
         <div className="profile-top">
