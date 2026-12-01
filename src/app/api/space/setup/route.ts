@@ -1,5 +1,5 @@
 import { isAdminRequest } from "@/lib/admin-session";
-import { createSession, readAuth, spaceCookie, writeAuth } from "@/lib/space-db";
+import { clearSetupToken, createSession, readAuth, spaceCookie, validSetupToken, writeAuth } from "@/lib/space-db";
 import { db, json, sameOrigin } from "@/lib/space-api";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,8 @@ export async function POST(req: Request) {
   const conn = await db();
   if (!conn) return json({ error: "Storage is not configured" }, 503);
   if (!sameOrigin(req)) return json({ error: "Bad origin" }, 403);
-  if (!(await isAdminRequest(req))) return json({ error: "Sign in to /admin first, then come back." }, 401);
+  const viaLink = await validSetupToken(req, conn);
+  if (!viaLink && !(await isAdminRequest(req))) return json({ error: "Sign in to /admin first, then come back." }, 401);
 
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return json({ error: "Invalid request" }, 400); }
@@ -30,6 +31,7 @@ export async function POST(req: Request) {
 
   const existed = Boolean(await readAuth(conn));
   await writeAuth(conn, pin, pass);
+  await clearSetupToken(conn);
   const token = await createSession(conn);
   const res = json({ ok: true, reset: existed });
   res.headers.set("Set-Cookie", spaceCookie(token));

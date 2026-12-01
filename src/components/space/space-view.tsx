@@ -18,6 +18,12 @@ export function SpaceView({ links }: { links: WalletLink[] }) {
   const [resetting, setResetting] = useState(false);
 
   const refresh = useCallback(async () => {
+    /* one-time setup link: /space?setup=… → keep it for this tab only, strip it from the URL */
+    const q = new URLSearchParams(window.location.search).get("setup");
+    if (q) {
+      window.sessionStorage.setItem("ar_space_setup", q);
+      window.history.replaceState(null, "", window.location.pathname);
+    }
     const res = await api<SpaceStatus>("/status");
     setStatus(res.ok ? res.data : { ready: false, configured: false, unlocked: false, admin: false, images: false });
   }, []);

@@ -2,13 +2,15 @@
 export type ApiResult<T> = { ok: boolean; status: number; data: T & { error?: string } };
 
 export async function api<T = Record<string, unknown>>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<ApiResult<T>> {
-  const { json, headers, ...rest } = init;
+  const { json, headers: given, ...rest } = init;
+  const setup = typeof window !== "undefined" ? window.sessionStorage.getItem("ar_space_setup") : null;
+  const headers: Record<string, string> = { ...((given as Record<string, string>) ?? {}), ...(setup ? { "x-space-setup": setup } : {}) };
   try {
     const res = await fetch(`/api/space${path}`, {
       credentials: "same-origin",
       cache: "no-store",
       ...rest,
-      headers: json !== undefined ? { "Content-Type": "application/json", ...(headers ?? {}) } : headers,
+      headers: json !== undefined ? { "Content-Type": "application/json", ...headers } : headers,
       body: json !== undefined ? JSON.stringify(json) : rest.body,
     });
     let data = {} as T & { error?: string };

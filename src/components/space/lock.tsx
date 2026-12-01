@@ -157,6 +157,7 @@ export function SetupScreen({ reset, onDone, onCancel }: { reset?: boolean; onDo
     setBusy(false);
     if (!res.ok) return setError(res.data.error ?? "Couldn't save that.");
     setPin(""); setPin2(""); setPass(""); setPass2("");
+    window.sessionStorage.removeItem("ar_space_setup");
     onDone();
   };
 

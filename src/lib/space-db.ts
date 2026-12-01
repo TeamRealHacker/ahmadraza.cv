@@ -363,3 +363,25 @@ export async function reorderLinks(db: D1Client, ids: string[]): Promise<void> {
     await db.exec(`UPDATE space_links SET position = ? WHERE id = ?`, [i, ids[i]]);
   }
 }
+
+/* ------------------------------------------------------------ one-time setup link */
+/**
+ * Bootstrap for first-run setup when the owner can't reach /admin: a random
+ * token whose SHA-256 (plus expiry) sits in `meta` under `setup_token`. The
+ * link carries the token in the x-space-setup header; it works once, then is
+ * deleted the moment a PIN + password are saved.
+ */
+export async function validSetupToken(req: Request, db: D1Client): Promise<boolean> {
+  const raw = req.headers.get("x-space-setup") ?? "";
+  if (!/^[a-f0-9]{32,128}$/.test(raw)) return false;
+  const rows = await db.query<{ v: string }>(`SELECT v FROM meta WHERE k = 'setup_token' LIMIT 1`);
+  const stored = rows[0]?.v;
+  if (!stored) return false;
+  const [hash, exp] = stored.split("|");
+  if (!hash || !exp || Date.now() > Number(exp)) return false;
+  return hexEqual(await sha256(raw), hash);
+}
+
+export async function clearSetupToken(db: D1Client): Promise<void> {
+  await db.exec(`DELETE FROM meta WHERE k = 'setup_token'`);
+}
