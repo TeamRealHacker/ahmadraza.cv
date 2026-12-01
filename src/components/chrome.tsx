@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AboutIcon, AtIcon, GridIcon, LifeIcon, MailIcon, MoonIcon, SoundOffIcon, SoundOnIcon, SunIcon, WorkIcon } from "./ui-icons";
 import { Cursor } from "./cursor";
+import { SiteMenu, VelvetPeek } from "./site-menu";
 import { onResumeLink, ResumePeek, ResumeViewer } from "./resume";
 import { RESUME } from "@/lib/resume";
 import { play, setSound, soundOn, SOUND_EVENT } from "@/lib/sound";
@@ -579,6 +580,8 @@ export function Chrome() {
       <ResumePeek />
       <ResumeViewer />
       <Cursor />
+      <SiteMenu />
+      <VelvetPeek />
       {drawLoaded ? <DrawLayer active={draw} onExit={() => setDraw(false)} /> : null}
     </>
   );

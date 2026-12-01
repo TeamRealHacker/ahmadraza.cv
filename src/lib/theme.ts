@@ -24,7 +24,7 @@ export const INTRO_KEY = "ar_intro_seen";
 export const themeInitScript = `(function(){
 var d=document.documentElement;
 try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
-d.classList.toggle('dark',t==='dark');d.style.colorScheme=t;}catch(e){}
+d.classList.toggle('dark',t==='dark');d.style.colorScheme=t;if(localStorage.getItem('ar_skin')==='velvet')d.classList.add('skin-velvet');}catch(e){}
 try{
 var p=location.pathname;
 if((p==='/'||!sessionStorage.getItem('${INTRO_KEY}'))&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/^\\/(admin|vault)/.test(p)&&!/bot|crawl|spider|slurp|lighthouse|pagespeed/i.test(navigator.userAgent)){

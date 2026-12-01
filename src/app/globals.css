@@ -1582,19 +1582,31 @@ html[data-resume] .cv-peek, html[data-drawing] .cv-peek { transform: translateX(
    DOCK FACE — 12×12 pixel face on the indigo home tile
    ====================================================================== */
 .dock-face {
-  position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; overflow: hidden;
-  background: linear-gradient(150deg, #818cf8, #4f46e5 70%, #4338ca);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 -1px 0 rgba(0,0,0,.18), 0 2px 6px -2px rgba(67,56,202,.55);
-  color: #fff;
+  position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; overflow: hidden;
+  /* liquid glass, neutral: frosted body, bright top lip, soft inner refraction */
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,.95), rgba(255,255,255,0) 60%),
+    linear-gradient(180deg, rgba(255,255,255,.75), rgba(228,228,231,.55));
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 1px rgba(0,0,0,.08),
+    inset 0 0 0 .5px rgba(0,0,0,.10), 0 3px 10px -3px rgba(0,0,0,.25);
+  color: #18181b;
 }
-/* faint pixel grid, like a tiny LCD */
 .dock-face::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .14;
-  background-image: linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px);
-  background-size: 2.5px 2.5px;
+  content: ""; position: absolute; inset: 1px 3px auto; height: 42%; border-radius: 8px 8px 50% 50%; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,0));
 }
-.dark .dock-face { color: #1e1b4b; background: linear-gradient(150deg, #c7d2fe, #a5b4fc 55%, #818cf8); }
-.dark .dock-face::after { background-image: linear-gradient(rgba(30,27,75,.35) 1px, transparent 1px), linear-gradient(90deg, rgba(30,27,75,.35) 1px, transparent 1px); }
+.dark .dock-face {
+  color: #fafafa;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,.28), rgba(255,255,255,0) 60%),
+    linear-gradient(180deg, rgba(63,63,70,.7), rgba(24,24,27,.6));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 1px rgba(0,0,0,.4),
+    inset 0 0 0 .5px rgba(255,255,255,.14), 0 3px 10px -3px rgba(0,0,0,.6);
+}
+.dark .dock-face::after { background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0)); }
 .dock-face svg { width: 30px; height: 30px; fill: currentColor; image-rendering: pixelated; }
 .df-eyes { transition: transform .16s steps(2, jump-none); }
 .df-eye { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .07s steps(2, jump-none); }
@@ -1968,3 +1980,61 @@ a.sp-pass:hover .sp-pass-go { color: var(--accent); transform: translate(2px, -2
   .sp-dots[data-shake] { animation: none; }
   .sp-status.is-saving i { animation: none; }
 }
+
+/* ===================================================== right-click menu */
+.site-menu {
+  position: fixed; z-index: 9999; width: 236px; padding: 6px; border-radius: 14px;
+  background: color-mix(in srgb, var(--card, #fff) 88%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--line-strong, rgba(0,0,0,.12));
+  box-shadow: 0 18px 50px -12px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.08);
+  animation: sm-in .14s cubic-bezier(.2,.9,.3,1.2);
+}
+@keyframes sm-in { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
+.site-menu-item {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--fg);
+  font: 500 13.5px/1.2 inherit; text-align: left; cursor: var(--cur-pointer, pointer);
+}
+.site-menu-item:hover, .site-menu-item:focus-visible { background: var(--accent); color: #fff; outline: none; }
+.site-menu-item kbd { font: 500 11px/1 inherit; opacity: .55; }
+.site-menu-sep { height: 1px; margin: 5px 6px; background: var(--line, rgba(0,0,0,.08)); }
+.site-menu-foot { margin: 4px 10px 2px; font-size: 10.5px; color: var(--faint, #999); }
+.site-menu-toast {
+  position: fixed; z-index: 9999; left: 50%; bottom: 96px; transform: translateX(-50%);
+  padding: 8px 14px; border-radius: 999px; background: var(--fg); color: var(--bg); font: 600 13px/1 inherit;
+  animation: sm-in .16s ease-out;
+}
+
+/* ===================================================== Pink Velvet premium skin (original mascot) */
+.velvet-peek { display: none; }
+html.skin-velvet {
+  --accent: #db2777; --accent-ink: #be185d; --accent-hover: #be185d;
+  --bg: #fff5f9; --surface: #ffeef6; --card: #fffafc; --line: rgba(190,24,93,.12); --line-strong: rgba(190,24,93,.22);
+  --cur: url("/skins/velvet-cursor.svg") 3 3, auto;
+  --cur-pointer: url("/skins/velvet-cursor-hot.svg") 3 3, pointer;
+  cursor: var(--cur);
+}
+html.skin-velvet.dark {
+  --accent: #f472b6; --accent-ink: #f9a8d4; --accent-hover: #f9a8d4;
+  --bg: #12060e; --surface: #1c0a16; --card: #1f0b18; --line: rgba(244,114,182,.14); --line-strong: rgba(244,114,182,.26);
+}
+html.skin-velvet body {
+  background:
+    radial-gradient(1200px 520px at 50% -180px, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    var(--bg);
+  cursor: var(--cur);
+}
+html.skin-velvet a[href], html.skin-velvet button { cursor: var(--cur-pointer); }
+html.skin-velvet ::selection { background: #f9a8d4; color: #500724; }
+html.skin-velvet .velvet-peek {
+  display: block; position: fixed; z-index: 60; top: -62px; left: 50%; transform: translateX(-50%);
+  width: 220px; height: 120px; pointer-events: none; filter: blur(2.4px) drop-shadow(0 8px 18px rgba(219,39,119,.35));
+  opacity: .92; animation: vp-bob 5.5s ease-in-out infinite;
+}
+.velvet-peek svg { display: block; }
+.velvet-paw { position: absolute; bottom: 4px; width: 34px; height: 22px; border-radius: 50% 50% 45% 45%; background: #f9a8d4; box-shadow: inset 0 -3px 0 rgba(190,24,93,.25); }
+.velvet-paw-l { left: 52px; } .velvet-paw-r { right: 52px; }
+@keyframes vp-bob { 0%, 100% { top: -62px; } 50% { top: -54px; } }
+@media (prefers-reduced-motion: reduce) { html.skin-velvet .velvet-peek { animation: none; } }
+@media (max-width: 640px) { html.skin-velvet .velvet-peek { transform: translateX(-50%) scale(.7); transform-origin: top center; } }
