@@ -11,9 +11,13 @@ import { onResumeLink, ResumePeek, ResumeViewer } from "./resume";
 import { RESUME } from "@/lib/resume";
 import { play, setSound, soundOn, SOUND_EVENT } from "@/lib/sound";
 import { DockFace, type DockFaceHandle } from "./dock-face";
-import { DockPreviewCard, type PreviewKey } from "./dock-preview";
+import type { PreviewKey } from "./dock-preview";
 
 /* Draw mode is only downloaded the first time someone picks up the brush. */
+/* Dock previews only render on hover, and the Rift only acts on a click: both
+   ship as their own chunks so they stay off the first-load critical path. */
+const DockPreviewCard = dynamic(() => import("./dock-preview").then((m) => m.DockPreviewCard), { ssr: false });
+const Rift = dynamic(() => import("./rift").then((m) => m.Rift), { ssr: false });
 const DrawLayer = dynamic(() => import("./draw-layer").then((m) => m.DrawLayer), { ssr: false });
 
 
@@ -428,6 +432,9 @@ function Dock() {
     if (!st.current.raf) st.current.raf = requestAnimationFrame(step);
   };
 
+  /* fetch the preview chunk as the pointer reaches the dock, before the first card is needed */
+  const warmPv = () => { void import("./dock-preview"); };
+
   const tick = (e: RPointerEvent) => { if (e.pointerType === "mouse") play("tick"); };
 
   return (
@@ -442,6 +449,8 @@ function Dock() {
         const f = ref.current?.querySelector<HTMLElement>(".dock-face");
         if (f) { const r = f.getBoundingClientRect(); const dx = e.clientX - (r.left + r.width / 2); face.current?.look(Math.abs(dx) < 18 ? "c" : dx < 0 ? "l" : "r"); }
       }}
+      onPointerEnter={warmPv}
+      onFocus={warmPv}
       onPointerLeave={() => { aim(null); offPv(); face.current?.look("c"); }}
     >
       <span ref={glass} className="dock-glass" aria-hidden="true" />
@@ -484,7 +493,7 @@ function Dock() {
       >
         <span className="dock-cv-sheet" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={RESUME.thumb} alt="" width={150} height={212} decoding="async" />
+          <img src={RESUME.thumb} alt="" aria-hidden="true" width={150} height={212} decoding="async" />
         </span>
         <span className="dock-tip" aria-hidden="true">Résumé</span>
       </a>
@@ -528,7 +537,14 @@ export function Chrome() {
     const root = document.documentElement;
     let io: IntersectionObserver | null = null;
     const id = requestAnimationFrame(() => {
-      const els = Array.from(document.querySelectorAll<HTMLElement>(REVEAL)).filter((el) => !el.dataset.rv);
+      /* Anything already on screen at first paint stays as it is: hiding and
+         re-showing above-the-fold text pushed LCP back to after hydration. */
+      const vh = window.innerHeight;
+      const els = Array.from(document.querySelectorAll<HTMLElement>(REVEAL)).filter((el) => {
+        if (el.dataset.rv) return false;
+        const r = el.getBoundingClientRect();
+        return r.top >= vh * 0.92 || r.bottom <= 0;
+      });
       const count = new Map<Element | null, number>();
       io = new IntersectionObserver((entries) => {
         for (const e of entries) if (e.isIntersecting) { (e.target as HTMLElement).dataset.in = ""; io?.unobserve(e.target); }
@@ -581,6 +597,7 @@ export function Chrome() {
       <ResumeViewer />
       <Cursor />
       <SiteMenu />
+      <Rift />
       {drawLoaded ? <DrawLayer active={draw} onExit={() => setDraw(false)} /> : null}
     </>
   );

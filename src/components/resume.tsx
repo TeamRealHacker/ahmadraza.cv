@@ -115,7 +115,7 @@ export function ResumePeek() {
     <a href="/resume" className="cv-peek" onClick={onResumeLink} aria-haspopup="dialog" aria-controls="resume-viewer" aria-label="CV — view Ahmad Raza's résumé" data-tip="Open my CV">
       <span className="cv-peek-sheet" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={RESUME.thumb} alt="" width={150} height={212} loading="lazy" decoding="async" />
+        <img src={RESUME.thumb} alt="" aria-hidden="true" width={150} height={212} loading="eager" fetchPriority="high" decoding="async" />
         <span className="cv-peek-tag">CV</span>
       </span>
     </a>

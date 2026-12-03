@@ -4,6 +4,22 @@ Clean, minimal personal portfolio built from the downloaded
 `minimalist-nextjs-portfolio-development.zip`. Project data comes from
 <https://realhackers.pages.dev/>. No studio/team pages.
 
+## v2 "Rift" (branch `v2-rift`)
+
+- **Rift page transition** — blocks sweep in from the click point, the destination's name
+  types in the middle, the blocks dissolve as soon as the new route has rendered
+  (~600–700 ms, canvas, one rAF loop, matching original sound). → [docs/RIFT-TRANSITION.md](./docs/RIFT-TRANSITION.md)
+- **Dock hover previews** — a frosted-glass "window" with the page's URL and real content
+  (Work → three project shots, About → portrait + line, Contact → channels …), spring in/out,
+  glides between items, keyboard focus too; the dock glass itself is thinner and lit.
+  → [docs/DOCK-PREVIEWS.md](./docs/DOCK-PREVIEWS.md)
+- **Typing headings** — CSS-only, real text in the HTML, aria-label on the heading,
+  reduced motion = instant. → [docs/TYPING.md](./docs/TYPING.md)
+- **Performance & security pass** — GitHub calendar on `<canvas>`, slimmer RSC payload,
+  sized images, `/life` on ISR, HSTS/CSP/COOP/Permissions-Policy, noindex headers instead
+  of robots.txt lines, hardened contact API, Next 16.5. → [docs/PERFORMANCE-SECURITY.md](./docs/PERFORMANCE-SECURITY.md)
+- Changes are listed in [CHANGELOG.md](./CHANGELOG.md).
+
 ## Run
 
 ```bash
@@ -52,8 +68,8 @@ drag-and-drop) behind a PIN + password, autosaved to D1 + R2 and synced across d
 First-run setup only works while signed in to `/admin`. Details: CLOUDFLARE.md.
 
 The dock's home tile is a 12×12 pixel face (blinks, glances, follows the pointer, smiles on
-hover; static with reduced motion). Hovering any dock item with a mouse shows a small glass
-preview of what's inside; touch devices get no preview.
+hover; static with reduced motion). Hovering any dock item with a mouse (or focusing it with the keyboard) springs up a
+frosted-glass preview of what's inside — see docs/DOCK-PREVIEWS.md; touch devices get no preview.
 
 ## Hidden vault & admin console (secret easter egg)
 
@@ -61,7 +77,7 @@ An **ultra-hard-to-find, deliberately analysable** easter egg. Nothing is linked
 
 | Layer | Where |
 | --- | --- |
-| Hidden door | `/vault/9f4c2e` — disallowed in `robots.txt`, absent from the sitemap, `noindex` |
+| Hidden door | `/vault/9f4c2e` — absent from the sitemap, `noindex` meta + `X-Robots-Tag: noindex, nofollow` header (no longer listed in `robots.txt`, which only advertised it) |
 | Riddle | *"A door that no map lists. Three keys: the count, the creed, the choice."* |
 | Machine-readable clues | `public/llms.txt`, `public/.well-known/ar-vault.json`, `<meta name="ar-vault">`, a `robots.txt` comment |
 | Human-readable clues | the tiny footer whisper (`title`), the On-page "Where are the clues?" toggle (vague pointers), the `07 · 12 · 01` line in the gate |
@@ -186,9 +202,15 @@ Original extras still working without Postgres: crown cursor, right-click quick 
 ## Contact form → email
 
 `/contact` has a form (name, email, message, hidden honeypot) that posts to
-`POST /api/contact`. The route validates lengths and email format, drops
-honeypot hits, rate-limits 3 messages / 10 min per IP (in memory, per
-instance), and sends a branded HTML + text email through the Resend REST API
+`POST /api/contact`. The route (guards in `src/lib/contact-guard.ts`) rejects
+cross-site posts and non-JSON bodies, caps the body at 16 KB, validates with a
+**zod** schema (lengths, email shape, control characters stripped), silently
+drops honeypot hits and submissions made faster than 2.5 s, optionally checks
+Cloudflare **Turnstile** (only when `TURNSTILE_SECRET_KEY` is set; the widget
+renders only when `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set at build time), and
+rate-limits **3 messages / 10 min per IP and 30 / 10 min overall**, shared by
+every Worker isolate through the existing D1 `space_attempts` table (in memory
+locally). Then it sends a branded HTML + text email through the Resend REST API
 (plain `fetch`, no SDK) with `reply_to` set to the visitor.
 
 | Env var | Required | Default |
@@ -196,6 +218,8 @@ instance), and sends a branded HTML + text email through the Resend REST API
 | `RESEND_API_KEY` | yes (else 503 "email isn't configured yet") | — |
 | `CONTACT_TO` | no | `ahmadrazapoor00@gmail.com` |
 | `CONTACT_FROM` | no | `Ahmad Raza <hello@ahmadraza.cv>` (domain verified in Resend) |
+| `TURNSTILE_SECRET_KEY` | no | unset → Turnstile off |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | no (build-time) | unset → no widget |
 
 `ahmadraza.cv` is verified in Resend, so mail goes out from
 `hello@ahmadraza.cv` and the visitor also gets a short branded auto-reply

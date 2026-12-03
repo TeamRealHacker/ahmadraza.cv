@@ -6,6 +6,7 @@ import { SocialLinks } from "@/components/profile-bits";
 import { site } from "@/data/site";
 import { breadcrumbs, ldJson, webPage } from "@/lib/schema";
 import { ogImages } from "@/lib/seo";
+import { TypedHeading } from "@/components/typed";
 
 const TITLE = "Contact Ahmad Raza";
 const DESCRIPTION =
@@ -28,10 +29,10 @@ export default function ContactPage() {
         <ContactForm />
       </section>
       <section className="col sec" aria-label="Other ways to reach Ahmad">
-        <div className="sec-head"><h2 className="sec-title">Or email directly</h2></div>
+        <div className="sec-head"><TypedHeading className="sec-title" text="Or email directly" /></div>
         <a href={`mailto:${site.email}`} className="mail-big link-u">{site.email}</a>
         <p style={{ marginTop: 16 }}><CopyEmail email={site.email} /></p>
-        <div className="sec"><div className="sec-head"><h2 className="sec-title">Elsewhere</h2></div><SocialLinks /></div>
+        <div className="sec"><div className="sec-head"><TypedHeading className="sec-title" text="Elsewhere" /></div><SocialLinks /></div>
         <p className="muted" style={{ marginTop: 28, fontSize: 14 }}>Based in {site.location}, {site.country}.</p>
       </section>
       <script

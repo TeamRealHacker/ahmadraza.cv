@@ -6,7 +6,10 @@ import { site } from "@/data/site";
 import { breadcrumbs, IDS, ldJson, webPage } from "@/lib/schema";
 import { ogImages } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+/* ISR instead of no-store: the wall is cached at the edge and re-rendered at
+   most once a minute (and on demand after the owner posts). Reactions are
+   fetched live by the client, so they never wait on this cache. */
+export const revalidate = 60;
 
 const TITLE = `Life — ${site.name}`;
 const DESCRIPTION = `Life, unfiltered — moments ${site.name} (MrReal) posts himself, away from the screen. React with an emoji.`;

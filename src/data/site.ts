@@ -16,7 +16,7 @@ export const site = {
   role: "Founder & Developer",
   jobTitle: "Full Stack Developer",
   description:
-    "Ahmad Raza, known as MrReal (Mr Real), is a full stack developer & designer from Faisalabad, Pakistan and founder of Team RealHackers: websites, apps and AI tools.",
+    "Ahmad Raza (MrReal), full stack developer & designer from Faisalabad, Pakistan and founder of Team RealHackers: websites, apps and AI tools, end to end.",
   bio: "Founder & Developer at Team RealHackers. I build premium websites, AI-powered tools, software, automation systems and digital products. Self-taught, obsessed with details, performance and things that just work.",
   location: "Faisalabad, Punjab",
   country: "Pakistan",

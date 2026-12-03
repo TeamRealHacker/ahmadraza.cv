@@ -329,7 +329,7 @@ export function IntroPlayer() {
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <span className="ip-fab-media" aria-hidden="true">
-          <img className="ip-fab-thumb" src={THUMB} alt="" width={160} height={160} loading="lazy" decoding="async" />
+          <img className="ip-fab-thumb" src={THUMB} alt="" aria-hidden="true" width={160} height={160} loading="lazy" decoding="async" />
         </span>
         <span className="ip-fab-glass" aria-hidden="true" />
         <span className="ip-fab-icon" aria-hidden="true"><PlayGlyph /></span>

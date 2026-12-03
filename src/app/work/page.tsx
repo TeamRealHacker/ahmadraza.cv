@@ -5,6 +5,7 @@ import Link from "next/link";
 import { PageHead } from "@/components/page-head";
 import { LockIcon } from "@/components/ui-icons";
 import { getProjects } from "@/lib/projects-store";
+import { fillBox } from "@/lib/fill";
 import { breadcrumbs, ldJson, projectNode, webPage } from "@/lib/schema";
 import { ogImages } from "@/lib/seo";
 
@@ -12,7 +13,8 @@ import { ogImages } from "@/lib/seo";
 export const revalidate = 3600;
 
 const DESCRIPTION =
-  "Work by Ahmad Raza (MrReal) and Team RealHackers — PK Launcher, Wispify, Flownook, POX, CenterFace AI, Kite and client sites: apps, AI tools and websites, designed and built end to end.";
+  /* 147 chars: inside the 140–155 window search engines show without truncating */
+  "Work by Ahmad Raza (MrReal) and Team RealHackers: PK Launcher, Wispify, Flownook, POX, CenterFace AI and client sites. Apps, AI tools and websites.";
 
 export const metadata: Metadata = {
   title: "Work — apps, AI tools & websites",
@@ -34,15 +36,15 @@ export default async function WorkPage() {
             const shape = p.shape ?? "landscape";
             return (
               <li key={p.slug} data-reveal className="wcard-li">
-                <Link href={`/work/${p.slug}`} className="wcard" style={{ "--accent": p.accent } as CSSProperties}>
+                <Link href={`/work/${p.slug}`} data-rift-name={p.title} className="wcard" style={{ "--accent": p.accent } as CSSProperties}>
                   <span className={`wcard-img wcard-img--${shape}`}>
                     {shape !== "landscape" ? (
-                      <Image src={p.image} alt="" aria-hidden="true" fill sizes="200px" className="wcard-bg" />
+                      <Image src={p.image} alt="" aria-hidden="true" {...fillBox(200, 125)} sizes="200px" className="wcard-bg" />
                     ) : null}
                     <Image
                       src={p.image}
                       alt={`${p.title} — ${p.tagline}`}
-                      fill
+                      {...fillBox()}
                       sizes="(max-width: 640px) 92vw, 340px"
                       priority={n < 2}
                       className="wcard-pic"

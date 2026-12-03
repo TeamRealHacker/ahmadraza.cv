@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { play } from "@/lib/sound";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -8,6 +8,9 @@ type Fields = Partial<Record<"name" | "email" | "message", string>>;
 
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
 const MAX = 4000;
+/* Optional Cloudflare Turnstile: rendered only when a site key is configured
+   at build time (the server enforces it only when TURNSTILE_SECRET_KEY is set). */
+const TURNSTILE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
 function validate(v: { name: string; email: string; message: string }): Fields {
   const f: Fields = {};
@@ -25,6 +28,17 @@ export function ContactForm() {
   const [note, setNote] = useState("");
   const [shake, setShake] = useState(0);
   const hp = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  /* when the form appeared: the server drops submissions made in < 2.5 s */
+  const shownAt = useRef(0);
+  useEffect(() => {
+    shownAt.current = Date.now();
+    if (!TURNSTILE_KEY || document.querySelector("script[data-turnstile]")) return;
+    const sc = document.createElement("script");
+    sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+    sc.async = true; sc.defer = true; sc.dataset.turnstile = "";
+    document.head.appendChild(sc);
+  }, []);
 
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => {
     setV((s) => ({ ...s, [k]: e.target.value }));
@@ -46,7 +60,14 @@ export function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...v, company: hp.current?.value ?? "" }),
+        body: JSON.stringify({
+          ...v,
+          company: hp.current?.value ?? "",
+          t: Math.max(0, Date.now() - shownAt.current),
+          ...(TURNSTILE_KEY
+            ? { turnstile: formRef.current?.querySelector<HTMLInputElement>("[name='cf-turnstile-response']")?.value ?? "" }
+            : {}),
+        }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; fields?: Fields };
       if (res.ok && data.ok) {
@@ -89,7 +110,7 @@ export function ContactForm() {
   }
 
   return (
-    <form className="cf" onSubmit={submit} noValidate data-shake={shake ? (shake % 2 ? "a" : "b") : undefined} aria-describedby="cf-note">
+    <form ref={formRef} className="cf" onSubmit={submit} noValidate data-shake={shake ? (shake % 2 ? "a" : "b") : undefined} aria-describedby="cf-note">
       <div className="cf-grid">
         <label className="cf-field">
           <span className="cf-label">Name</span>
@@ -113,6 +134,7 @@ export function ContactForm() {
       <div className="cf-hp" aria-hidden="true">
         <label>Company <input ref={hp} name="company" tabIndex={-1} autoComplete="off" /></label>
       </div>
+      {TURNSTILE_KEY ? <div className="cf-turnstile" data-sitekey={TURNSTILE_KEY} data-theme="auto" data-size="flexible" /> : null}
       <div className="cf-foot">
         <button type="submit" className="btn btn-solid cf-send" disabled={status === "sending"} data-busy={status === "sending" || undefined}>
           <span className="cf-send-l">{status === "sending" ? "Sending…" : "Send message"}</span>

@@ -596,18 +596,38 @@ a.row:hover .row-title { color: var(--accent-hover); }
 /* the glass lives on its own layer so magnification can stretch it with scaleX (no reflow) */
 .dock-glass {
   position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; transform-origin: 50% 50%; will-change: transform;
-  background: color-mix(in oklab, var(--card) 66%, transparent);
-  -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px);
-  border: 1px solid color-mix(in oklab, var(--fg) 9%, transparent);
+  /* v2: thinner, more see-through glass with a lit top edge and a soft floor shadow */
+  background:
+    linear-gradient(180deg, color-mix(in oklab, white 14%, transparent), transparent 55%),
+    color-mix(in oklab, var(--card) 52%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.9) brightness(1.04); backdrop-filter: blur(24px) saturate(1.9) brightness(1.04);
+  border: 1px solid color-mix(in oklab, var(--fg) 10%, transparent);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.55),
+    inset 0 1px 0 rgba(255,255,255,.75),
+    inset 0 -1px 0 rgba(0,0,0,.04),
     0 1px 2px rgba(0,0,0,.06),
-    0 18px 40px -18px rgba(0,0,0,.35);
+    0 10px 22px -12px rgba(0,0,0,.22),
+    0 26px 52px -24px rgba(0,0,0,.38);
+}
+/* a faint specular sweep across the top half */
+.dock-glass::before {
+  content: ""; position: absolute; inset: 1px 1px 50% 1px; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0));
+  opacity: .55;
 }
 .dark .dock-glass {
-  background: color-mix(in oklab, #1a1a1d 70%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 1px 2px rgba(0,0,0,.5), 0 20px 50px -18px rgba(0,0,0,.9);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.07), transparent 60%),
+    color-mix(in oklab, #161618 58%, transparent);
+  border-color: rgba(255,255,255,.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -1px 0 rgba(0,0,0,.45),
+    0 1px 2px rgba(0,0,0,.5),
+    0 14px 28px -14px rgba(0,0,0,.75),
+    0 30px 64px -26px rgba(0,0,0,.95);
 }
+.dark .dock-glass::before { background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0)); opacity: 1; }
 .dock-item {
   position: relative; flex: none; width: var(--di); height: var(--di); border-radius: 14px; display: grid; place-items: center;
   color: color-mix(in oklab, var(--fg) 72%, transparent); cursor: var(--cur-pointer, pointer); padding: 0; border: 0; background: none; font: inherit;
@@ -835,6 +855,10 @@ html[data-drawing] .brush { pointer-events: none; }
    ====================================================================== */
 .page-in { animation: pageIn .22s var(--ease) both; }
 @keyframes pageIn { from { opacity: 0; transform: translate3d(0, 4px, 0); } }
+/* first load: slide only. A fade from opacity 0 hides every server-rendered
+   element from LCP until it finishes; client navigations (html[data-nav]) keep the fade */
+html:not([data-nav]) .page-in { animation-name: pageSlide; }
+@keyframes pageSlide { from { transform: translate3d(0, 4px, 0); } }
 
 /* ======================================================================
    LOADER — his signature, written like a pen (~1.9 s), never blocks paint
@@ -1070,11 +1094,15 @@ html[data-intro] .intro {
 
   .cover { animation: coverIn 1.4s var(--ease) both; }
   @keyframes coverIn { from { opacity: 0; transform: scale(1.04); } }
-  .avatar { animation: avIn .9s var(--spring) .1s both; transition: transform .5s var(--spring); }
+  /* the avatar is the home LCP element: it pops with transform only, never from
+     opacity 0, so it counts as painted on the first frame (docs/PERFORMANCE-SECURITY.md) */
+  .avatar { animation: avPop .9s var(--spring) .1s both; transition: transform .5s var(--spring); }
+  @keyframes avPop { from { transform: translate3d(0, 10px, 0) scale(.86); } }
   @keyframes avIn { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.86); } }
   .avatar:hover { transform: scale(1.04) rotate(-2deg); }
   .profile-name, .profile-handle, .profile-bio, .profile-meta, .profile-actions { animation: capIn .8s var(--ease) both; }
-  .profile-name { animation-delay: .16s; }
+  .profile-name { animation-name: capSlide; animation-delay: .16s; }
+  @keyframes capSlide { from { transform: translate3d(0, 6px, 0); } }
   .profile-handle { animation-delay: .22s; }
   .profile-bio { animation-delay: .28s; }
   .profile-meta { animation-delay: .34s; }
@@ -1623,47 +1651,115 @@ html[data-resume] .cv-peek, html[data-drawing] .cv-peek { transform: translateX(
 @media (prefers-reduced-motion: reduce) { .df-eyes, .df-eye { transition: none; } }
 
 /* ======================================================================
-   DOCK PREVIEW — one glass card that glides between items on hover
+   DOCK PREVIEW v2 — a frosted "window" that springs up from the dock and
+   glides between items. GPU only (transform/opacity); docs/DOCK-PREVIEWS.md
    ====================================================================== */
+:root {
+  /* damped spring (ζ≈0.62), generated — see docs/DOCK-PREVIEWS.md */
+  --spring-pop: linear(0, 0.065, 0.218, 0.406, 0.593, 0.758, 0.888, 0.981, 1.041, 1.073, 1.083, 1.08, 1.068, 1.053, 1.037, 1.023, 1.011, 1.003, 0.997, 0.994, 0.993, 0.993, 0.994, 0.995, 0.997, 0.998, 0.999, 1, 1);
+  /* softer spring (ζ≈0.78) for gliding between items */
+  --spring-glide: linear(0, 0.064, 0.206, 0.374, 0.537, 0.679, 0.792, 0.877, 0.937, 0.977, 1.001, 1.014, 1.019, 1.02, 1.018, 1.015, 1.011, 1.008, 1.006, 1.004, 1.002, 1.001, 1, 1, 1);
+  --glass-bg: color-mix(in oklab, var(--card) 58%, transparent);
+  --glass-edge: color-mix(in oklab, var(--fg) 10%, transparent);
+  --glass-hi: rgba(255, 255, 255, .7);
+}
+.dark {
+  --glass-bg: color-mix(in oklab, #18181b 50%, transparent);
+  --glass-edge: rgba(255, 255, 255, .1);
+  --glass-hi: rgba(255, 255, 255, .14);
+}
 .dock-pv {
   --pv-x: 50%; --pv-arrow: 0px;
-  position: absolute; left: 0; bottom: calc(100% + 30px); width: 0; height: 0; pointer-events: none; z-index: 2;
-  transform: translateX(var(--pv-x)); transition: transform .38s var(--spring);
+  position: absolute; left: 0; bottom: calc(100% + 26px); width: 0; height: 0; pointer-events: none; z-index: 2;
+  transform: translate3d(var(--pv-x), 0, 0); transition: transform .5s var(--spring-glide);
 }
 .dock-pv[data-on="0"] { transition: none; }
 .dock-pv-card {
-  position: absolute; left: 0; bottom: 0; width: 252px; transform: translate(-50%, 6px) scale(.96); transform-origin: 50% 100%;
-  opacity: 0; transition: opacity .16s var(--ease), transform .26s var(--ease);
-  padding: 12px; border-radius: 16px;
-  background: color-mix(in oklab, var(--card) 90%, transparent);
-  -webkit-backdrop-filter: saturate(1.8) blur(22px); backdrop-filter: saturate(1.8) blur(22px);
-  border: 1px solid color-mix(in oklab, var(--fg) 9%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 1px 2px rgba(0,0,0,.06), 0 22px 44px -20px rgba(0,0,0,.4);
+  position: absolute; left: 0; bottom: 0; width: 272px; isolation: isolate;
+  transform: translate3d(-50%, 10px, 0) scale(.9); transform-origin: calc(50% + var(--pv-arrow)) 100%;
+  opacity: 0; transition: opacity .14s var(--ease), transform .2s var(--ease);
+  padding: 0; border-radius: 18px; overflow: visible;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, white 9%, transparent), transparent 42%),
+    var(--glass-bg);
+  -webkit-backdrop-filter: blur(26px) saturate(1.9); backdrop-filter: blur(26px) saturate(1.9);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 0 0 .5px color-mix(in oklab, white 6%, transparent),
+    0 1px 2px rgba(0,0,0,.08),
+    0 12px 24px -12px rgba(0,0,0,.28),
+    0 34px 64px -28px rgba(0,0,0,.5);
 }
-.dark .dock-pv-card { background: color-mix(in oklab, #1a1a1d 90%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 24px 54px -20px rgba(0,0,0,.9); }
-.dock-pv-card::after { /* little pointer, follows the item when the card is clamped to the screen edge */
+.dark .dock-pv-card {
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 -1px 0 rgba(0,0,0,.4),
+    0 1px 2px rgba(0,0,0,.5),
+    0 16px 30px -14px rgba(0,0,0,.7),
+    0 40px 80px -30px rgba(0,0,0,.95);
+}
+.dock-pv-card::after { /* the pointer, follows the item when the card is clamped to the screen edge */
   content: ""; position: absolute; left: calc(50% + var(--pv-arrow) - 6px); bottom: -6px; width: 12px; height: 12px; transform: rotate(45deg);
-  background: inherit; border-right: 1px solid color-mix(in oklab, var(--fg) 9%, transparent); border-bottom: 1px solid color-mix(in oklab, var(--fg) 9%, transparent);
-  -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom-right-radius: 3px;
+  background: var(--glass-bg); border-right: 1px solid var(--glass-edge); border-bottom: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(26px) saturate(1.9); backdrop-filter: blur(26px) saturate(1.9); border-bottom-right-radius: 3px;
 }
-.dock-pv[data-on="1"] .dock-pv-card { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.dock-pv[data-on="1"] .dock-pv-card {
+  opacity: 1; transform: translate3d(-50%, 0, 0) scale(1);
+  transition: opacity .18s var(--ease), transform .55s var(--spring-pop);
+}
 .dock[data-pv-open] .dock-tip { opacity: 0 !important; }
-.dpv-in { display: flex; gap: 11px; align-items: flex-start; animation: dpvIn .22s var(--ease) both; }
-@keyframes dpvIn { from { opacity: 0; transform: translateY(3px); } }
-.dpv-portrait { flex: none; width: 44px; height: 44px; border-radius: 12px; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
-.dpv-portrait.is-page { height: 62px; border-radius: 4px; background: #fff; object-position: top; }
-.dpv-txt { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
-.dpv-kicker { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-.dpv-title { font-size: 14px; font-weight: 650; letter-spacing: -.01em; color: var(--fg); margin-bottom: 2px; }
-.dpv-line { font-size: 12.5px; line-height: 1.4; color: var(--muted); }
-.dpv-thumbs { display: flex; gap: 6px; margin-top: 8px; }
-.dpv-thumbs img { width: 70px; height: 44px; border-radius: 7px; object-fit: cover; box-shadow: 0 0 0 1px var(--line); background: var(--surface); }
-.dpv-swatch { display: flex; gap: 6px; margin-top: 8px; }
-.dpv-swatch i { width: 40px; height: 26px; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
-.dpv-swatch i[data-m="light"] { background: linear-gradient(180deg, #fbfbfa 55%, #4f46e5 55% 64%, #fbfbfa 64%); }
-.dpv-swatch i[data-m="dark"] { background: linear-gradient(180deg, #0b0b0c 55%, #818cf8 55% 64%, #0b0b0c 64%); }
+
+.dpv-in { position: relative; z-index: 1; animation: dpvIn .26s var(--ease) both; }
+@keyframes dpvIn { from { opacity: 0; transform: translate3d(0, 4px, 0); } }
+.dpv-bar {
+  display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px;
+  border-bottom: 1px solid color-mix(in oklab, var(--fg) 7%, transparent);
+}
+.dpv-lights { display: inline-flex; gap: 4px; }
+.dpv-lights i { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in oklab, var(--fg) 18%, transparent); }
+.dpv-url {
+  flex: 1; min-width: 0; text-align: center; margin-right: 26px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 500 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .01em; color: var(--faint);
+}
+.dpv-body { display: flex; flex-direction: column; gap: 6px; padding: 11px 12px 12px; }
+.dpv-title { font-size: 13.5px; font-weight: 650; letter-spacing: -.012em; color: var(--fg); }
+.dpv-line { font-size: 12px; line-height: 1.42; color: var(--muted); }
+.dpv-hero { display: flex; gap: 11px; align-items: center; }
+.dpv-stack { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.dpv-avatar { flex: none; width: 48px; height: 48px; border-radius: 14px; object-fit: cover; box-shadow: 0 0 0 1px var(--line), 0 6px 14px -8px rgba(0,0,0,.5); }
+.dpv-page { flex: none; width: 46px; height: 64px; border-radius: 4px; object-fit: cover; object-position: top; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.2), 0 8px 18px -8px rgba(0,0,0,.55); transform: rotate(-3deg); }
+.dpv-chips { display: flex; gap: 5px; margin-top: 3px; }
+.dpv-chips--wrap { flex-wrap: wrap; }
+.dpv-chips span {
+  font-size: 10.5px; font-weight: 550; padding: 3px 7px; border-radius: 999px; color: var(--fg);
+  background: color-mix(in oklab, var(--fg) 6%, transparent); box-shadow: inset 0 0 0 .5px color-mix(in oklab, var(--fg) 10%, transparent);
+}
+.dpv-shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+.dpv-shots li { display: flex; flex-direction: column; gap: 4px; min-width: 0; animation: dpvItem .42s var(--spring-pop) both; animation-delay: calc(var(--k) * 45ms + 40ms); }
+.dpv-shots img { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 8px; object-fit: cover; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 6px 12px -8px rgba(0,0,0,.6); }
+.dpv-shot-t { font-size: 10.5px; font-weight: 550; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dpv-rows { display: flex; flex-direction: column; gap: 5px; margin: 2px 0 0; padding: 0; list-style: none; }
+.dpv-rows li { display: grid; grid-template-columns: 8px auto 1fr; align-items: center; gap: 7px; font-size: 12px; animation: dpvItem .42s var(--spring-pop) both; animation-delay: calc(var(--k) * 45ms + 40ms); }
+.dpv-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: .8; }
+.dpv-row-t { font-weight: 600; color: var(--fg); white-space: nowrap; }
+.dpv-row-s { color: var(--muted); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dpv-moments { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.dpv-moments i { aspect-ratio: 1; border-radius: 9px; background: linear-gradient(140deg, color-mix(in oklab, var(--accent) 26%, var(--surface)), var(--surface)); box-shadow: inset 0 0 0 1px var(--line); animation: dpvItem .42s var(--spring-pop) both; }
+.dpv-moments i:nth-child(2) { animation-delay: 45ms; background: linear-gradient(200deg, color-mix(in oklab, #f59e0b 18%, var(--surface)), var(--surface)); }
+.dpv-moments i:nth-child(3) { animation-delay: 90ms; background: linear-gradient(320deg, color-mix(in oklab, #0ea5e9 16%, var(--surface)), var(--surface)); }
+@keyframes dpvItem { from { opacity: 0; transform: translate3d(0, 6px, 0) scale(.94); } }
+.dpv-swatch { display: flex; gap: 7px; }
+.dpv-swatch i { flex: 1; height: 34px; border-radius: 9px; box-shadow: 0 0 0 1px var(--line); }
+.dpv-swatch i[data-on] { box-shadow: 0 0 0 1.5px var(--accent); }
+.dpv-swatch i[data-m="light"] { background: linear-gradient(180deg, #fbfbfa 58%, #4f46e5 58% 66%, #fbfbfa 66%); }
+.dpv-swatch i[data-m="dark"] { background: linear-gradient(180deg, #0b0b0c 58%, #818cf8 58% 66%, #0b0b0c 66%); }
 @media (hover: none), (max-width: 520px) { .dock-pv { display: none; } }
-@media (prefers-reduced-motion: reduce) { .dock-pv, .dock-pv-card { transition: opacity .12s linear; } .dpv-in { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .dock-pv, .dock-pv-card, .dock-pv[data-on="1"] .dock-pv-card { transition: opacity .12s linear; transform: translate3d(-50%, 0, 0); }
+  .dock-pv { transform: translate3d(var(--pv-x), 0, 0); }
+  .dpv-in, .dpv-shots li, .dpv-rows li, .dpv-moments i { animation: none; }
+}
 
 /* ======================================================================
    /SPACE — starfield, wallet of passes, private canvas
@@ -2005,3 +2101,81 @@ a.sp-pass:hover .sp-pass-go { color: var(--accent); transform: translate(2px, -2
   padding: 8px 14px; border-radius: 999px; background: var(--fg); color: var(--bg); font: 600 13px/1 inherit;
   animation: sm-in .16s ease-out;
 }
+
+
+/* ======================================================================
+   v2 — TYPING (docs/TYPING.md). Real text in the HTML, one inline span per
+   glyph; only opacity animates. A caret rides on the glyph being typed.
+   ====================================================================== */
+.tt { display: inline; }
+.tt-c {
+  position: relative; opacity: 0;
+  animation: ttIn .01s linear forwards;
+  animation-delay: calc(var(--tt-d, 0ms) + var(--i) * var(--tt-step, 30ms));
+}
+.tt-c::after {
+  content: ""; position: absolute; top: .14em; bottom: .1em; right: -.08em; width: max(2px, .07em); border-radius: 1px;
+  background: var(--accent); opacity: 0; pointer-events: none;
+  animation: ttCaret var(--tt-step, 30ms) steps(1) forwards;
+  animation-delay: inherit;
+}
+.tt-c:last-child::after { animation: ttCaretEnd 1.05s steps(1) forwards; animation-delay: inherit; }
+@keyframes ttIn { to { opacity: 1; } }
+@keyframes ttCaret { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ttCaretEnd { 0% { opacity: 1; } 30% { opacity: 0; } 55% { opacity: 1; } 85%, 100% { opacity: 0; } }
+/* below-the-fold headings wait until the reveal observer marks them in view:
+   swapping the animation name holds them, and swapping it back restarts the
+   typing from the first letter even if it already ran during page load */
+html.rv [data-rv]:not([data-in]) .tt-c,
+html.rv [data-rv]:not([data-in]) .tt-c::after { animation-name: ttHold; }
+@keyframes ttHold { to { opacity: 0; } }
+/* while the Rift cover is up, page headings wait for the reveal */
+html[data-rift] main .tt-c,
+html[data-rift] main .tt-c::after,
+html[data-rift] .page-in { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .tt-c { opacity: 1; animation: none; }
+  .tt-c::after { display: none; }
+}
+/* first load: the page's own <h1> (the LCP candidate) paints instantly; it only
+   types in after a client navigation, when the Rift has set html[data-nav] */
+html:not([data-nav]) :is(.profile-name, .page-title) .tt-c { opacity: 1; animation: none; }
+html:not([data-nav]) :is(.profile-name, .page-title) .tt-c::after { display: none; }
+@media print { .tt-c { opacity: 1 !important; animation: none !important; } .tt-c::after { display: none; } }
+
+/* ======================================================================
+   v2 — RIFT page transition (docs/RIFT-TRANSITION.md)
+   ====================================================================== */
+.rift { position: fixed; inset: 0; z-index: 9000; pointer-events: none; visibility: hidden; contain: strict; }
+.rift[data-state="in"], .rift[data-state="hold"] { visibility: visible; pointer-events: auto; cursor: progress; }
+.rift[data-state="out"] { visibility: visible; }
+.rift-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rift-label {
+  position: absolute; left: 50%; top: 50%; transform: translate3d(-50%, -50%, 0);
+  display: grid; justify-items: center; gap: 10px; text-align: center; white-space: nowrap;
+  color: var(--fg); opacity: 0; transition: opacity .16s var(--ease), transform .3s var(--ease);
+}
+.rift[data-state="in"] .rift-label, .rift[data-state="hold"] .rift-label { opacity: 1; transition-delay: .12s; }
+.rift[data-state="out"] .rift-label { opacity: 0; transform: translate3d(-50%, calc(-50% - 6px), 0); transition-duration: .14s; }
+.rift-path {
+  font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .14em; text-transform: lowercase; color: var(--faint);
+}
+.rift-name { font-size: clamp(34px, 7vw, 64px); font-weight: 650; letter-spacing: -.035em; line-height: 1; }
+.rift-name .tt-c::after { width: 3px; right: -.1em; }
+@media print { .rift { display: none; } }
+
+/* ======================================================================
+   v2 — GitHub calendar on <canvas> (was ~800 SVG nodes)
+   ====================================================================== */
+.gh-heat { position: relative; }
+.gh-cv { display: block; width: 100%; height: auto; min-width: 560px; }
+.gh-tip {
+  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; white-space: nowrap;
+  font-size: 11.5px; font-weight: 500; padding: 4px 8px; border-radius: 7px; color: var(--bg); background: var(--fg);
+  box-shadow: 0 6px 16px -6px rgba(0,0,0,.4);
+}
+.gh-tip[hidden] { display: none; }
+
+/* off-screen sections skip rendering work until they are near the viewport */
+main .gh, main .grid-work > li { content-visibility: auto; contain-intrinsic-size: auto 520px; }
+main .grid-work > li { contain-intrinsic-size: auto 380px; }

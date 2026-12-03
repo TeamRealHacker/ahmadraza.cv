@@ -1,5 +1,13 @@
 import { reactionOptions, type LifePost, type ReactionKey } from "@/data/life";
+import { revalidatePath } from "next/cache";
 import { getStore } from "@/lib/storage";
+
+/** /life is ISR (revalidate 60 s). After the owner changes the wall, ask for a
+ *  fresh render right away where the runtime supports on-demand revalidation;
+ *  otherwise the 60 s window picks it up. Never throws. */
+function touchLife() {
+  try { revalidatePath("/life"); } catch {}
+}
 
 export type ReactionCounts = Record<string, Record<string, number>>;
 export type BoardState = { posts: LifePost[]; counts: ReactionCounts };
@@ -63,6 +71,7 @@ export async function addPost(input: {
     date: new Date().toISOString().slice(0, 10),
   });
   await saveBoard(state);
+  touchLife();
   return state;
 }
 
@@ -72,6 +81,7 @@ export async function removePost(id: string): Promise<BoardState | null> {
   state.posts = state.posts.filter((p) => p.id !== id);
   delete state.counts[id];
   await saveBoard(state);
+  touchLife();
   return state;
 }
 
@@ -84,6 +94,7 @@ export async function editPost(id: string, caption: string): Promise<BoardState 
   if (!post) return null;
   post.caption = clean;
   await saveBoard(state);
+  touchLife();
   return state;
 }
 
@@ -99,6 +110,7 @@ export async function clearReactions(): Promise<BoardState> {
 export async function clearPosts(): Promise<BoardState> {
   const state: BoardState = { posts: [], counts: {} };
   await saveBoard(state);
+  touchLife();
   return state;
 }
 

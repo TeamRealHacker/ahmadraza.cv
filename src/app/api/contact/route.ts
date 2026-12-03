@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { autoReplyEmail, notifyEmail } from "@/lib/contact-email";
+import { ContactSchema, fieldErrors, MAX_BODY_BYTES, rateLimit, sameOrigin, turnstileOk } from "@/lib/contact-guard";
 
 /**
  * POST /api/contact — contact form → email (Resend REST API, plain fetch).
@@ -7,32 +8,19 @@ import { autoReplyEmail, notifyEmail } from "@/lib/contact-email";
  * CONTACT_FROM (default "Ahmad Raza <hello@ahmadraza.cv>", domain verified in Resend).
  * The visitor gets a branded auto-reply (reply_to → CONTACT_TO) unless the
  * sender is on resend.dev, which can only mail the account owner. Works on Vercel and OpenNext/Cloudflare.
+ * Guard rails (src/lib/contact-guard.ts): same-origin, JSON only, 16 KB body cap,
+ * zod schema, honeypot + minimum fill time, optional Turnstile, D1 rate limit.
  */
 export const dynamic = "force-dynamic";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 const DEFAULT_TO = "ahmadrazapoor00@gmail.com";
 const DEFAULT_FROM = "Ahmad Raza <hello@ahmadraza.cv>";
-const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
+/* a human needs a few seconds to fill the form; faster than this is a bot */
+const MIN_FILL_MS = 2500;
 
-/* Per-IP limit: 3 messages per 10 minutes (in memory, per instance). */
-const WINDOW = 10 * 60 * 1000;
-const hits = new Map<string, number[]>();
-function limited(ip: string): boolean {
-  const now = Date.now();
-  if (hits.size > 5000) hits.clear();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW);
-  if (recent.length >= 3) {
-    hits.set(ip, recent);
-    return true;
-  }
-  recent.push(now);
-  hits.set(ip, recent);
-  return false;
-}
-
-const json = (body: Record<string, unknown>, status = 200) => NextResponse.json(body, { status, headers: NO_STORE });
-const str = (v: unknown) => (typeof v === "string" ? v : "").trim();
+const json = (body: Record<string, unknown>, status = 200, extra: Record<string, string> = {}) =>
+  NextResponse.json(body, { status, headers: { ...NO_STORE, ...extra } });
 
 async function send(key: string, payload: Record<string, unknown>) {
   return fetch("https://api.resend.com/emails", {
@@ -43,31 +31,46 @@ async function send(key: string, payload: Record<string, unknown>) {
 }
 
 export async function POST(req: Request) {
-  let body: Record<string, unknown>;
+  /* 1. cheap request checks before reading anything */
+  if (!sameOrigin(req)) return json({ ok: false, error: "Cross-site requests are not allowed." }, 403);
+  if (!(req.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) {
+    return json({ ok: false, error: "Invalid request." }, 415);
+  }
+  const declared = Number(req.headers.get("content-length") ?? 0);
+  if (declared > MAX_BODY_BYTES) return json({ ok: false, error: "That message is too long." }, 413);
+
+  let raw: unknown;
   try {
-    body = await req.json();
+    const text = await req.text();
+    if (text.length > MAX_BODY_BYTES) return json({ ok: false, error: "That message is too long." }, 413);
+    raw = JSON.parse(text);
   } catch {
     return json({ ok: false, error: "Invalid request." }, 400);
   }
 
-  /* Honeypot: real people never fill the hidden field. Pretend success. */
-  if (str(body.company) || str(body.website)) return json({ ok: true });
+  /* 2. schema (zod): types, lengths, email shape, control characters */
+  const parsed = ContactSchema.safeParse(raw);
+  if (!parsed.success) {
+    const fields = fieldErrors(parsed.error);
+    return json({ ok: false, error: "Please check the form.", fields }, 400);
+  }
+  const { name, email, message, company, website, t, turnstile } = parsed.data;
 
-  const name = str(body.name).replace(/[\r\n]+/g, " ");
-  const email = str(body.email);
-  const message = str(body.message).replace(/\r\n/g, "\n");
-  const fields: Record<string, string> = {};
-  if (name.length < 2 || name.length > 80) fields.name = "Please enter your name (2–80 characters).";
-  if (email.length > 160 || !EMAIL_RE.test(email)) fields.email = "Please enter a valid email address.";
-  if (message.length < 10 || message.length > 4000) fields.message = "Message should be 10–4000 characters.";
-  if (Object.keys(fields).length) return json({ ok: false, error: "Please check the form.", fields }, 400);
+  /* 3. bots: honeypot filled or submitted impossibly fast → pretend success */
+  if (company?.trim() || website?.trim()) return json({ ok: true });
+  if (typeof t === "number" && t < MIN_FILL_MS) return json({ ok: true });
 
-  const ip =
-    req.headers.get("cf-connecting-ip") ||
-    req.headers.get("x-real-ip") ||
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "unknown";
-  if (limited(ip)) return json({ ok: false, error: "Too many messages — please try again in a few minutes." }, 429);
+  /* 4. optional Cloudflare Turnstile (only when TURNSTILE_SECRET_KEY is set) */
+  if (!(await turnstileOk(turnstile, req))) {
+    return json({ ok: false, error: "Please complete the check and try again." }, 400);
+  }
+
+  /* 5. rate limit: 3 / 10 min per IP, 30 / 10 min overall (D1-backed on Cloudflare) */
+  let wait = 0;
+  try { wait = await rateLimit(req); } catch { wait = 0; }
+  if (wait > 0) {
+    return json({ ok: false, error: "Too many messages — please try again in a few minutes." }, 429, { "Retry-After": String(wait) });
+  }
 
   const key = process.env.RESEND_API_KEY;
   if (!key) {

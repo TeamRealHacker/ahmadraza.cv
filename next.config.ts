@@ -1,5 +1,43 @@
 import type { NextConfig } from "next";
 
+/**
+ * Content-Security-Policy. Static/ISR pages can't carry a per-request nonce
+ * (a nonce makes every page dynamic and kills the KV cache), and Next inlines
+ * its RSC payload as <script> tags, so scripts are limited to this origin,
+ * inline, and Google Tag Manager — no eval, no other hosts. Everything else is
+ * locked down: no plugins, no framing, no foreign forms, no <base> hijack.
+ * See docs/PERFORMANCE-SECURITY.md before tightening it further.
+ */
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "media-src 'self' blob:",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://challenges.cloudflare.com",
+  "frame-src 'self' https://challenges.cloudflare.com",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+const SECURITY_HEADERS = [
+  { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+  { key: "Content-Security-Policy", value: CSP },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=(), fullscreen=(self), autoplay=(self)",
+  },
+  { key: "X-Frame-Options", value: "DENY" },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
@@ -35,12 +73,8 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    const security = [
-      { key: "X-Content-Type-Options", value: "nosniff" },
-      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-      { key: "X-Frame-Options", value: "DENY" },
-    ];
+    const security = SECURITY_HEADERS;
+    const noindex = { key: "X-Robots-Tag", value: "noindex, nofollow" };
     return [
       {
         source: "/images/:path*",
@@ -68,27 +102,27 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/admin",
-        headers: [{ key: "Cache-Control", value: "no-store" }],
+        headers: [{ key: "Cache-Control", value: "no-store" }, noindex],
       },
       {
         source: "/admin/:path*",
-        headers: [{ key: "Cache-Control", value: "no-store" }],
+        headers: [{ key: "Cache-Control", value: "no-store" }, noindex],
+      },
+      {
+        source: "/api/:path*",
+        headers: [noindex],
       },
       {
         source: "/space",
-        headers: [{ key: "Cache-Control", value: "no-store" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }],
-      },
-      {
-        source: "/api/space/:path*",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+        headers: [{ key: "Cache-Control", value: "no-store" }, noindex],
       },
       {
         source: "/vault",
-        headers: [{ key: "Cache-Control", value: "no-store" }],
+        headers: [{ key: "Cache-Control", value: "no-store" }, noindex],
       },
       {
         source: "/vault/:path*",
-        headers: [{ key: "Cache-Control", value: "no-store" }],
+        headers: [{ key: "Cache-Control", value: "no-store" }, noindex],
       },
     ];
   },
