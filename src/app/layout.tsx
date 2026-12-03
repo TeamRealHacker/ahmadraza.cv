@@ -10,6 +10,8 @@ import { site } from "@/data/site";
 import { ldJson, orgNode, personNode, websiteNode } from "@/lib/schema";
 import "./globals.css";
 import { ogImages } from "@/lib/seo";
+import { gaInitScript } from "@/lib/analytics";
+import { Analytics } from "@/components/analytics";
 
 /* Geist, subset to Latin (70 KB → 25 KB). */
 const sans = localFont({
@@ -92,6 +94,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${sans.variable} ${serifItalic.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {/* GA4 consent defaults (all denied) + config; must run before gtag.js */}
+        <script id="ga-init" dangerouslySetInnerHTML={{ __html: gaInitScript }} />
       </head>
       <body>
         <Intro />
@@ -99,6 +103,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Providers>{children}</Providers>
         <SiteFooter />
         <Chrome />
+        <Analytics />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: ldJson([personNode(), orgNode(), websiteNode()]) }}

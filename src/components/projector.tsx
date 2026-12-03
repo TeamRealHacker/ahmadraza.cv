@@ -6,6 +6,8 @@ import Link from "next/link";
 import { ChevL, ChevR, ExpandIcon, LockIcon, PauseIcon, PlayIcon, ShrinkIcon } from "./ui-icons";
 import { GithubIcon } from "./icons";
 import { play } from "@/lib/sound";
+import { fillBox } from "@/lib/fill";
+import { TypedHeading } from "@/components/typed";
 
 export type Reel = {
   slug: string; title: string; tagline: string; image: string; shape?: string;
@@ -322,7 +324,7 @@ export function Projector({ reels }: { reels: Reel[] }) {
   return (
     <section ref={root} className="showcase" aria-labelledby="work-title">
       <div className="sec-head">
-        <h2 id="work-title" className="sec-title">Projects</h2>
+        <TypedHeading id="work-title" className="sec-title" text="Projects" />
         <Link href="/work" className="sec-link">All {reels.length} <span className="arrow" aria-hidden="true">→</span></Link>
       </div>
 
@@ -379,7 +381,7 @@ export function Projector({ reels }: { reels: Reel[] }) {
                   aria-hidden={n !== i}
                 >
                   {seen.has(n) ? (
-                    <Image src={r.image} alt={`${r.title} — ${r.tagline}`} fill sizes="(max-width: 700px) 80vw, (min-width: 1200px) 900px, 620px" draggable={false} />
+                    <Image src={r.image} alt={`${r.title} — ${r.tagline}`} {...fillBox()} sizes="(max-width: 700px) 80vw, (min-width: 1200px) 900px, 620px" draggable={false} />
                   ) : null}
                 </div>
               ))}
@@ -454,7 +456,7 @@ export function Projector({ reels }: { reels: Reel[] }) {
               onClick={() => go(n)}
             >
               <span className="rail-img">
-                <Image src={r.image} alt="" fill sizes="150px" />
+                <Image src={r.image} alt="" aria-hidden="true" {...fillBox(160, 100)} sizes="150px" />
               </span>
               <span className="rail-n" aria-hidden="true">{pad(n + 1)}</span>
               <span className="rail-t" aria-hidden="true">{r.title}</span>

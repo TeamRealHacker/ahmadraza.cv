@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
+import { fillBox } from "@/lib/fill";
 import dynamic from "next/dynamic";
 import { Maximize2 } from "lucide-react";
 import { projectVideo, type ProjectVideo } from "@/data/project-videos";
@@ -170,7 +171,7 @@ export function ProjectVideoFrame({
 }) {
   const video: ProjectVideo | undefined = projectVideo(slug);
   if (!video) {
-    return <Image src={image} alt={alt} fill sizes={sizes} priority={priority} className="object-cover object-top" />;
+    return <Image src={image} alt={alt} {...fillBox()} sizes={sizes} priority={priority} className="object-cover object-top" />;
   }
   return <AutoVideo video={video} startAt={startAt} />;
 }

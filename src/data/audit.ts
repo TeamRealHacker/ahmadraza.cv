@@ -16,10 +16,11 @@ export const PUBLIC_ROUTES = [
 export const HIDDEN_ROUTES = [
   { path: "/vault/9f4c2e", label: "Vault gate" },
   { path: "/admin", label: "Admin console" },
+  { path: "/space", label: "Space — links wallet + private canvas" },
 ] as { path: string; label: string }[];
 
 export const API_ROUTES = [
-  "/api/board", "/api/reactions", "/api/visitors", "/api/github", "/api/github-repos", "/api/reviews", "/api/health", "/api/admin",
+  "/api/board", "/api/reactions", "/api/visitors", "/api/github", "/api/github-repos", "/api/reviews", "/api/health", "/api/admin", "/api/space",
 ];
 
 export const SITE_FACTS = {

@@ -1,19 +1,15 @@
 import type { CSSProperties } from "react";
-import { getGithub, type ContribDay } from "@/lib/github";
+import { getGithub } from "@/lib/github";
+import { GhHeat } from "./gh-heat";
 import { GithubIcon } from "./icons";
 import { ForkIcon, StarIcon } from "./ui-icons";
+import { TypedHeading } from "@/components/typed";
 
 /** Language colours as GitHub shows them (subset). */
 const LANG: Record<string, string> = {
   TypeScript: "#3178c6", JavaScript: "#f1e05a", HTML: "#e34c26", CSS: "#663399", Python: "#3572A5", Rust: "#dea584",
   Java: "#b07219", Kotlin: "#A97BFF", Dart: "#00B4AB", PHP: "#4F5D95", "C++": "#f34b7d", C: "#555555", Go: "#00ADD8", Shell: "#89e051",
 };
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const CELL = 10;
-const GAP = 3;
-const STEP = CELL + GAP;
-const LEFT = 26;
-const TOP = 16;
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 function ago(iso: string) {
@@ -24,52 +20,6 @@ function ago(iso: string) {
   if (d < 365) return `${Math.floor(d / 30)} mo ago`;
   return `${Math.floor(d / 365)} y ago`;
 }
-function niceDate(iso: string) {
-  const d = new Date(iso + "T00:00:00Z");
-  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
-}
-
-function Heatmap({ days }: { days: ContribDay[] }) {
-  const weeks: (ContribDay | null)[][] = [];
-  const months: { label: string; col: number }[] = [];
-  let lastMonth = -1;
-  for (const d of days) {
-    const date = new Date(d.date + "T00:00:00Z");
-    const dow = date.getUTCDay();
-    if (!weeks.length || dow === 0) weeks.push(Array(7).fill(null));
-    const col = weeks.length - 1;
-    weeks[col][dow] = d;
-    const mo = date.getUTCMonth();
-    if (mo !== lastMonth && date.getUTCDate() <= 7) {
-      months.push({ label: MONTHS[mo], col });
-      lastMonth = mo;
-    }
-  }
-  const width = LEFT + weeks.length * STEP;
-  const height = TOP + 7 * STEP;
-  const n = weeks.length;
-  return (
-    <svg className="gh-svg" viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-label="Contribution calendar for the last year">
-      {months.map((m) => (
-        <text key={`${m.label}-${m.col}`} x={LEFT + m.col * STEP} y={10} className="gh-lbl">{m.label}</text>
-      ))}
-      {[["Mon", 1], ["Wed", 3], ["Fri", 5]].map(([l, r]) => (
-        <text key={l} x={0} y={TOP + (r as number) * STEP + CELL - 1} className="gh-lbl">{l}</text>
-      ))}
-      {weeks.map((w, c) => (
-        <g key={c} style={{ "--c": c, "--n": n } as CSSProperties}>
-          {w.map((d, r) =>
-            d ? (
-              <rect key={d.date} x={LEFT + c * STEP} y={TOP + r * STEP} width={CELL} height={CELL} rx={2.5} className={`gh-c gh-l${d.level}`}>
-                <title>{`${d.count === 0 ? "No" : fmt(d.count)} contribution${d.count === 1 ? "" : "s"} on ${niceDate(d.date)}`}</title>
-              </rect>
-            ) : null,
-          )}
-        </g>
-      ))}
-    </svg>
-  );
-}
 
 export async function GithubSection() {
   const gh = await getGithub();
@@ -77,7 +27,7 @@ export async function GithubSection() {
   return (
     <section className="col sec gh" aria-labelledby="gh-title">
       <div className="sec-head">
-        <h2 id="gh-title" className="sec-title">GitHub</h2>
+        <TypedHeading id="gh-title" className="sec-title" text="GitHub" />
         <a href={gh.profileUrl} className="sec-link" target="_blank" rel="noopener noreferrer">@{gh.user} <span className="arrow" aria-hidden="true">↗</span></a>
       </div>
 
@@ -102,9 +52,13 @@ export async function GithubSection() {
             {/* mirrored twice so a narrow screen starts scrolled to the latest weeks */}
             <div className="gh-scroll">
               <div className="gh-flip">
-                <div className="gh-heat" data-reveal>
-                  <Heatmap days={c.days} />
-                </div>
+                {/* one <canvas>, compact props (start date + one digit per day) */}
+                <GhHeat
+                  start={c.days[0]?.date ?? ""}
+                  levels={c.days.map((d) => Math.max(0, Math.min(4, d.level))).join("")}
+                  counts={c.days.map((d) => d.count)}
+                  label={`GitHub contribution calendar: ${fmt(c.total)} contributions in the last year, ${c.longestStreak} day longest streak`}
+                />
               </div>
             </div>
             <div className="gh-foot">

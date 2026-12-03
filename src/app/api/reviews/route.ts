@@ -35,7 +35,7 @@ export async function POST(req: Request) {
 
   /* Admin delete (admin session cookie only). */
   if (body.action === "delete") {
-    if (!isAdminRequest(req)) {
+    if (!(await isAdminRequest(req))) {
       return NextResponse.json({ error: "Admin only" }, { status: 401, headers: NO_STORE });
     }
     const ok = await deleteReview(String(body.id ?? ""));
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   /* Posting is admin-only: the public form is gone, only /admin#reviews posts. */
-  if (!isAdminRequest(req)) {
+  if (!(await isAdminRequest(req))) {
     return NextResponse.json({ error: "Admin only" }, { status: 401, headers: NO_STORE });
   }
   if (rateLimited(ip)) {

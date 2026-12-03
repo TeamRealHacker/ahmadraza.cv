@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Project } from "@/data/projects";
 import { projectVideo } from "@/data/project-videos";
 import { LazyVideo } from "./lazy-video";
+import { fillBox } from "@/lib/fill";
 
 type Props = {
   project: Project;
@@ -23,7 +24,7 @@ export function ProjectMedia({ project: p, sizes, priority = false, href, video 
       <Image
         src={p.image}
         alt={alt}
-        fill
+        {...fillBox()}
         sizes={shape === "landscape" ? sizes : "(max-width: 860px) 60vw, 420px"}
         priority={priority}
         className="media-img"
@@ -35,7 +36,7 @@ export function ProjectMedia({ project: p, sizes, priority = false, href, video 
   const cls = `media media--${shape}`;
   if (href) {
     return (
-      <Link href={href} className={cls} aria-label={`${p.title} case study`}>
+      <Link href={href} className={cls} aria-label={`${p.title} case study`} data-rift-name={p.title}>
         {inner}
       </Link>
     );

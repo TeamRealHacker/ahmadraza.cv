@@ -7,6 +7,7 @@ import { ReactionBar } from "@/components/reactions";
 import { site } from "@/data/site";
 import { breadcrumbs, ldJson, profilePage } from "@/lib/schema";
 import { ogImages } from "@/lib/seo";
+import { TypedHeading } from "@/components/typed";
 
 const TITLE = "About Ahmad Raza (MrReal) – Full Stack Developer";
 const DESCRIPTION =
@@ -55,7 +56,7 @@ export default function AboutPage() {
       </div>
 
       <section className="col sec" aria-labelledby="path">
-        <div className="sec-head"><h2 id="path" className="sec-title">Path</h2></div>
+        <div className="sec-head"><TypedHeading id="path" className="sec-title" text="Path" /></div>
         <ol className="rows">
           {site.education.split(" → ").map((step, i) => (
             <li key={step} className="row"><span className="row-title">{step}</span><span className="row-note">{String(i + 1).padStart(2, "0")}</span></li>
@@ -64,12 +65,12 @@ export default function AboutPage() {
       </section>
 
       <section className="col sec" aria-labelledby="skills">
-        <div className="sec-head"><h2 id="skills" className="sec-title">Toolbox</h2></div>
+        <div className="sec-head"><TypedHeading id="skills" className="sec-title" text="Toolbox" /></div>
         <ul className="chips">{site.skills.map((s) => <li key={s} className="chip">{s}</li>)}</ul>
       </section>
 
       <section className="col sec" aria-labelledby="find">
-        <div className="sec-head"><h2 id="find" className="sec-title">Find Ahmad Raza (MrReal) online</h2></div>
+        <div className="sec-head"><TypedHeading id="find" className="sec-title" text="Find Ahmad Raza (MrReal) online" /></div>
         <SocialLinks />
       </section>
 

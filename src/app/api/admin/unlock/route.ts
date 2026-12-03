@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import {
-  clearSessionCookieHeader, createSessionToken, safeStringEqual, sessionCookieHeader,
+  clearSessionCookieHeader, createSessionToken, primeAdminSession, safeStringEqual, sessionCookieHeader,
 } from "@/lib/admin-session";
 
 export const dynamic = "force-dynamic";
@@ -81,6 +81,7 @@ export async function POST(req: Request) {
   }
 
   attempts.delete(ip);
+  await primeAdminSession();
   const { token, maxAge } = createSessionToken();
   const res = NextResponse.json({ ok: true }, { headers: NO_STORE });
   res.headers.set("Set-Cookie", sessionCookieHeader(token, maxAge));

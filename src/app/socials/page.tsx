@@ -1,3 +1,4 @@
+import { SocialIcon } from "@/components/icons";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -85,7 +86,7 @@ export default async function SocialsPage() {
         <section className="bio-sec" aria-labelledby="more-t">
           <h2 id="more-t">More profiles</h2>
           <ul className="bio-list" style={{ marginTop: 0 }}>
-            {site.moreProfiles.map((m) => <Row key={m.href} it={{ brand: "site", title: m.label, sub: m.sub, href: m.href, icon: <GlobeIcon />, tip: m.label }} />)}
+            {site.moreProfiles.map((m) => <Row key={m.href} it={{ brand: "site", title: m.label, sub: m.sub, href: m.href, icon: <SocialIcon name={({"Hugging Face":"huggingface",DEV:"dev",Peerlist:"peerlist",Wellfound:"wellfound",Contra:"contra",Gravatar:"gravatar"} as Record<string,string>)[m.label] ?? "globe"} />, tip: m.label }} />)}
           </ul>
         </section>
 

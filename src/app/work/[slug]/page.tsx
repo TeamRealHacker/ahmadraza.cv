@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { fillBox } from "@/lib/fill";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHead } from "@/components/page-head";
@@ -9,6 +10,7 @@ import { getProjects } from "@/lib/projects-store";
 import { site } from "@/data/site";
 import { breadcrumbs, ldJson, projectNode, webPage } from "@/lib/schema";
 import { projectOgImages } from "@/lib/seo";
+import { TypedHeading } from "@/components/typed";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -77,7 +79,7 @@ export default async function CaseStudy({ params }: Params) {
           {p.href && !p.confidential ? <div><dt>Live</dt><dd><a href={p.href} target="_blank" rel="noopener noreferrer" className="link-u">{host} ↗</a></dd></div> : null}
         </dl>
         <section className="sec" aria-labelledby="overview" style={{ marginTop: 40 }}>
-          <h2 id="overview" className="sec-title" style={{ marginBottom: 12 }}>Overview</h2>
+          <TypedHeading id="overview" className="sec-title" style={{ marginBottom: 12 }} text="Overview" />
           <div className="prose"><p>{p.longDescription}</p></div>
           <h3 className="visually-hidden">Highlights</h3>
           <ol className="hl">
@@ -88,7 +90,7 @@ export default async function CaseStudy({ params }: Params) {
             <div className="case-gallery">
               {p.gallery.map((g) => (
                 <figure key={g.src} className="case-shot" data-reveal>
-                  <Image src={g.src} alt={g.alt} fill sizes="(max-width: 700px) 92vw, 640px" />
+                  <Image src={g.src} alt={g.alt} {...fillBox()} sizes="(max-width: 700px) 92vw, 640px" />
                 </figure>
               ))}
             </div>

@@ -6,11 +6,18 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AboutIcon, AtIcon, GridIcon, LifeIcon, MailIcon, MoonIcon, SoundOffIcon, SoundOnIcon, SunIcon, WorkIcon } from "./ui-icons";
 import { Cursor } from "./cursor";
+import { SiteMenu } from "./site-menu";
 import { onResumeLink, ResumePeek, ResumeViewer } from "./resume";
 import { RESUME } from "@/lib/resume";
 import { play, setSound, soundOn, SOUND_EVENT } from "@/lib/sound";
+import { DockFace, type DockFaceHandle } from "./dock-face";
+import type { PreviewKey } from "./dock-preview";
 
 /* Draw mode is only downloaded the first time someone picks up the brush. */
+/* Dock previews only render on hover, and the Rift only acts on a click: both
+   ship as their own chunks so they stay off the first-load critical path. */
+const DockPreviewCard = dynamic(() => import("./dock-preview").then((m) => m.DockPreviewCard), { ssr: false });
+const Rift = dynamic(() => import("./rift").then((m) => m.Rift), { ssr: false });
 const DrawLayer = dynamic(() => import("./draw-layer").then((m) => m.DrawLayer), { ssr: false });
 
 
@@ -278,7 +285,9 @@ const NAV: DockLink[] = [
   { href: "/contact", label: "Contact", Icon: MailIcon },
 ];
 
-function ThemeItem() {
+type PvHandlers = { onPv: (key: PreviewKey, el: HTMLElement, immediate?: boolean) => void; offPv: () => void };
+
+function ThemeItem({ onPv, offPv }: PvHandlers) {
   const [dark, setDark] = useState<boolean | null>(null);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read the theme class once after hydration
@@ -293,8 +302,11 @@ function ThemeItem() {
       type="button"
       className="dock-item dock-theme"
       aria-label={dark === null ? "Toggle dark mode" : `Switch to ${label.toLowerCase()}`}
+      data-pv="theme"
       onClick={() => { play("bulb"); switchTheme(); }}
-      onPointerEnter={(e) => { if (e.pointerType === "mouse") play("tick"); }}
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") { play("tick"); onPv("theme", e.currentTarget); } }}
+      onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) onPv("theme", e.currentTarget, true); }}
+      onBlur={offPv}
     >
       <span className="dock-ico"><SunIcon className="ico-sun" /><MoonIcon className="ico-moon" /></span>
       <span className="dock-tip" aria-hidden="true">{dark === null ? "Theme" : label}</span>
@@ -317,6 +329,59 @@ function Dock() {
 
   useEffect(() => { NAV.forEach(({ href }) => router.prefetch(href)); router.prefetch("/socials"); }, [router]);
   useEffect(() => () => cancelAnimationFrame(st.current.raf), []);
+
+  /* ---- hover previews: one glass card that glides between items (mouse / keyboard focus only) */
+  const face = useRef<DockFaceHandle>(null);
+  const pvRef = useRef<HTMLDivElement>(null);
+  const [pvState, setPv] = useState<{ k: PreviewKey; path: string } | null>(null);
+  /* a preview never survives a navigation */
+  const pv = pvState && pvState.path === pathname ? pvState.k : null;
+  const [dark, setDark] = useState(false);
+  const pvTimer = useRef(0);
+  const pvOpen = useRef(false);
+  const placePv = useCallback((el: HTMLElement) => {
+    const nav = ref.current;
+    const card = pvRef.current;
+    if (!nav || !card) return;
+    const n = nav.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const half = (card.offsetWidth || 240) / 2;
+    const center = r.left + r.width / 2;
+    const clamped = Math.min(window.innerWidth - half - 10, Math.max(half + 10, center));
+    card.style.setProperty("--pv-x", `${(clamped - n.left).toFixed(1)}px`);
+    card.style.setProperty("--pv-arrow", `${(center - clamped).toFixed(1)}px`);
+  }, []);
+  const onPv = useCallback((key: PreviewKey, el: HTMLElement, immediate = false) => {
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches && !immediate) return;
+    window.clearTimeout(pvTimer.current);
+    const show = () => {
+      setDark(isDark());
+      setPv({ k: key, path: window.location.pathname });
+      pvOpen.current = true;
+      requestAnimationFrame(() => placePv(el));
+    };
+    if (pvOpen.current || immediate) show();
+    else pvTimer.current = window.setTimeout(show, 260);
+  }, [placePv]);
+  const offPv = useCallback(() => {
+    window.clearTimeout(pvTimer.current);
+    pvTimer.current = window.setTimeout(() => { setPv(null); pvOpen.current = false; }, 90);
+  }, []);
+  useEffect(() => { pvOpen.current = false; }, [pathname]);
+  useEffect(() => () => window.clearTimeout(pvTimer.current), []);
+
+  /* ---- easter egg: tap the face five times quickly → /space */
+  const taps = useRef<number[]>([]);
+  const onFace = (e: React.MouseEvent) => {
+    const now = Date.now();
+    taps.current = [...taps.current.filter((t) => now - t < 1800), now];
+    if (taps.current.length >= 5) {
+      e.preventDefault();
+      taps.current = [];
+      play("press");
+      router.push("/space");
+    }
+  };
 
   const step = useCallback(() => {
     const s = st.current;
@@ -367,6 +432,9 @@ function Dock() {
     if (!st.current.raf) st.current.raf = requestAnimationFrame(step);
   };
 
+  /* fetch the preview chunk as the pointer reaches the dock, before the first card is needed */
+  const warmPv = () => { void import("./dock-preview"); };
+
   const tick = (e: RPointerEvent) => { if (e.pointerType === "mouse") play("tick"); };
 
   return (
@@ -374,10 +442,21 @@ function Dock() {
       ref={ref}
       className="dock"
       aria-label="Main"
-      onPointerMove={(e) => { if (e.pointerType === "mouse") aim(e.clientX); }}
-      onPointerLeave={() => aim(null)}
+      data-pv-open={pv ? "" : undefined}
+      onPointerMove={(e) => {
+        if (e.pointerType !== "mouse") return;
+        aim(e.clientX);
+        const f = ref.current?.querySelector<HTMLElement>(".dock-face");
+        if (f) { const r = f.getBoundingClientRect(); const dx = e.clientX - (r.left + r.width / 2); face.current?.look(Math.abs(dx) < 18 ? "c" : dx < 0 ? "l" : "r"); }
+      }}
+      onPointerEnter={warmPv}
+      onFocus={warmPv}
+      onPointerLeave={() => { aim(null); offPv(); face.current?.look("c"); }}
     >
       <span ref={glass} className="dock-glass" aria-hidden="true" />
+      <div ref={pvRef} className="dock-pv" data-on={pv ? "1" : "0"} aria-hidden="true">
+        <div className="dock-pv-card">{pv ? <DockPreviewCard k={pv} dark={dark} /> : null}</div>
+      </div>
       {NAV.map(({ href, label, Icon, mono }) => {
         const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
         return (
@@ -386,11 +465,15 @@ function Dock() {
             href={href}
             prefetch
             className={`dock-item${mono ? " dock-home" : ""}`}
-            aria-label={mono ? "AR — Ahmad Raza, home" : label}
+            aria-label={mono ? "Ahmad Raza, home" : label}
             aria-current={active ? "page" : undefined}
-            onPointerEnter={tick}
+            onPointerEnter={(e) => { tick(e); if (e.pointerType === "mouse") { onPv(href as PreviewKey, e.currentTarget); if (mono) face.current?.happy(true); } }}
+            onPointerLeave={() => { if (mono) face.current?.happy(false); }}
+            onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) onPv(href as PreviewKey, e.currentTarget, true); }}
+            onBlur={offPv}
+            onClick={mono ? onFace : offPv}
           >
-            {mono ? <span className="dock-mono" aria-hidden="true">AR</span> : Icon ? <Icon /> : null}
+            {mono ? <DockFace ref={face} /> : Icon ? <Icon /> : null}
             <span className="dock-tip" aria-hidden="true">{label}</span>
           </Link>
         );
@@ -403,12 +486,14 @@ function Dock() {
         aria-haspopup="dialog"
         aria-controls="resume-viewer"
         aria-current={pathname === "/resume" ? "page" : undefined}
-        onClick={onResumeLink}
-        onPointerEnter={tick}
+        onClick={(e) => { offPv(); onResumeLink(e); }}
+        onPointerEnter={(e) => { tick(e); if (e.pointerType === "mouse") onPv("/resume", e.currentTarget); }}
+        onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) onPv("/resume", e.currentTarget, true); }}
+        onBlur={offPv}
       >
         <span className="dock-cv-sheet" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={RESUME.thumb} alt="" width={150} height={212} decoding="async" />
+          <img src={RESUME.thumb} alt="" aria-hidden="true" width={150} height={212} decoding="async" />
         </span>
         <span className="dock-tip" aria-hidden="true">Résumé</span>
       </a>
@@ -418,12 +503,15 @@ function Dock() {
         className="dock-item"
         aria-label="Socials"
         aria-current={pathname === "/socials" ? "page" : undefined}
-        onPointerEnter={tick}
+        onPointerEnter={(e) => { tick(e); if (e.pointerType === "mouse") onPv("/socials", e.currentTarget); }}
+        onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) onPv("/socials", e.currentTarget, true); }}
+        onBlur={offPv}
+        onClick={offPv}
       >
         <AtIcon />
         <span className="dock-tip" aria-hidden="true">Socials</span>
       </Link>
-      <ThemeItem />
+      <ThemeItem onPv={onPv} offPv={offPv} />
     </nav>
   );
 }
@@ -449,7 +537,14 @@ export function Chrome() {
     const root = document.documentElement;
     let io: IntersectionObserver | null = null;
     const id = requestAnimationFrame(() => {
-      const els = Array.from(document.querySelectorAll<HTMLElement>(REVEAL)).filter((el) => !el.dataset.rv);
+      /* Anything already on screen at first paint stays as it is: hiding and
+         re-showing above-the-fold text pushed LCP back to after hydration. */
+      const vh = window.innerHeight;
+      const els = Array.from(document.querySelectorAll<HTMLElement>(REVEAL)).filter((el) => {
+        if (el.dataset.rv) return false;
+        const r = el.getBoundingClientRect();
+        return r.top >= vh * 0.92 || r.bottom <= 0;
+      });
       const count = new Map<Element | null, number>();
       io = new IntersectionObserver((entries) => {
         for (const e of entries) if (e.isIntersecting) { (e.target as HTMLElement).dataset.in = ""; io?.unobserve(e.target); }
@@ -466,6 +561,24 @@ export function Chrome() {
     return () => { cancelAnimationFrame(id); io?.disconnect(); };
   }, [pathname]);
   useEffect(() => { document.documentElement.toggleAttribute("data-drawing", draw); }, [draw]);
+  /* easter egg: type the word "space" anywhere (outside a text field) → /space */
+  const router = useRouter();
+  useEffect(() => {
+    let buf = "";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      buf = (buf + e.key.toLowerCase()).slice(-5);
+      if (buf === "space" && window.location.pathname !== "/space") {
+        buf = "";
+        play("press");
+        router.push("/space");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [router]);
   /* preload the draw chunk when idle so picking up the brush is instant */
   useEffect(() => {
     if (reduced()) return;
@@ -483,6 +596,8 @@ export function Chrome() {
       <ResumePeek />
       <ResumeViewer />
       <Cursor />
+      <SiteMenu />
+      <Rift />
       {drawLoaded ? <DrawLayer active={draw} onExit={() => setDraw(false)} /> : null}
     </>
   );

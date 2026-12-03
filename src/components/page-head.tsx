@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Typed } from "./typed";
 
 /** Quiet page header: breadcrumb, title, one line of intro. */
 export function PageHead({ crumbs, title, intro }: { crumbs: { name: string; href?: string }[]; title: ReactNode; intro?: ReactNode }) {
@@ -14,7 +15,12 @@ export function PageHead({ crumbs, title, intro }: { crumbs: { name: string; hre
           </span>
         ))}
       </nav>
-      <h1 className="page-title">{title}</h1>
+      {/* plain-string titles type in (CSS only); the h1 keeps the text as its accessible name */}
+      {typeof title === "string" ? (
+        <h1 className="page-title" aria-label={title}><Typed text={title} /></h1>
+      ) : (
+        <h1 className="page-title">{title}</h1>
+      )}
       {intro ? <p className="page-intro">{intro}</p> : null}
     </header>
   );

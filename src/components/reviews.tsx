@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { TypedHeading } from "@/components/typed";
 
 type Review = { id: string; name: string; rating: number; message: string; createdAt: string };
 
@@ -53,7 +54,7 @@ export function Reviews() {
   return (
     <section className="sec" aria-labelledby="reviews-title">
       <div className="sec-head">
-        <h2 id="reviews-title" className="sec-title">Kind words</h2>
+        <TypedHeading id="reviews-title" className="sec-title" text="Kind words" />
         {isAdmin ? <a href="/admin#reviews" className="sec-link">Manage reviews →</a> : null}
       </div>
       {reviews.length ? (

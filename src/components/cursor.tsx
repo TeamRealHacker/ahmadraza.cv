@@ -24,8 +24,8 @@ export function Cursor() {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const root = document.documentElement;
 
-    const halo = reduce ? null : document.createElement("div");
-    if (halo) { halo.className = "cur-halo"; halo.setAttribute("aria-hidden", "true"); document.body.appendChild(halo); }
+    const halo = null as HTMLDivElement | null; void reduce; // halo removed: plain cursor only
+    
     const tip = document.createElement("div");
     tip.className = "cur-tip";
     tip.setAttribute("aria-hidden", "true");

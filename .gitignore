@@ -13,3 +13,6 @@ data/projects.json
 .env.*.local
 .DS_Store
 npm-debug.log*
+
+.dev.vars
+data/space/

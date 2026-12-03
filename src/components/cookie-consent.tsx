@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CONSENT_KEY, setAnalyticsConsent } from "@/lib/analytics";
 
-export const COOKIE_CONSENT_KEY = "ar_cookie_consent";
+export const COOKIE_CONSENT_KEY = CONSENT_KEY;
 export const COOKIE_CONSENT_EVENT = "ar:cookie-consent";
 
 export type CookieConsentValue = "accepted" | "declined";
@@ -20,15 +21,19 @@ function choose(value: CookieConsentValue, setVisible: (v: boolean) => void) {
   try {
     localStorage.setItem(COOKIE_CONSENT_KEY, value);
   } catch {}
+  /* Google Consent Mode v2: analytics cookies only after Accept */
+  setAnalyticsConsent(value === "accepted");
   window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_EVENT, { detail: value }));
   setVisible(false);
 }
 
 /**
  * Honest cookie banner: this site sets no tracking or ad cookies at all.
- * It uses one cookie to count visits (the footer "Visitor #N", cookie-gated
- * so a repeat visit is not counted twice) and, only for the admin, a
- * session cookie after unlocking /admin. Declining skips the visit count.
+ * Visits are counted cookielessly (a salted daily hash, see /api/visitors), so
+ * the choice here does not affect the footer counter. What it does control is
+ * Google Analytics: Consent Mode v2 keeps analytics_storage "denied" (no GA
+ * cookies) until Accept; Decline keeps it denied. Ads storage is never granted.
+ * Other cookies: anonymous reactions and the owner's sessions (/admin, /space).
  */
 export function CookieConsent() {
   const [visible, setVisible] = useState(false);
@@ -44,8 +49,8 @@ export function CookieConsent() {
   return (
     <div role="dialog" aria-label="Cookie consent" aria-live="polite" className="cookie-banner">
       <p className="cookie-banner-text">
-        This site uses cookies — one to count visits, and one to keep you signed in as admin
-        when you unlock it. No tracking, no ads, no analytics.
+        Accept to let Google Analytics set cookies so I can see which pages people read.
+        Decline and analytics stay cookieless. No ads, ever.
       </p>
       <div className="cookie-banner-actions">
         <button type="button" className="cookie-banner-accept" onClick={() => choose("accepted", setVisible)}>

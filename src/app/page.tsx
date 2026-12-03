@@ -1,15 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CvButton } from "@/components/cv-button";
-import { Projector } from "@/components/projector";
+import { Projector, type Reel } from "@/components/projector";
 import { Reviews } from "@/components/reviews";
 import { GithubSection } from "@/components/github-section";
+import { IntroPlayer } from "@/components/intro-player";
 import { Cover, SocialLinks } from "@/components/profile-bits";
 import { LinkIcon, PinIcon } from "@/components/ui-icons";
 import { site } from "@/data/site";
 import { EXPERIENCE } from "@/data/experience";
 import { getProjects } from "@/lib/projects-store";
-import { ldJson, profilePage, projectNode } from "@/lib/schema";
+import { ldJson, profilePage } from "@/lib/schema";
+import { TypedHeading } from "@/components/typed";
 
 /* Projects can be published from the admin console at runtime. */
 export const revalidate = 3600;
@@ -20,6 +22,7 @@ export default async function HomePage() {
   return (
     <main id="main">
       <Cover />
+      <IntroPlayer />
 
       <header className="col profile">
         <div className="profile-top">
@@ -28,7 +31,7 @@ export default async function HomePage() {
           </div>
           <CvButton />
         </div>
-        <h1 className="profile-name">Ahmad Raza</h1>
+        <TypedHeading as="h1" className="profile-name" text="Ahmad Raza" />
         <p className="profile-handle">Known as <strong>MrReal</strong> · Full Stack Developer · Team RealHackers</p>
         <p className="profile-bio">
           Full stack developer &amp; designer. I build websites, apps and AI tools — and ship my own software like
@@ -45,7 +48,7 @@ export default async function HomePage() {
       </header>
 
       <section className="col sec" aria-labelledby="do-title">
-        <div className="sec-head"><h2 id="do-title" className="sec-title">What I do</h2></div>
+        <div className="sec-head"><TypedHeading id="do-title" className="sec-title" text="What I do" /></div>
         <ul className="rows">
           {site.services.map((s) => (
             <li key={s.title} className="row" data-reveal>
@@ -58,7 +61,7 @@ export default async function HomePage() {
 
       <section className="col sec" aria-labelledby="exp-title">
         <div className="sec-head">
-          <h2 id="exp-title" className="sec-title">Experience</h2>
+          <TypedHeading id="exp-title" className="sec-title" text="Experience" />
           <Link href="/experience" className="sec-link">More <span className="arrow" aria-hidden="true">→</span></Link>
         </div>
         <ul className="rows">
@@ -75,17 +78,25 @@ export default async function HomePage() {
 
       <div className="col sec">
         <Projector
-          reels={all.map((p) => ({
-            slug: p.slug, title: p.title, tagline: p.tagline, image: p.image, shape: p.shape,
-            stack: p.stack, year: p.year, href: p.href, repo: p.repo, accent: p.accent, confidential: p.confidential,
-          }))}
+          reels={all.map((p) => {
+            /* only what the player renders, no undefined keys: keeps the inline RSC payload small */
+            const r: Reel = { slug: p.slug, title: p.title, tagline: p.tagline, image: p.image };
+            if (p.shape) r.shape = p.shape;
+            if (p.stack?.length) r.stack = p.stack.slice(0, 4);
+            if (p.year) r.year = p.year;
+            if (p.href) r.href = p.href;
+            if (p.repo) r.repo = p.repo;
+            if (p.accent) r.accent = p.accent;
+            if (p.confidential) r.confidential = true;
+            return r;
+          })}
         />
       </div>
 
       <GithubSection />
 
       <section className="col sec" aria-labelledby="links-title">
-        <div className="sec-head"><h2 id="links-title" className="sec-title">Links</h2></div>
+        <div className="sec-head"><TypedHeading id="links-title" className="sec-title" text="Links" /></div>
         <SocialLinks />
         <Link href="/contact#message" className="msg-cta">
           <span className="msg-cta-t">Have a project in mind?</span>
@@ -102,7 +113,8 @@ export default async function HomePage() {
             {
               "@type": "ItemList",
               name: "Projects by Ahmad Raza",
-              itemListElement: all.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${site.url}/work/${p.slug}`, item: projectNode(p) })),
+              /* name + url only: the full CreativeWork nodes live on /work and each case study */
+              itemListElement: all.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${site.url}/work/${p.slug}`, name: p.title })),
             },
           ]),
         }}

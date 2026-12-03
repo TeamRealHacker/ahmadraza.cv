@@ -59,12 +59,12 @@ async function respond(state: BoardState) {
 }
 
 export async function GET(req: Request) {
-  if (!authorised(req)) return denied();
+  if (!(await authorised(req))) return denied();
   return respond(await readBoard());
 }
 
 export async function POST(req: Request) {
-  if (!authorised(req)) return denied();
+  if (!(await authorised(req))) return denied();
   let body: Record<string, unknown>;
   try {
     body = await req.json();
