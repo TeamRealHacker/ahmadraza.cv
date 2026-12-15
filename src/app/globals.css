@@ -2225,13 +2225,25 @@ main .grid-work > li { contain-intrinsic-size: auto 380px; }
     radial-gradient(30% 75% at 80% 70%, #dcd8f4 0%, transparent 72%),
     linear-gradient(90deg, #f3f0fb 0%, #e9e3f8 48%, #efedfa 100%);
 }
-.cover-art { opacity: 0; transition: opacity .9s var(--ease); image-rendering: auto; }
+.cover-art { opacity: 0; transition: opacity .5s ease-out; image-rendering: auto; }
 .cover-art.is-on { opacity: 1; }
 .cover:has(.cover-paint) {
   height: clamp(240px, 42vh, 380px);
-  --fade: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.92) 22%, rgba(0,0,0,.7) 42%, rgba(0,0,0,.42) 60%, rgba(0,0,0,.18) 78%, rgba(0,0,0,.05) 91%, transparent 100%);
+  --fade: linear-gradient(to bottom, #000 0%, #000 38%, rgba(0,0,0,.86) 54%, rgba(0,0,0,.58) 68%, rgba(0,0,0,.3) 81%, rgba(0,0,0,.1) 92%, transparent 100%);
   -webkit-mask-image: var(--fade); mask-image: var(--fade);
 }
 main:has(.cover-paint) .profile { margin-top: -108px; }
-.cover:has(.cover-paint) .cover-light { opacity: .55; mix-blend-mode: soft-light; }
+.cover:has(.cover-paint) .cover-light { opacity: .3; mix-blend-mode: soft-light; }
+/* While the shader runs: no mask (a mask makes the page re-render the whole
+   cover as a separate surface on every banner frame) and no blend layers
+   (the shader has its own grain and light). The same feather is painted as
+   a plain gradient into --bg on top, which composites for free. */
+.cover:has(.cover-art.is-on) { -webkit-mask-image: none; mask-image: none; }
+.cover:has(.cover-art.is-on) .cover-light { display: none; }
+.cover:has(.cover-art.is-on)::after {
+  opacity: 1; mix-blend-mode: normal; z-index: 2;
+  background: linear-gradient(to bottom, transparent 0%, transparent 38%,
+    color-mix(in srgb, var(--bg) 14%, transparent) 54%, color-mix(in srgb, var(--bg) 42%, transparent) 68%,
+    color-mix(in srgb, var(--bg) 70%, transparent) 81%, color-mix(in srgb, var(--bg) 90%, transparent) 92%, var(--bg) 100%);
+}
 .cover:has(.cover-paint)::after { z-index: 1; }

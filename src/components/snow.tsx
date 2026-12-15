@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { subscribe } from "@/lib/ticker";
 
 /**
  * Winter: one fixed canvas, one rAF loop.
@@ -13,8 +14,11 @@ import { useEffect, useRef } from "react";
  *
  * Cost control: element rects are measured only on resize / ResizeObserver /
  * DOM change (debounced) and kept in document coordinates, so scrolling never
- * reads layout. Flake count is capped by screen size and device, drops itself
- * if frames get slow, and the loop stops while the tab is hidden.
+ * reads layout. Canvas at DPR 1 (flakes are soft dots), drawn from the shared
+ * ticker at 30 fps, on the same frames as the banner. Drift physics (settle, melt, steady snowfall
+ * onto surfaces) runs at 12 Hz, and each drift is cached as a small bitmap
+ * re-rendered only when it changed, so a frame is just sprite blits.
+ * Collisions use x-buckets. Flake count is capped by screen and device.
  */
 
 const SELECTORS = [
@@ -36,6 +40,10 @@ type Collider = {
   hm: Float32Array; /* drift height per column */
   hidden: boolean;
   dirty: boolean;
+  acc: number; /* steady snowfall accumulator */
+  maxH: number;
+  bmp: HTMLCanvasElement | null; /* cached drift drawing */
+  bmpDirty: boolean;
 };
 
 type Flake = {
@@ -103,7 +111,7 @@ export function Snow({ pathname }: { pathname: string }) {
     let cols: Collider[] = [];
     const flakes: Flake[] = [];
     const puffs: Puff[] = [];
-    let raf = 0, last = 0, t = 0, ema = 1 / 60, slow = 0, fc = 0;
+    let last = 0, t = 0, ema = 1 / 30, slow = 0, fc = 0;
     let off = OFF_PATHS.test(location.pathname);
     let scrollY = window.scrollY, lastScroll = scrollY;
     let px = -999, py = -999, pvx = 0, pvy = 0;
@@ -116,11 +124,11 @@ export function Snow({ pathname }: { pathname: string }) {
 
     const size = () => {
       W = window.innerWidth; H = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, weak ? 1.25 : 1.5);
+      dpr = 1; /* soft dots: DPR 1 looks the same and costs 2-4x less fill on hi-DPI screens */
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const cap = saveData ? 50 : weak ? 95 : 180;
-      target = Math.round(Math.min(cap, Math.max(36, (W * H) / 7500)) * budget);
+      const cap = saveData ? 45 : weak ? 100 : 170;
+      target = Math.round(Math.min(cap, Math.max(36, (W * H) / 7000)) * budget);
     };
 
     const spawn = (f: Flake | null, top: boolean): Flake => {
@@ -159,7 +167,9 @@ export function Snow({ pathname }: { pathname: string }) {
         const surf = new Float32Array(n), cap = new Float32Array(n);
         const isDock = el.classList.contains("dock-glass");
         const small = r.height < 60;
-        const maxH = (isDock ? 9 : isCircle ? (r.width > 80 ? 13 : 7) : small ? Math.min(8, Math.max(5, r.width * 0.07)) : 9) * (coarse ? 0.8 : 1);
+        const maxH = (isDock ? 17 : isCircle ? (r.width > 80 ? 24 : 12) : small ? Math.min(15, Math.max(9, r.width * 0.12)) : 18) * (coarse ? 0.75 : 1);
+        const p1 = Math.random() * 6.28, p2 = Math.random() * 6.28, p3 = Math.random() * 6.28;
+        const lump = (i: number) => 0.5 + 0.5 * (Math.sin(i * 0.19 + p1) * 0.55 + Math.sin(i * 0.47 + p2) * 0.3 + Math.sin(i * 1.13 + p3) * 0.15);
         for (let i = 0; i < n; i++) {
           const cx = (i + 0.5) * STEP;
           if (isCircle) {
@@ -167,11 +177,11 @@ export function Snow({ pathname }: { pathname: string }) {
             const k = Math.sqrt(Math.max(0, R * R - dx * dx));
             surf[i] = R - k;
             const slope = Math.abs(dx) / Math.max(0.001, k);
-            cap[i] = maxH * Math.pow(Math.max(0, 1 - slope / 1.05), 0.75);
+            cap[i] = maxH * Math.pow(Math.max(0, 1 - slope / 1.05), 0.75) * (0.8 + 0.2 * lump(i));
           } else {
             const e = Math.min(cx, r.width - cx);
             if (rad > 0 && e < rad) { const d = rad - e; surf[i] = rad - Math.sqrt(Math.max(0, rad * rad - d * d)); } else surf[i] = 0;
-            cap[i] = maxH * smooth(0, Math.min(rad + 6, r.width * 0.2), e) * (0.85 + 0.15 * Math.sin(i * 0.37 + r.width));
+            cap[i] = maxH * smooth(0, Math.min(rad + 8, r.width * 0.22), e) * (0.62 + 0.38 * lump(i));
           }
         }
         let hm: Float32Array = new Float32Array(n);
@@ -181,16 +191,18 @@ export function Snow({ pathname }: { pathname: string }) {
           else for (let i = 0; i < n; i++) hm[i] = Math.min(cap[i], prev.hm[Math.min(prev.w - 1, Math.floor((i / n) * prev.w))]);
         } else {
           /* it has been snowing a while: everything starts with a light, uneven dusting */
-          const ph = Math.random() * 10, amt = rand(0.28, 0.45);
+          const ph = Math.random() * 10, amt = rand(0.4, 0.55);
           for (let i = 0; i < n; i++) hm[i] = cap[i] * amt * (0.65 + 0.35 * Math.sin(i * 0.21 + ph) * Math.sin(i * 0.067 + ph * 2));
         }
         store.set(el, { w: n, hm });
         next.push({
           el, fixed, x: r.left, y: fixed ? r.top : r.top + sy, w: r.width, h: r.height, vy: r.top,
           n, surf, cap, hm, hidden: !!el.closest("[data-rv]:not([data-in])"), dirty: true,
+          acc: 0, maxH, bmp: null, bmpDirty: true,
         });
       }
       cols = next;
+      buildBuckets();
       ro?.disconnect();
       if (ro) { ro.observe(document.body); for (const c of cols) ro.observe(c.el); }
     };
@@ -207,6 +219,18 @@ export function Snow({ pathname }: { pathname: string }) {
     const mo = new MutationObserver(() => scheduleMeasure(450));
     mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-in"] });
 
+    /* x-buckets: a flake only tests the colliders under its column */
+    const BW = 96;
+    let buckets: Collider[][] = [];
+    const buildBuckets = () => {
+      const nb = Math.ceil((W + 2) / BW) + 1;
+      buckets = Array.from({ length: nb }, () => []);
+      for (const c of cols) {
+        const b0 = Math.max(0, Math.floor(c.x / BW)), b1 = Math.min(nb - 1, Math.floor((c.x + c.w) / BW));
+        for (let b = b0; b <= b1; b++) buckets[b].push(c);
+      }
+    };
+
     /* ------------------------------------------------------------ drift */
     const deposit = (c: Collider, x: number, amt: number) => {
       const i0 = Math.floor((x - c.x) / STEP);
@@ -216,13 +240,13 @@ export function Snow({ pathname }: { pathname: string }) {
         if (i < 0 || i >= c.n) continue;
         c.hm[i] = Math.min(c.cap[i], c.hm[i] + amt * wts[k + 3]);
       }
-      c.dirty = true;
+      c.dirty = true; c.bmpDirty = true;
     };
 
     const settle = (c: Collider, dt: number) => {
       const hm = c.hm, cap = c.cap, n = c.n;
       let any = false;
-      const melt = dt * 0.012;
+      const melt = dt * 0.008;
       for (let i = 0; i < n; i++) {
         let h = hm[i];
         if (h <= 0) continue;
@@ -233,7 +257,7 @@ export function Snow({ pathname }: { pathname: string }) {
         }
         if (i < n - 1) {
           const d = h - hm[i + 1];
-          const rep = 0.7;
+          const rep = 0.9;
           if (d > rep) { const m = (d - rep) * 0.35; h -= m; hm[i + 1] = Math.min(cap[i + 1], hm[i + 1] + m); }
           else if (d < -rep) { const m = (-d - rep) * 0.35; hm[i + 1] -= m; h += m; }
         }
@@ -250,41 +274,66 @@ export function Snow({ pathname }: { pathname: string }) {
           puffs.push({ x: c.x + i * STEP, y: (c.fixed ? c.y : c.y - scrollY) + c.surf[i] - hm[i], vx: rand(-6, 6), vy: rand(4, 14), r: rand(1, 1.8), life: 1.6 });
         }
       }
-      c.dirty = any;
+      c.dirty = any; c.bmpDirty = true;
     };
 
-    const drawPile = (c: Collider, top: number) => {
+    /* Drift drawing, cached per element. PAD above for the pile, a little
+       below for the contact shadow; drawn at y = PAD + surf - h. */
+    const PAD = 28;
+    const renderPile = (c: Collider) => {
+      c.bmpDirty = false;
       const hm = c.hm, s = c.surf, n = c.n;
-      let a = -1, b = -1;
-      for (let i = 0; i < n; i++) if (hm[i] > 0.08) { if (a < 0) a = i; b = i; }
-      if (a < 0) return;
+      let a = -1, b = -1, peak = 0;
+      for (let i = 0; i < n; i++) if (hm[i] > 0.08) { if (a < 0) a = i; b = i; if (hm[i] > peak) peak = hm[i]; }
+      if (a < 0) { c.bmp = null; return; }
       a = Math.max(0, a - 1); b = Math.min(n - 1, b + 1);
-      const X = (i: number) => c.x + (i + 0.5) * STEP;
-      const trace = (lift: number) => {
-        ctx.beginPath();
-        ctx.moveTo(X(a), top + s[a] + Math.min(1.5, hm[a] * 3) + lift);
-        let px0 = X(a), py0 = top + s[a] - hm[a] + lift;
-        ctx.lineTo(px0, py0);
+      let maxS = 0;
+      for (let i = a; i <= b; i++) if (s[i] > maxS) maxS = s[i];
+      const bw = Math.ceil(c.w) + 4, bh = Math.ceil(PAD + maxS + 6);
+      let cvs = c.bmp;
+      if (!cvs) { cvs = document.createElement("canvas"); c.bmp = cvs; }
+      if (cvs.width !== bw || cvs.height !== bh) { cvs.width = bw; cvs.height = bh; }
+      const g = cvs.getContext("2d")!;
+      g.clearRect(0, 0, bw, bh);
+      const X = (i: number) => 2 + (i + 0.5) * STEP;
+      const base = (i: number) => PAD + s[i] + Math.min(1.2, hm[i] * 0.3);
+      const trace = (lift: number, shrink: number) => {
+        g.beginPath();
+        g.moveTo(X(a), base(a) + lift);
+        let px0 = X(a), py0 = PAD + s[a] - hm[a] * shrink + lift;
+        g.lineTo(px0, py0);
         for (let i = a + 1; i <= b; i++) {
-          const x = X(i), y = top + s[i] - hm[i] + lift;
-          ctx.quadraticCurveTo(px0, py0, (px0 + x) / 2, (py0 + y) / 2);
+          const x = X(i), y = PAD + s[i] - hm[i] * shrink + lift;
+          g.quadraticCurveTo(px0, py0, (px0 + x) / 2, (py0 + y) / 2);
           px0 = x; py0 = y;
         }
-        ctx.lineTo(px0, py0);
-        for (let i = b; i >= a; i--) ctx.lineTo(X(i), top + s[i] + Math.min(1.5, hm[i] * 3) + lift);
-        ctx.closePath();
+        g.lineTo(px0, py0);
+        for (let i = b; i >= a; i--) g.lineTo(X(i), base(i) + lift);
+        g.closePath();
       };
-      ctx.fillStyle = dark ? "rgba(150,170,205,0.28)" : "rgba(110,128,160,0.22)";
-      trace(1.1); ctx.fill();
-      ctx.fillStyle = dark ? "rgba(244,247,252,0.97)" : "rgba(255,255,255,1)";
-      trace(0); ctx.fill();
-      if (!dark) { ctx.strokeStyle = "rgba(120,138,168,0.35)"; ctx.lineWidth = 0.75; ctx.stroke(); }
+      const top = PAD - peak;
+      /* contact shadow under the drift */
+      g.fillStyle = dark ? "rgba(10,12,26,0.5)" : "rgba(90,100,135,0.2)";
+      trace(1.6, 1); g.fill();
+      /* body: bright crown shading to a cool, slightly blue underside */
+      const grd = g.createLinearGradient(0, top, 0, PAD + 3);
+      if (dark) { grd.addColorStop(0, "#ffffff"); grd.addColorStop(0.5, "#f1f4fb"); grd.addColorStop(0.85, "#d5dcec"); grd.addColorStop(1, "#c3cce0"); }
+      else { grd.addColorStop(0, "#ffffff"); grd.addColorStop(0.6, "#f7f9fd"); grd.addColorStop(1, "#dbe2ee"); }
+      g.fillStyle = grd;
+      trace(0, 1); g.fill();
+      /* sparkle: a few bright grains along the crest */
+      g.fillStyle = "rgba(255,255,255,0.95)";
+      for (let i = a + 2; i < b - 1; i += 7) if (hm[i] > 3 && ((i * 7919) % 5) < 2) g.fillRect(X(i), PAD + s[i] - hm[i] + 1.5, 1, 1);
+      /* lit rim */
+      trace(0, 1);
+      g.strokeStyle = dark ? "rgba(255,255,255,0.9)" : "rgba(130,146,180,0.55)";
+      g.lineWidth = dark ? 0.8 : 0.7; g.stroke();
     };
 
     /* ------------------------------------------------------------ loop */
+    let physAcc = 0;
     const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
-      const dt = Math.min(0.05, last ? (now - last) / 1000 : 1 / 60);
+      const dt = Math.min(0.06, last ? (now - last) / 1000 : 1 / 60);
       last = now; t += dt;
 
       /* adaptive budget: sustained slow frames shed flakes, recover slowly */
@@ -298,7 +347,8 @@ export function Snow({ pathname }: { pathname: string }) {
           c.x = r.left; c.y = r.top; c.h = r.height;
         }
       }
-      if (ema > 1 / 38) { if (++slow > 90) { slow = 0; budget = Math.max(0.35, budget * 0.8); size(); } } else slow = Math.max(0, slow - 1);
+      /* sustained slow frames shed flakes (they recover on the next resize) */
+      if (ema > 1 / 22) { if (++slow > 45) { slow = 0; budget = Math.max(0.35, budget * 0.8); size(); } } else slow = Math.max(0, slow - 1);
 
       scrollY = window.scrollY;
       const dScroll = scrollY - lastScroll;
@@ -312,11 +362,26 @@ export function Snow({ pathname }: { pathname: string }) {
 
       ctx.clearRect(0, 0, W, H);
 
+      /* drift physics at 12 Hz: settle, melt, and the steady snowfall that
+         keeps visible surfaces building up (fast for the first ~25 s) */
+      physAcc += dt;
+      const doPhys = physAcc >= 1 / 12;
+      const pdt = physAcc;
+      if (doPhys) physAcc = 0;
+      const rate = t < 25 ? 0.16 : 0.06;
       for (const c of cols) {
         c.vy = c.fixed ? c.y : c.y - scrollY;
-        if (c.dirty) settle(c, dt);
-        if (c.vy + c.h < -20 || c.vy - 20 > H) continue;
-        if (c.dirty) drawPile(c, c.vy);
+        const onScreen = !(c.vy + c.h < -30 || c.vy - 30 > H);
+        if (doPhys) {
+          if (onScreen && !c.hidden) {
+            c.acc += pdt * c.w * rate;
+            while (c.acc >= 1) { c.acc -= 1; deposit(c, c.x + Math.random() * c.w, rand(1.2, 2.8)); }
+          }
+          if (c.dirty) settle(c, pdt);
+        }
+        if (!onScreen) continue;
+        if (c.bmpDirty && doPhys) renderPile(c);
+        if (c.bmp) ctx.drawImage(c.bmp, c.x - 2, c.vy - PAD);
       }
 
       while (flakes.length < target) flakes.push(spawn(null, flakes.length > target * 0.6));
@@ -348,8 +413,9 @@ export function Snow({ pathname }: { pathname: string }) {
         f.y += vy * dt - dScroll * 0.12 * f.z; /* tiny parallax against scrolling */
 
         if (f.collide && vy > 0) {
-          for (let ci = 0; ci < cols.length; ci++) {
-            const c = cols[ci];
+          const bk = buckets[Math.floor(f.x / BW)] || [];
+          for (let ci = 0; ci < bk.length; ci++) {
+            const c = bk[ci];
             if (c.hidden || f.x < c.x || f.x >= c.x + c.w) continue;
             if (!c.fixed && !steady) continue;
             const i = Math.floor((f.x - c.x) / STEP);
@@ -357,7 +423,7 @@ export function Snow({ pathname }: { pathname: string }) {
             const surfY = c.vy + c.surf[i] - c.hm[i];
             const foot = f.r * 0.5;
             if (py0 + foot <= surfY + 0.5 && f.y + foot >= surfY) {
-              deposit(c, f.x, f.r * f.r * 1.05 + 0.4);
+              deposit(c, f.x, f.r * f.r * 1.6 + 0.8);
               f.land = c; f.ldx = f.x - c.x; f.life = rand(0.9, 1.8);
               break;
             }
@@ -386,12 +452,17 @@ export function Snow({ pathname }: { pathname: string }) {
       pvx *= 0.9; pvy *= 0.9;
     };
 
+    /* 30 fps: a full-screen canvas damages the whole frame, so every update
+       re-composites the page (glass blurs included); 30 halves that and
+       snow reads just as smooth */
+    const tk = subscribe(frame, 30);
+    let running = false;
     const start = () => {
-      if (raf || off || document.hidden) return;
-      last = 0; lastScroll = window.scrollY;
-      raf = requestAnimationFrame(frame);
+      if (running || off || document.hidden) return;
+      running = true; last = 0; lastScroll = window.scrollY;
+      tk.start();
     };
-    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+    const stop = () => { running = false; tk.stop(); };
 
     /* a press shakes the snow off what was pressed */
     const onDown = (e: PointerEvent) => {
@@ -405,7 +476,7 @@ export function Snow({ pathname }: { pathname: string }) {
           }
           c.hm[i] = h * 0.08;
         }
-        c.dirty = true;
+        c.dirty = true; c.bmpDirty = true;
       }
     };
     const onMove = (e: PointerEvent) => {
@@ -415,8 +486,8 @@ export function Snow({ pathname }: { pathname: string }) {
     };
     const onLeave = () => { px = py = -999; };
     const onVis = () => { if (document.hidden) stop(); else start(); };
-    const onResize = () => { size(); scheduleMeasure(); };
-    const onTheme = () => { dark = document.documentElement.classList.contains("dark"); paintSprites(); for (const f of flakes) if (!f.land) f.a = f.s === 2 ? f.a : (dark ? 0.35 + f.z * 0.55 : 0.45 + f.z * 0.5); };
+    const onResize = () => { size(); buildBuckets(); scheduleMeasure(); };
+    const onTheme = () => { dark = document.documentElement.classList.contains("dark"); paintSprites(); for (const c of cols) c.bmpDirty = true; for (const f of flakes) if (!f.land) f.a = f.s === 2 ? f.a : (dark ? 0.35 + f.z * 0.55 : 0.45 + f.z * 0.5); };
     const onMotion = () => { if (mq.matches) { stop(); cv.classList.remove("is-on"); } else { start(); cv.classList.add("is-on"); } };
 
     paintSprites();
@@ -445,7 +516,7 @@ export function Snow({ pathname }: { pathname: string }) {
     };
 
     return () => {
-      stop(); mo.disconnect(); ro?.disconnect(); clearTimeout(mTimer); timers.forEach(clearTimeout);
+      stop(); tk.dispose(); mo.disconnect(); ro?.disconnect(); clearTimeout(mTimer); timers.forEach(clearTimeout);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
