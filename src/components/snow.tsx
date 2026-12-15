@@ -54,7 +54,7 @@ type Flake = {
 
 type Puff = { x: number; y: number; vx: number; vy: number; r: number; life: number };
 
-const store = new WeakMap<HTMLElement, { w: number; hm: Float32Array }>();
+const store = new WeakMap<HTMLElement, { w: number; hm: Float32Array; bmp?: HTMLCanvasElement | null }>();
 const fixedCache = new WeakMap<HTMLElement, number>(); /* 0 normal, 1 fixed, 2 skip (sticky) */
 
 function positionKind(el: HTMLElement): number {
@@ -194,11 +194,11 @@ export function Snow({ pathname }: { pathname: string }) {
           const ph = Math.random() * 10, amt = rand(0.4, 0.55);
           for (let i = 0; i < n; i++) hm[i] = cap[i] * amt * (0.65 + 0.35 * Math.sin(i * 0.21 + ph) * Math.sin(i * 0.067 + ph * 2));
         }
-        store.set(el, { w: n, hm });
+        store.set(el, { w: n, hm, bmp: prev?.bmp ?? null });
         next.push({
           el, fixed, x: r.left, y: fixed ? r.top : r.top + sy, w: r.width, h: r.height, vy: r.top,
           n, surf, cap, hm, hidden: !!el.closest("[data-rv]:not([data-in])"), dirty: true,
-          acc: 0, maxH, bmp: null, bmpDirty: true,
+          acc: 0, maxH, bmp: prev?.bmp ?? null, bmpDirty: true,
         });
       }
       cols = next;
@@ -215,7 +215,17 @@ export function Snow({ pathname }: { pathname: string }) {
       const wait = now - mFirst > 1400 ? 0 : delay; /* never starve under constant DOM churn */
       mTimer = window.setTimeout(() => { mFirst = 0; measure(); }, wait);
     };
-    const ro = "ResizeObserver" in window ? new ResizeObserver(() => scheduleMeasure()) : null;
+    /* observe() reports every target once right away: only a real size change
+       re-measures (otherwise measure -> observe -> callback -> measure loops) */
+    const seen = new WeakMap<Element, string>();
+    const ro = "ResizeObserver" in window ? new ResizeObserver((es) => {
+      let changed = false;
+      for (const e of es) {
+        const k = Math.round(e.contentRect.width) + "x" + Math.round(e.contentRect.height);
+        if (seen.get(e.target) !== k) { if (seen.has(e.target)) changed = true; seen.set(e.target, k); }
+      }
+      if (changed) scheduleMeasure();
+    }) : null;
     const mo = new MutationObserver(() => scheduleMeasure(450));
     mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-in"] });
 
@@ -285,13 +295,13 @@ export function Snow({ pathname }: { pathname: string }) {
       const hm = c.hm, s = c.surf, n = c.n;
       let a = -1, b = -1, peak = 0;
       for (let i = 0; i < n; i++) if (hm[i] > 0.08) { if (a < 0) a = i; b = i; if (hm[i] > peak) peak = hm[i]; }
-      if (a < 0) { c.bmp = null; return; }
+      if (a < 0) { if (c.bmp) c.bmp.getContext("2d")!.clearRect(0, 0, c.bmp.width, c.bmp.height); return; }
       a = Math.max(0, a - 1); b = Math.min(n - 1, b + 1);
       let maxS = 0;
       for (let i = a; i <= b; i++) if (s[i] > maxS) maxS = s[i];
       const bw = Math.ceil(c.w) + 4, bh = Math.ceil(PAD + maxS + 6);
       let cvs = c.bmp;
-      if (!cvs) { cvs = document.createElement("canvas"); c.bmp = cvs; }
+      if (!cvs) { cvs = document.createElement("canvas"); c.bmp = cvs; const st = store.get(c.el); if (st) st.bmp = cvs; }
       if (cvs.width !== bw || cvs.height !== bh) { cvs.width = bw; cvs.height = bh; }
       const g = cvs.getContext("2d")!;
       g.clearRect(0, 0, bw, bh);
@@ -380,7 +390,7 @@ export function Snow({ pathname }: { pathname: string }) {
           if (c.dirty) settle(c, pdt);
         }
         if (!onScreen) continue;
-        if (c.bmpDirty && doPhys) renderPile(c);
+        if (c.bmpDirty && (doPhys || !c.bmp)) renderPile(c);
         if (c.bmp) ctx.drawImage(c.bmp, c.x - 2, c.vy - PAD);
       }
 
