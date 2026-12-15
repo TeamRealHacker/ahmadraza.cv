@@ -2179,3 +2179,59 @@ html:not([data-nav]) :is(.profile-name, .page-title) .tt-c::after { display: non
 /* off-screen sections skip rendering work until they are near the viewport */
 main .gh, main .grid-work > li { content-visibility: auto; contain-intrinsic-size: auto 520px; }
 main .grid-work > li { contain-intrinsic-size: auto 380px; }
+
+/* ======================================================================
+   OPEN SOURCE — merged PRs, grouped by repo, calm rows
+   ====================================================================== */
+.oss-groups { display: grid; gap: 26px; }
+.oss-repo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
+.oss-name { font-weight: 600; letter-spacing: -.01em; }
+.oss-name:hover { color: var(--accent-hover); }
+.oss-about { color: var(--muted); font-size: 14px; }
+.oss-ship { margin-left: auto; font-size: 12px; padding: 2px 10px; transition: color .2s, border-color .2s; }
+.oss-ship:hover { color: var(--fg); border-color: var(--line-strong); }
+.oss-pr .row-note { display: inline-flex; align-items: center; gap: 7px; font-variant-numeric: tabular-nums; }
+.oss-merged { width: 7px; height: 7px; border-radius: 50%; background: #8b7cf6; box-shadow: 0 0 0 3px color-mix(in oklab, #8b7cf6 20%, transparent); }
+@media (max-width: 560px) { .oss-ship { margin-left: 0; } }
+
+/* ======================================================================
+   WINTER — one fixed canvas, never takes input
+   ====================================================================== */
+.snow-canvas {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 80; pointer-events: none;
+  opacity: 0; transition: opacity 1.6s var(--ease); contain: strict;
+}
+.snow-canvas.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .snow-canvas { display: none; } }
+@media print { .snow-canvas { display: none; } }
+
+/* ======================================================================
+   COVER ART — violet impasto banner (WebGL), blended into the page.
+   The painted CSS layer is the first paint and the fallback; the canvas
+   fades in over it once idle. The cover's mask feathers both into --bg.
+   ====================================================================== */
+.cover-paint, .cover-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cover-paint {
+  background:
+    radial-gradient(42% 110% at 18% 62%, #1d1430 0%, transparent 72%),
+    radial-gradient(34% 85% at 50% 32%, #4a3486 0%, transparent 70%),
+    radial-gradient(30% 75% at 80% 70%, #1b1838 0%, transparent 72%),
+    linear-gradient(90deg, #0b0a12 0%, #1a1428 48%, #100e1f 100%);
+}
+:root:not(.dark) .cover-paint {
+  background:
+    radial-gradient(42% 110% at 18% 62%, #e6defa 0%, transparent 72%),
+    radial-gradient(34% 85% at 50% 32%, #c9bbf2 0%, transparent 70%),
+    radial-gradient(30% 75% at 80% 70%, #dcd8f4 0%, transparent 72%),
+    linear-gradient(90deg, #f3f0fb 0%, #e9e3f8 48%, #efedfa 100%);
+}
+.cover-art { opacity: 0; transition: opacity .9s var(--ease); image-rendering: auto; }
+.cover-art.is-on { opacity: 1; }
+.cover:has(.cover-paint) {
+  height: clamp(240px, 42vh, 380px);
+  --fade: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.92) 22%, rgba(0,0,0,.7) 42%, rgba(0,0,0,.42) 60%, rgba(0,0,0,.18) 78%, rgba(0,0,0,.05) 91%, transparent 100%);
+  -webkit-mask-image: var(--fade); mask-image: var(--fade);
+}
+main:has(.cover-paint) .profile { margin-top: -108px; }
+.cover:has(.cover-paint) .cover-light { opacity: .55; mix-blend-mode: soft-light; }
+.cover:has(.cover-paint)::after { z-index: 1; }

@@ -1,9 +1,12 @@
 import { SocialIcon } from "./icons";
+import { CoverArt } from "./cover-art";
 import { site } from "@/data/site";
 
 export function Cover() {
   return (
     <div className="cover" aria-hidden="true">
+      <span className="cover-paint" />
+      <CoverArt />
       <span className="cover-light" />
     </div>
   );

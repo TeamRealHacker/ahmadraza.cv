@@ -4,6 +4,7 @@ import { CvButton } from "@/components/cv-button";
 import { Projector, type Reel } from "@/components/projector";
 import { Reviews } from "@/components/reviews";
 import { GithubSection } from "@/components/github-section";
+import { OpenSource } from "@/components/open-source";
 import { IntroPlayer } from "@/components/intro-player";
 import { Cover, SocialLinks } from "@/components/profile-bits";
 import { LinkIcon, PinIcon } from "@/components/ui-icons";
@@ -94,6 +95,8 @@ export default async function HomePage() {
       </div>
 
       <GithubSection />
+
+      <OpenSource />
 
       <section className="col sec" aria-labelledby="links-title">
         <div className="sec-head"><TypedHeading id="links-title" className="sec-title" text="Links" /></div>

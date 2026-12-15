@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHead } from "@/components/page-head";
+import { OpenSource } from "@/components/open-source";
 import { LockIcon } from "@/components/ui-icons";
 import { getProjects } from "@/lib/projects-store";
 import { fillBox } from "@/lib/fill";
@@ -69,6 +70,7 @@ export default async function WorkPage() {
           })}
         </ul>
       </section>
+      <OpenSource id="oss-work-title" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

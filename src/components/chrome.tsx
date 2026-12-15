@@ -19,6 +19,38 @@ import type { PreviewKey } from "./dock-preview";
 const DockPreviewCard = dynamic(() => import("./dock-preview").then((m) => m.DockPreviewCard), { ssr: false });
 const Rift = dynamic(() => import("./rift").then((m) => m.Rift), { ssr: false });
 const DrawLayer = dynamic(() => import("./draw-layer").then((m) => m.DrawLayer), { ssr: false });
+/* Winter snow: its own chunk, mounted only after load + idle so it never touches LCP. */
+const Snow = dynamic(() => import("./snow").then((m) => m.Snow), { ssr: false });
+
+/* ---------------------------------------------------------------- tab title */
+/** When the visitor switches tabs, the tab says something; the real title comes back on return. */
+const AWAY_TITLES = [
+  "You left the web! ❄️ Come back",
+  "It's snowing in here ❄️",
+  "Your tab is getting cold ☃️",
+  "Psst… the snow misses you ❄️",
+  "Come back, the cocoa's still warm ☕",
+];
+function useAwayTitle() {
+  useEffect(() => {
+    let saved = "", away = "", n = Math.floor(Math.random() * AWAY_TITLES.length);
+    const onVis = () => {
+      if (document.hidden) {
+        saved = document.title;
+        away = AWAY_TITLES[n++ % AWAY_TITLES.length];
+        document.title = away;
+      } else if (saved) {
+        if (document.title === away) document.title = saved;
+        saved = "";
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      if (saved && document.title === away) document.title = saved;
+    };
+  }, []);
+}
 
 
 const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -531,6 +563,16 @@ export function Chrome() {
   }, []);
 
   useEffect(() => { setDraw(false); }, [pathname]);
+  useAwayTitle();
+  const [snow, setSnow] = useState(false);
+  useEffect(() => {
+    if (reduced()) return;
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    let t = 0;
+    const go = () => { t = window.setTimeout(() => { if (w.requestIdleCallback) w.requestIdleCallback(() => setSnow(true), { timeout: 2500 }); else setSnow(true); }, 700); };
+    if (document.readyState === "complete") go(); else window.addEventListener("load", go, { once: true });
+    return () => { clearTimeout(t); window.removeEventListener("load", go); };
+  }, []);
   /* scroll reveal: tag sections/rows, stagger siblings, fade+rise once in view (transform/opacity only) */
   useEffect(() => {
     if (reduced() || !("IntersectionObserver" in window)) return;
@@ -598,6 +640,7 @@ export function Chrome() {
       <Cursor />
       <SiteMenu />
       <Rift />
+      {snow ? <Snow pathname={pathname} /> : null}
       {drawLoaded ? <DrawLayer active={draw} onExit={() => setDraw(false)} /> : null}
     </>
   );
