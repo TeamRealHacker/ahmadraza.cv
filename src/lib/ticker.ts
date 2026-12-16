@@ -33,6 +33,13 @@ const kick = () => {
 
 if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else kick(); });
 
+/* scroll state, from one passive listener: layers that do not need to move
+   with the page (the banner) skip their frames while it scrolls, so a scroll
+   frame is only the compositor moving already-painted layers */
+let scrollUntil = 0;
+if (typeof window !== "undefined") window.addEventListener("scroll", () => { scrollUntil = performance.now() + 140; }, { passive: true });
+export const isScrolling = (now = performance.now()) => now < scrollUntil;
+
 export type Ticker = { setFps: (fps: number) => void; start: () => void; stop: () => void; dispose: () => void };
 
 export function subscribe(fn: (now: number) => void, fps = 60): Ticker {

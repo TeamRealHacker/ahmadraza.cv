@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { subscribe } from "@/lib/ticker";
+import { subscribe, isScrolling } from "@/lib/ticker";
 
 /**
  * Top banner: the "Obsidian impasto" field from the reference banner, ported
@@ -10,10 +10,13 @@ import { subscribe } from "@/lib/ticker";
  * trail), recoloured violet. Light mode gets a lavender palette with the
  * same structure.
  *
- * Cost: one full-screen triangle, rendered at 0.6x CSS size (DPR ignored,
- * capped at 0.24 MP) and upscaled by CSS; 30 fps while calm, 60 fps only
- * while the cursor stirs it; stops offscreen and in hidden tabs. It starts
- * right after first paint. The CSS paint underneath is only the first frame
+ * Cost: one full-screen triangle over a short inset band, rendered at the
+ * screen's real pixel density (DPR capped at 2, so it stays crisp) - the
+ * band is small enough that this is cheaper than the old full-width cover
+ * at 0.6x. 15 fps while calm (the paint drifts a few px a second, so it
+ * reads perfectly smooth), 60 fps only while the cursor stirs it; no frames
+ * while the page scrolls, none offscreen or in hidden tabs. It starts right
+ * after first paint. The CSS paint underneath is only the first frame
  * and the fallback when WebGL cannot give a context or the shader fails.
  */
 
@@ -33,9 +36,13 @@ float s(float x,float e){return smoothstep(e-.032,e+.032,x);}
 float cv(vec2 p,float fr,float ph,float am,float of,float t,float w,float q){
 float y=of+am*sin(p.x*fr+ph+t*3.)+.08*q;return 1.-smoothstep(w,w*2.2,abs(p.y-y));}
 void main(){
-vec2 uv=gl_FragCoord.xy/R;float a=R.x/R.y;vec2 p=vec2(uv.x*a,uv.y)*.55;
+/* the band is a horizontal slice of the reference composition: the field is
+   laid out on a virtual canvas ~3.6:1 (the old cover's shape) so the paint,
+   strokes and blots keep their scale instead of shrinking to the band */
+float V=max(R.y,R.x/3.6);vec2 o=vec2(0.,(V-R.y)*.42);
+vec2 uv=(gl_FragCoord.xy+o)/vec2(R.x,V);float a=R.x/V;vec2 p=vec2(uv.x*a,uv.y)*.55;
 vec2 w=vec2(0);
-for(int i=0;i<6;i++){vec3 m=M[i];if(m.z>.002){vec2 d=p-vec2(m.x*a,m.y)*.55;w+=exp(-dot(d,d)*55.)*m.z*(vec2(-d.y,d.x)*2.8-d*.55);}}
+for(int i=0;i<6;i++){vec3 m=M[i];if(m.z>.002){vec2 mp=(vec2(m.x,m.y)*R+o)/vec2(R.x,V);vec2 d=p-vec2(mp.x*a,mp.y)*.55;w+=exp(-dot(d,d)*55.)*m.z*(vec2(-d.y,d.x)*2.8-d*.55);}}
 p+=w;uv+=vec2(w.x/a,w.y)/.55;
 float t=T*.012;
 vec2 q=vec2(b(p*1.4+t),b(p*1.4-t+5.2));
@@ -60,9 +67,9 @@ float dr=n(vec2(p.x*9.,p.y*1.2-t*.5))*.65+n(vec2(p.x*18.,p.y*2.4))*.35;
 col=mix(col,cre,s(dr,.68)*smoothstep(.15,.5,uv.x)*(1.-smoothstep(.7,.95,uv.x))*.88);
 col=mix(col,cre,s(q.y*.6+r*.4,.73)*.82);
 #ifdef GL_OES_standard_derivatives
-vec3 N=normalize(vec3(-dFdx(f)*R.y*.14,-dFdy(f)*R.y*.14,1.));col*=.84+.26*dot(N,normalize(vec3(-.4,.5,.8)));
+vec3 N=normalize(vec3(-dFdx(f)*V*.14,-dFdy(f)*V*.14,1.));col*=.84+.26*dot(N,normalize(vec3(-.4,.5,.8)));
 #endif
-float lw=1.2/R.y;
+float lw=1.2/V;
 float ik=cv(p,3.3,.5,.14,.32,t,lw,q.x)*smoothstep(.35,.55,q.x);
 ik=max(ik,cv(p,2.2,2.4,.18,.26,-t,lw*.7,q.y)*smoothstep(.4,.6,q.y));
 vec2 ce=floor(p*5.+.37),lo=fract(p*5.+.37)-.5;float ds=.05+.07*h(ce+7.7);
@@ -101,10 +108,16 @@ export function CoverArt() {
       const uR = gl.getUniformLocation(pr, "R"), uT = gl.getUniformLocation(pr, "T"), uL = gl.getUniformLocation(pr, "L"), uM = gl.getUniformLocation(pr, "M");
 
       const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      /* a CPU-emulated GPU still gets the real banner, just smaller and slower */
+      /* a CPU-emulated GPU still gets the real banner, just at half density */
       const dbg = gl.getExtension("WEBGL_debug_renderer_info");
       const soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)));
-      let calm = soft ? 15 : 30;
+      let calm = soft ? 8 : 15;
+      /* a CPU-emulated GPU (no real graphics card) holds a still frame and
+         only animates while the cursor stirs it: idle drift would cost a
+         whole CPU core there */
+      const idle = still || soft;
+      /* tell the snow: with no real GPU every full-screen frame is drawn by the CPU */
+      document.documentElement.dataset.gfx = soft ? "soft" : "gpu";
       /* quality governor: if the banner's own frames keep arriving late, it
          renders smaller (down to ~half) and calmer, never falls back */
       let q = 1, lastTk = 0, late = 0;
@@ -119,10 +132,13 @@ export function CoverArt() {
         gl.uniform3fv(uM, trail);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
+      const box = { x: 0, y: 0, w: 1, h: 1 };
       const resize = () => {
-        /* ~0.7x CSS pixels (the reference uses 0.78), never more than ~0.42 MP */
-        let sc = (soft ? 0.36 : 0.6) * q;
-        const cap = soft ? 70000 : 240000;
+        const r = cv.getBoundingClientRect();
+        box.x = r.left; box.y = r.top + window.scrollY; box.w = Math.max(1, r.width); box.h = Math.max(1, r.height);
+        /* real device pixels (DPR <= 2) on a GPU; a CPU-emulated GPU gets half */
+        let sc = (soft ? 0.5 : Math.min(2, window.devicePixelRatio || 1)) * q;
+        const cap = soft ? 90000 : 1300000;
         const area = cv.clientWidth * cv.clientHeight * sc * sc;
         if (area > cap) sc *= Math.sqrt(cap / area);
         cv.width = Math.max(1, Math.round(cv.clientWidth * sc));
@@ -131,7 +147,7 @@ export function CoverArt() {
         gl.uniform2f(uR, cv.width, cv.height);
         draw(performance.now());
       };
-      /* shared loop: 30 fps calm drift (same frames as the snow), 60 fps only while the cursor stirs it */
+      /* shared loop: 15 fps calm drift (on every other snow frame), 60 fps only while the cursor stirs it */
       let fast = false;
       const tk = subscribe((now) => {
         if (lastTk && !fast) {
@@ -140,26 +156,28 @@ export function CoverArt() {
           else late = Math.max(0, late - 1);
         }
         lastTk = now;
+        if (isScrolling(now) && !fast) return; /* the band just rides the scroll as a still layer */
         energy = 0;
         for (let i = 2; i < 18; i += 3) energy = Math.max(energy, (trail[i] *= fast ? 0.985 : 0.97));
         draw(now);
         if (fast && energy <= 0.01) { fast = false; tk.setFps(calm); }
-        if (still && energy <= 0.002) tk.stop();
+        if (idle && energy <= 0.002) tk.stop();
       }, calm);
       const sync = () => {
-        const run = !lost && visible && !document.hidden && (!still || energy > 0.002);
+        const run = !lost && visible && !document.hidden && (!idle || energy > 0.002);
         if (run) tk.start(); else tk.stop();
       };
       const onMove = (e: PointerEvent) => {
         if (!visible || e.pointerType === "touch") return;
-        const r = cv.getBoundingClientRect();
-        if (e.clientY > r.bottom || e.clientY < r.top) { lx = -1; return; }
-        const x = (e.clientX - r.left) / r.width, y = 1 - (e.clientY - r.top) / r.height;
+        /* cached box (doc coords): no layout read per pointer move */
+        const top = box.y - window.scrollY;
+        if (e.clientY > top + box.h || e.clientY < top || e.clientX < box.x || e.clientX > box.x + box.w) { lx = -1; return; }
+        const x = (e.clientX - box.x) / box.w, y = 1 - (e.clientY - top) / box.h;
         const d = lx < 0 ? 0 : Math.hypot(x - lx, y - ly);
         lx = x; ly = y;
         trail.set([x, y, Math.min(0.45 + d * 11, 1.1)], idx * 3);
         idx = (idx + 1) % 6; energy = 1;
-        if (!fast) { fast = true; tk.setFps(soft ? 30 : 60); }
+        if (!fast) { fast = true; tk.setFps(soft ? 20 : 60); }
         sync();
       };
       const onTheme = () => { light(); draw(performance.now()); };

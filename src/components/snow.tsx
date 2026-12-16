@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { subscribe } from "@/lib/ticker";
+import { subscribe, isScrolling } from "@/lib/ticker";
 
 /**
- * Winter: one fixed canvas, one rAF loop.
+ * Winter: one fixed canvas for the falling snow, one rAF loop.
  *
  * Flakes fall in three depths. The middle depth lives on the "page plane":
  * those flakes land on the top edge of buttons, cards, the avatar and the
@@ -12,13 +12,18 @@ import { subscribe } from "@/lib/ticker";
  * relaxed to a natural slope, melting slowly). Far flakes drift past behind,
  * a few big soft ones float in front.
  *
+ * The drifts are NOT drawn on the fixed canvas: each one is its own small
+ * canvas placed in a document-positioned layer (or a fixed layer for the
+ * dock), so it scrolls with its element on the compositor and can never lag
+ * or jump while the page moves. It is redrawn only when its snow changed,
+ * at most 8x a second, and only while on screen.
+ *
  * Cost control: element rects are measured only on resize / ResizeObserver /
- * DOM change (debounced) and kept in document coordinates, so scrolling never
- * reads layout. Canvas at DPR 1 (flakes are soft dots), drawn from the shared
- * ticker at 30 fps, on the same frames as the banner. Drift physics (settle, melt, steady snowfall
- * onto surfaces) runs at 12 Hz, and each drift is cached as a small bitmap
- * re-rendered only when it changed, so a frame is just sprite blits.
- * Collisions use x-buckets. Flake count is capped by screen and device.
+ * DOM change (debounced) and once when a scroll ends, kept in document
+ * coordinates, so no frame reads layout. Falling snow at DPR 1 (soft dots),
+ * 30 fps from the shared ticker. Drift physics runs at 8 Hz for on-screen
+ * surfaces only; offscreen ones cost nothing. Collisions use x-buckets.
+ * Flake count is capped by screen and device.
  */
 
 const SELECTORS = [
@@ -28,6 +33,7 @@ const SELECTORS = [
 const OFF_PATHS = /^\/(space|admin|vault)(\/|$)/;
 const STEP = 2; /* height-map column width, CSS px */
 const MAX_COLLIDERS = 48;
+const PAD = 28; /* room above a surface for its drift */
 
 type Collider = {
   el: HTMLElement;
@@ -42,8 +48,11 @@ type Collider = {
   dirty: boolean;
   acc: number; /* steady snowfall accumulator */
   maxH: number;
-  bmp: HTMLCanvasElement | null; /* cached drift drawing */
+  pc: HTMLCanvasElement; /* the drift's own canvas, riding with the element */
+  pg: CanvasRenderingContext2D;
+  bw: number; bh: number; /* canvas CSS size */
   bmpDirty: boolean;
+  dead: boolean;
 };
 
 type Flake = {
@@ -54,7 +63,7 @@ type Flake = {
 
 type Puff = { x: number; y: number; vx: number; vy: number; r: number; life: number };
 
-const store = new WeakMap<HTMLElement, { w: number; hm: Float32Array; bmp?: HTMLCanvasElement | null }>();
+const store = new WeakMap<HTMLElement, { w: number; hm: Float32Array; pc: HTMLCanvasElement }>();
 const fixedCache = new WeakMap<HTMLElement, number>(); /* 0 normal, 1 fixed, 2 skip (sticky) */
 
 function positionKind(el: HTMLElement): number {
@@ -116,18 +125,29 @@ export function Snow({ pathname }: { pathname: string }) {
     let scrollY = window.scrollY, lastScroll = scrollY;
     let px = -999, py = -999, pvx = 0, pvy = 0;
     let gust = 0, gustT = rand(6, 14);
+    const pdpr = Math.min(2, window.devicePixelRatio || 1); /* drifts are small: draw them crisp */
+    const docLayer = document.createElement("div"), fixLayer = document.createElement("div");
+    docLayer.className = "snow-piles"; fixLayer.className = "snow-piles is-fixed";
+    docLayer.setAttribute("aria-hidden", "true"); fixLayer.setAttribute("aria-hidden", "true");
+    document.body.append(docLayer, fixLayer);
+    let ox = 0, oy = 0; /* document origin of the doc layer (0,0 unless body is offset) */
 
     const paintSprites = () => {
       const rgb = dark ? "255,255,255" : "176,190,212";
       sprites = [makeSprite(0, rgb), makeSprite(0.45, rgb), makeSprite(0.9, rgb)];
     };
 
+    /* no real GPU (the banner found a CPU-emulated one): the compositor redraws
+       the whole screen on the CPU for every snow frame, so snow runs at 20 fps */
+    const softGfx = () => document.documentElement.dataset.gfx === "soft";
+    let fpsNow = 30;
+    const pace = () => { const f = softGfx() ? 20 : 30; if (f !== fpsNow) { fpsNow = f; tk.setFps(f); size(); } };
     const size = () => {
       W = window.innerWidth; H = window.innerHeight;
       dpr = 1; /* soft dots: DPR 1 looks the same and costs 2-4x less fill on hi-DPI screens */
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const cap = saveData ? 45 : weak ? 100 : 170;
+      const cap = (saveData ? 45 : weak ? 100 : 170) * (softGfx() ? 0.7 : 1);
       target = Math.round(Math.min(cap, Math.max(36, (W * H) / 7000)) * budget);
     };
 
@@ -149,8 +169,26 @@ export function Snow({ pathname }: { pathname: string }) {
     };
 
     /* ------------------------------------------------------------ colliders */
+    /* a surface inside a reveal that has not landed yet (not in view, or still
+       sliding into place) keeps its pile hidden: the pile is placed where the
+       element rests, so showing it mid-slide would make it float */
+    const revealing = (el: Element) => {
+      for (let a: Element | null = el.closest("[data-rv]"); a; a = a.parentElement?.closest("[data-rv]") ?? null) {
+        if (!a.hasAttribute("data-in")) return true;
+        if (typeof a.getAnimations === "function" && a.getAnimations().some((x) => x.playState === "running" || x.pending)) return true;
+      }
+      return false;
+    };
+    const place = (c: Collider) => {
+      c.pc.style.transform = c.fixed
+        ? `translate3d(${(c.x - 2).toFixed(1)}px,${(c.y - PAD).toFixed(1)}px,0)`
+        : `translate3d(${(c.x - 2 - ox).toFixed(1)}px,${(c.y - PAD - oy).toFixed(1)}px,0)`;
+    };
     const measure = () => {
       const sy = window.scrollY;
+      const lr = docLayer.getBoundingClientRect();
+      ox = lr.left + window.scrollX; oy = lr.top + sy;
+      const old = cols;
       const els = Array.from(document.querySelectorAll<HTMLElement>(SELECTORS));
       const next: Collider[] = [];
       for (const el of els) {
@@ -194,13 +232,32 @@ export function Snow({ pathname }: { pathname: string }) {
           const ph = Math.random() * 10, amt = rand(0.4, 0.55);
           for (let i = 0; i < n; i++) hm[i] = cap[i] * amt * (0.65 + 0.35 * Math.sin(i * 0.21 + ph) * Math.sin(i * 0.067 + ph * 2));
         }
-        store.set(el, { w: n, hm, bmp: prev?.bmp ?? null });
-        next.push({
+        let maxS = 0;
+        for (let i = 0; i < n; i++) if (surf[i] > maxS && cap[i] > 0.2) maxS = surf[i];
+        const pc = prev?.pc ?? document.createElement("canvas");
+        pc.className = "snow-pile";
+        const bw = Math.ceil(r.width) + 4, bh = Math.ceil(PAD + maxS + 6);
+        if (pc.width !== Math.round(bw * pdpr) || pc.height !== Math.round(bh * pdpr)) {
+          pc.width = Math.round(bw * pdpr); pc.height = Math.round(bh * pdpr);
+          pc.style.width = bw + "px"; pc.style.height = bh + "px";
+        }
+        const layer = fixed ? fixLayer : docLayer;
+        if (pc.parentNode !== layer) layer.appendChild(pc);
+        const hidden = revealing(el);
+        pc.style.visibility = hidden ? "hidden" : "";
+        store.set(el, { w: n, hm, pc });
+        const c: Collider = {
           el, fixed, x: r.left, y: fixed ? r.top : r.top + sy, w: r.width, h: r.height, vy: r.top,
-          n, surf, cap, hm, hidden: !!el.closest("[data-rv]:not([data-in])"), dirty: true,
-          acc: 0, maxH, bmp: prev?.bmp ?? null, bmpDirty: true,
-        });
+          n, surf, cap, hm, hidden, dirty: true,
+          acc: 0, maxH, pc, pg: pc.getContext("2d")!, bw, bh, bmpDirty: true, dead: false,
+        };
+        place(c);
+        next.push(c);
       }
+      /* drifts whose element is gone (route change, re-render) leave with it */
+      const keep = new Set(next.map((c) => c.pc));
+      for (const c of old) { c.dead = true; if (!keep.has(c.pc)) c.pc.remove(); }
+      for (const el of [docLayer, fixLayer]) for (const ch of Array.from(el.children)) if (!keep.has(ch as HTMLCanvasElement)) ch.remove();
       cols = next;
       buildBuckets();
       ro?.disconnect();
@@ -226,8 +283,30 @@ export function Snow({ pathname }: { pathname: string }) {
       }
       if (changed) scheduleMeasure();
     }) : null;
-    const mo = new MutationObserver(() => scheduleMeasure(450));
+    /* DOM churn re-measures; a pile whose element was just replaced (the
+       projector swaps its slide) hides at once instead of floating there */
+    let rvT = 0, teT = 0;
+    const mo = new MutationObserver((ms) => {
+      let child = false, rv = false;
+      for (const m of ms) { if (m.type === "childList") child = true; else rv = true; }
+      if (child) { for (const c of cols) if (!c.el.isConnected) c.pc.style.visibility = "hidden"; scheduleMeasure(450); }
+      /* a reveal slides its element into place: show the pile once it lands
+         (transitionend below), with a timer in case the transition is cut */
+      if (rv) {
+        for (const c of cols) if (!c.hidden && !c.fixed && revealing(c.el)) { c.hidden = true; c.pc.style.visibility = "hidden"; }
+        clearTimeout(rvT); rvT = window.setTimeout(() => resync(), 1400);
+      }
+    });
     mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-in"] });
+    /* anything that moved a surface by transition/animation (reveals, hover
+       lifts) re-reads positions once it settles - never per frame */
+    const onSettle = (e: Event) => {
+      const tg = e.target;
+      if (!(tg instanceof Element) || tg.closest(".snow-piles")) return;
+      for (const c of cols) if (tg === c.el || tg.contains(c.el)) { clearTimeout(teT); teT = window.setTimeout(() => resync(), 40); return; }
+    };
+    document.addEventListener("transitionend", onSettle, true);
+    document.addEventListener("animationend", onSettle, true);
 
     /* x-buckets: a flake only tests the colliders under its column */
     const BW = 96;
@@ -287,33 +366,26 @@ export function Snow({ pathname }: { pathname: string }) {
       c.dirty = any; c.bmpDirty = true;
     };
 
-    /* Drift drawing, cached per element. PAD above for the pile, a little
-       below for the contact shadow; drawn at y = PAD + surf - h. */
-    const PAD = 28;
+    /* Drift drawing into the element's own canvas: PAD above the surface for
+       the pile, a little below for the contact shadow; drawn at y = PAD + surf - h. */
     const renderPile = (c: Collider) => {
       c.bmpDirty = false;
-      const hm = c.hm, s = c.surf, n = c.n;
+      const hm = c.hm, s = c.surf, n = c.n, g = c.pg;
+      g.setTransform(pdpr, 0, 0, pdpr, 0, 0);
+      g.clearRect(0, 0, c.bw, c.bh);
       let a = -1, b = -1, peak = 0;
       for (let i = 0; i < n; i++) if (hm[i] > 0.08) { if (a < 0) a = i; b = i; if (hm[i] > peak) peak = hm[i]; }
-      if (a < 0) { if (c.bmp) c.bmp.getContext("2d")!.clearRect(0, 0, c.bmp.width, c.bmp.height); return; }
+      if (a < 0) return;
       a = Math.max(0, a - 1); b = Math.min(n - 1, b + 1);
-      let maxS = 0;
-      for (let i = a; i <= b; i++) if (s[i] > maxS) maxS = s[i];
-      const bw = Math.ceil(c.w) + 4, bh = Math.ceil(PAD + maxS + 6);
-      let cvs = c.bmp;
-      if (!cvs) { cvs = document.createElement("canvas"); c.bmp = cvs; const st = store.get(c.el); if (st) st.bmp = cvs; }
-      if (cvs.width !== bw || cvs.height !== bh) { cvs.width = bw; cvs.height = bh; }
-      const g = cvs.getContext("2d")!;
-      g.clearRect(0, 0, bw, bh);
       const X = (i: number) => 2 + (i + 0.5) * STEP;
       const base = (i: number) => PAD + s[i] + Math.min(1.2, hm[i] * 0.3);
-      const trace = (lift: number, shrink: number) => {
+      const trace = (lift: number) => {
         g.beginPath();
         g.moveTo(X(a), base(a) + lift);
-        let px0 = X(a), py0 = PAD + s[a] - hm[a] * shrink + lift;
+        let px0 = X(a), py0 = PAD + s[a] - hm[a] + lift;
         g.lineTo(px0, py0);
         for (let i = a + 1; i <= b; i++) {
-          const x = X(i), y = PAD + s[i] - hm[i] * shrink + lift;
+          const x = X(i), y = PAD + s[i] - hm[i] + lift;
           g.quadraticCurveTo(px0, py0, (px0 + x) / 2, (py0 + y) / 2);
           px0 = x; py0 = y;
         }
@@ -324,24 +396,38 @@ export function Snow({ pathname }: { pathname: string }) {
       const top = PAD - peak;
       /* contact shadow under the drift */
       g.fillStyle = dark ? "rgba(10,12,26,0.5)" : "rgba(90,100,135,0.2)";
-      trace(1.6, 1); g.fill();
+      trace(1.6); g.fill();
       /* body: bright crown shading to a cool, slightly blue underside */
       const grd = g.createLinearGradient(0, top, 0, PAD + 3);
       if (dark) { grd.addColorStop(0, "#ffffff"); grd.addColorStop(0.5, "#f1f4fb"); grd.addColorStop(0.85, "#d5dcec"); grd.addColorStop(1, "#c3cce0"); }
       else { grd.addColorStop(0, "#ffffff"); grd.addColorStop(0.6, "#f7f9fd"); grd.addColorStop(1, "#dbe2ee"); }
       g.fillStyle = grd;
-      trace(0, 1); g.fill();
+      trace(0); g.fill();
       /* sparkle: a few bright grains along the crest */
       g.fillStyle = "rgba(255,255,255,0.95)";
       for (let i = a + 2; i < b - 1; i += 7) if (hm[i] > 3 && ((i * 7919) % 5) < 2) g.fillRect(X(i), PAD + s[i] - hm[i] + 1.5, 1, 1);
       /* lit rim */
-      trace(0, 1);
+      trace(0);
       g.strokeStyle = dark ? "rgba(255,255,255,0.9)" : "rgba(130,146,180,0.55)";
       g.lineWidth = dark ? 0.8 : 0.7; g.stroke();
     };
 
     /* ------------------------------------------------------------ loop */
-    let physAcc = 0;
+    let physAcc = 0, wasScrolling = false;
+    const resync = () => {
+      let moved = false;
+      for (const c of cols) {
+        if (c.fixed || c.dead) continue;
+        if (!c.el.isConnected) { c.hidden = true; c.pc.style.visibility = "hidden"; continue; }
+        const r = c.el.getBoundingClientRect();
+        if (Math.abs(r.width - c.w) > 3) { scheduleMeasure(0); return; }
+        const y = r.top + window.scrollY;
+        if (Math.abs(r.left - c.x) > 0.75 || Math.abs(y - c.y) > 0.75) { c.x = r.left; c.y = y; place(c); moved = true; }
+        const hid = !c.el.isConnected || revealing(c.el);
+        if (hid !== c.hidden) { c.hidden = hid; c.pc.style.visibility = hid ? "hidden" : ""; }
+      }
+      if (moved) buildBuckets();
+    };
     const frame = (now: number) => {
       const dt = Math.min(0.06, last ? (now - last) / 1000 : 1 / 60);
       last = now; t += dt;
@@ -350,20 +436,27 @@ export function Snow({ pathname }: { pathname: string }) {
       ema = ema * 0.95 + dt * 0.05;
       if ((++fc & 63) === 0) {
         cv.dataset.fps = String(Math.round(1 / ema)); cv.dataset.n = String(flakes.length);
+        pace();
         /* fixed UI (the dock) can move by transform, which no observer reports: re-read it about once a second */
         for (const c of cols) if (c.fixed) {
           const r = c.el.getBoundingClientRect();
           if (Math.abs(r.width - c.w) > 3) { scheduleMeasure(0); break; }
-          c.x = r.left; c.y = r.top; c.h = r.height;
+          if (Math.abs(r.left - c.x) > 0.5 || Math.abs(r.top - c.y) > 0.5) { c.x = r.left; c.y = r.top; place(c); }
+          c.h = r.height;
         }
       }
       /* sustained slow frames shed flakes (they recover on the next resize) */
-      if (ema > 1 / 22) { if (++slow > 45) { slow = 0; budget = Math.max(0.35, budget * 0.8); size(); } } else slow = Math.max(0, slow - 1);
+      if (ema > 1 / (fpsNow - 8)) { if (++slow > 45) { slow = 0; budget = Math.max(0.35, budget * 0.8); size(); } } else slow = Math.max(0, slow - 1);
 
       scrollY = window.scrollY;
       const dScroll = scrollY - lastScroll;
       lastScroll = scrollY;
-      const steady = Math.abs(dScroll) < 8;
+      const scrolling = isScrolling(now) || Math.abs(dScroll) > 2;
+      const steady = !scrolling;
+      /* a scroll just ended: re-read where things are once (sticky bits,
+         carousels and reveals can shift them); no layout reads while moving */
+      if (scrolling) wasScrolling = true;
+      else if (wasScrolling) { wasScrolling = false; resync(); }
 
       gustT -= dt;
       if (gustT <= 0) { gust = rand(-1, 1) * rand(18, 42); gustT = rand(7, 16); }
@@ -372,26 +465,22 @@ export function Snow({ pathname }: { pathname: string }) {
 
       ctx.clearRect(0, 0, W, H);
 
-      /* drift physics at 12 Hz: settle, melt, and the steady snowfall that
-         keeps visible surfaces building up (fast for the first ~25 s) */
+      /* drift physics at 8 Hz, on-screen surfaces only: settle, melt, and the
+         steady snowfall that keeps them building up (fast for the first ~25 s).
+         A drift redraws its own canvas only when its snow changed. */
       physAcc += dt;
-      const doPhys = physAcc >= 1 / 12;
+      const doPhys = physAcc >= 1 / 8;
       const pdt = physAcc;
       if (doPhys) physAcc = 0;
       const rate = t < 25 ? 0.16 : 0.06;
       for (const c of cols) {
         c.vy = c.fixed ? c.y : c.y - scrollY;
-        const onScreen = !(c.vy + c.h < -30 || c.vy - 30 > H);
-        if (doPhys) {
-          if (onScreen && !c.hidden) {
-            c.acc += pdt * c.w * rate;
-            while (c.acc >= 1) { c.acc -= 1; deposit(c, c.x + Math.random() * c.w, rand(1.2, 2.8)); }
-          }
-          if (c.dirty) settle(c, pdt);
-        }
-        if (!onScreen) continue;
-        if (c.bmpDirty && (doPhys || !c.bmp)) renderPile(c);
-        if (c.bmp) ctx.drawImage(c.bmp, c.x - 2, c.vy - PAD);
+        if (!doPhys || c.hidden) continue;
+        if (c.vy + c.h < -40 || c.vy - 40 > H) continue; /* offscreen: frozen, costs nothing */
+        c.acc += pdt * c.w * rate;
+        while (c.acc >= 1) { c.acc -= 1; deposit(c, c.x + Math.random() * c.w, rand(1.2, 2.8)); }
+        if (c.dirty) settle(c, pdt);
+        if (c.bmpDirty) renderPile(c);
       }
 
       while (flakes.length < target) flakes.push(spawn(null, flakes.length > target * 0.6));
@@ -402,7 +491,7 @@ export function Snow({ pathname }: { pathname: string }) {
         const f = flakes[k];
         if (f.land) {
           f.life -= dt;
-          if (f.life <= 0 || !cols.includes(f.land)) { spawn(f, true); continue; }
+          if (f.life <= 0 || f.land.dead || scrolling) { spawn(f, true); continue; }
           const c = f.land, i = Math.min(c.n - 1, Math.max(0, Math.floor(f.ldx / STEP)));
           const y = c.vy + c.surf[i] - c.hm[i] - f.r * 0.35;
           const a = f.a * Math.min(1, f.life / 0.9);
@@ -470,9 +559,11 @@ export function Snow({ pathname }: { pathname: string }) {
     const start = () => {
       if (running || off || document.hidden) return;
       running = true; last = 0; lastScroll = window.scrollY;
+      document.documentElement.classList.add("fx-snow");
+      docLayer.style.display = fixLayer.style.display = "";
       tk.start();
     };
-    const stop = () => { running = false; tk.stop(); };
+    const stop = () => { running = false; tk.stop(); document.documentElement.classList.remove("fx-snow"); };
 
     /* a press shakes the snow off what was pressed */
     const onDown = (e: PointerEvent) => {
@@ -497,7 +588,7 @@ export function Snow({ pathname }: { pathname: string }) {
     const onLeave = () => { px = py = -999; };
     const onVis = () => { if (document.hidden) stop(); else start(); };
     const onResize = () => { size(); buildBuckets(); scheduleMeasure(); };
-    const onTheme = () => { dark = document.documentElement.classList.contains("dark"); paintSprites(); for (const c of cols) c.bmpDirty = true; for (const f of flakes) if (!f.land) f.a = f.s === 2 ? f.a : (dark ? 0.35 + f.z * 0.55 : 0.45 + f.z * 0.5); };
+    const onTheme = () => { dark = document.documentElement.classList.contains("dark"); paintSprites(); for (const c of cols) renderPile(c); for (const f of flakes) if (!f.land) f.a = f.s === 2 ? f.a : (dark ? 0.35 + f.z * 0.55 : 0.45 + f.z * 0.5); };
     const onMotion = () => { if (mq.matches) { stop(); cv.classList.remove("is-on"); } else { start(); cv.classList.add("is-on"); } };
 
     paintSprites();
@@ -519,14 +610,16 @@ export function Snow({ pathname }: { pathname: string }) {
       route: (p: string) => {
         off = OFF_PATHS.test(p);
         cv.classList.toggle("is-on", !off);
-        if (off) { stop(); return; }
+        if (off) { stop(); docLayer.style.display = fixLayer.style.display = "none"; return; }
         start();
         for (const d of [60, 700, 1600]) timers.push(window.setTimeout(measure, d));
       },
     };
 
     return () => {
-      stop(); tk.dispose(); mo.disconnect(); ro?.disconnect(); clearTimeout(mTimer); timers.forEach(clearTimeout);
+      stop(); tk.dispose(); docLayer.remove(); fixLayer.remove(); mo.disconnect(); clearTimeout(rvT); clearTimeout(teT);
+      document.removeEventListener("transitionend", onSettle, true);
+      document.removeEventListener("animationend", onSettle, true); ro?.disconnect(); clearTimeout(mTimer); timers.forEach(clearTimeout);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
