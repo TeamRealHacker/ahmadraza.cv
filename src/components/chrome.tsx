@@ -5,8 +5,6 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AboutIcon, AtIcon, GridIcon, LifeIcon, MailIcon, MoonIcon, SoundOffIcon, SoundOnIcon, SunIcon, WorkIcon } from "./ui-icons";
-import { Cursor } from "./cursor";
-import { SiteMenu } from "./site-menu";
 import { onResumeLink, ResumePeek, ResumeViewer } from "./resume";
 import { RESUME } from "@/lib/resume";
 import { play, setSound, soundOn, SOUND_EVENT } from "@/lib/sound";
@@ -19,6 +17,9 @@ import type { PreviewKey } from "./dock-preview";
 const DockPreviewCard = dynamic(() => import("./dock-preview").then((m) => m.DockPreviewCard), { ssr: false });
 const Rift = dynamic(() => import("./rift").then((m) => m.Rift), { ssr: false });
 const DrawLayer = dynamic(() => import("./draw-layer").then((m) => m.DrawLayer), { ssr: false });
+/* The cursor halo and the right-click menu are flourishes: their own chunks, after hydration. */
+const Cursor = dynamic(() => import("./cursor").then((m) => m.Cursor), { ssr: false });
+const SiteMenu = dynamic(() => import("./site-menu").then((m) => m.SiteMenu), { ssr: false });
 /* Winter snow: its own chunk, mounted only after load + idle so it never touches LCP. */
 const Snow = dynamic(() => import("./snow").then((m) => m.Snow), { ssr: false });
 
@@ -31,21 +32,28 @@ const AWAY_TITLES = [
   "Psst… the snow misses you ❄️",
   "Come back, the cocoa's still warm ☕",
 ];
+const BACK_TITLES = ["Oh, you're back! ❄️", "Welcome back ☃️", "Missed you ❄️"];
 function useAwayTitle() {
   useEffect(() => {
-    let saved = "", away = "", n = Math.floor(Math.random() * AWAY_TITLES.length);
+    let saved = "", away = "", n = Math.floor(Math.random() * AWAY_TITLES.length), backT = 0;
     const onVis = () => {
       if (document.hidden) {
         saved = document.title;
         away = AWAY_TITLES[n++ % AWAY_TITLES.length];
         document.title = away;
       } else if (saved) {
-        if (document.title === away) document.title = saved;
+        const real = saved;
         saved = "";
+        if (document.title !== away) return;
+        /* a short hello on the way back, then the real title */
+        document.title = BACK_TITLES[n % BACK_TITLES.length];
+        window.clearTimeout(backT);
+        backT = window.setTimeout(() => { if (!document.hidden) document.title = real; }, 1400);
       }
     };
     document.addEventListener("visibilitychange", onVis);
     return () => {
+      window.clearTimeout(backT);
       document.removeEventListener("visibilitychange", onVis);
       if (saved && document.title === away) document.title = saved;
     };
@@ -548,6 +556,69 @@ function Dock() {
   );
 }
 
+/* ---------------------------------------------------------------- eggs */
+/** The Easter eggs are their own chunk, fetched when the page is idle (or at the first theme switch). */
+function useEggs() {
+  useEffect(() => {
+    let ready = false, idle = 0;
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (n: number) => void };
+    const load = (pending?: string) => import("./eggs").then((m) => { ready = true; m.init(pending); });
+    const onTheme = (e: Event) => { if (!ready) void load(String((e as CustomEvent).detail)); };
+    window.addEventListener(THEME_EVENT, onTheme);
+    const go = () => { idle = w.requestIdleCallback ? w.requestIdleCallback(() => void load(), { timeout: 4000 }) : window.setTimeout(() => void load(), 2500); };
+    if (document.readyState === "complete") go(); else window.addEventListener("load", go, { once: true });
+    return () => {
+      window.removeEventListener(THEME_EVENT, onTheme);
+      window.removeEventListener("load", go);
+      if (w.cancelIdleCallback) w.cancelIdleCallback(idle); else window.clearTimeout(idle);
+    };
+  }, []);
+}
+
+/**
+ * The dock tucks away while reading down the page and comes back on any
+ * scroll up, near the top, or when the pointer reaches the bottom edge.
+ * One passive scroll listener, at most one attribute write per frame, and
+ * scrollY is the only thing read (no layout). The motion itself is a CSS
+ * transform on the dock (and its snow drift layer), so it runs on the compositor.
+ */
+function useDockHide(pathname: string) {
+  useEffect(() => {
+    const root = document.documentElement;
+    let last = window.scrollY, hidden = false, queued = false, acc = 0;
+    const set = (h: boolean) => {
+      if (h === hidden) return;
+      hidden = h;
+      (window as Window & { __dockT?: number }).__dockT = performance.now();
+      if (h) root.setAttribute("data-dock", "hidden"); else root.removeAttribute("data-dock");
+    };
+    const onFrame = () => {
+      queued = false;
+      const y = window.scrollY;
+      const d = y - last;
+      last = y;
+      if (y < 140) { acc = 0; set(false); return; }
+      /* a little hysteresis so trackpad jitter never flickers it */
+      acc = Math.sign(d) === Math.sign(acc) ? acc + d : d;
+      if (acc > 24) set(true);
+      else if (acc < -10) set(false);
+    };
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(onFrame); } };
+    const onMove = (e: PointerEvent) => { if (hidden && e.pointerType === "mouse" && e.clientY > window.innerHeight - 70) set(false); };
+    const onFocus = (e: FocusEvent) => { if (hidden && (e.target as Element | null)?.closest?.(".dock")) set(false); };
+    set(false);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("focusin", onFocus);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("focusin", onFocus);
+      root.removeAttribute("data-dock");
+    };
+  }, [pathname]);
+}
+
 /* ---------------------------------------------------------------- shell */
 const REVEAL = "main .sec-head, main .row, main [data-reveal], main .showcase > :not(.cards):not(.sec-head), main .sec > :not(.rows):not(.sec-head):not(.showcase), main .col > .reviews, main .page-head";
 
@@ -564,6 +635,8 @@ export function Chrome() {
 
   useEffect(() => { setDraw(false); }, [pathname]);
   useAwayTitle();
+  useEggs();
+  useDockHide(pathname);
   const [snow, setSnow] = useState(false);
   useEffect(() => {
     if (reduced()) return;

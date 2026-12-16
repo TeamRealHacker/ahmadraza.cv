@@ -33,13 +33,13 @@ export default async function HomePage() {
           <CvButton />
         </div>
         <TypedHeading as="h1" className="profile-name" text="Ahmad Raza" />
-        <p className="profile-handle">Known as <strong>MrReal</strong> · Full Stack Developer · Team RealHackers</p>
+        <p className="profile-handle">Known as <strong className="egg-hint" tabIndex={0} data-egg="yes, it's really my handle.">MrReal</strong> · Full Stack Developer · Team RealHackers</p>
         <p className="profile-bio">
           Full stack developer &amp; designer. I build websites, apps and AI tools — and ship my own software like
-          PK Launcher, Wispify, Flownook and POX.
+          PK Launcher, Wispify, Flownook and <span className="egg-hint" tabIndex={0} data-egg="no, not the disease.">POX</span>.
         </p>
         <p className="profile-meta">
-          <span><PinIcon /> {site.location}</span>
+          <span><PinIcon /> <span className="egg-hint" tabIndex={0} data-egg="chai capital of my heart ☕">{site.location}</span></span>
           <a href={site.org.url} target="_blank" rel="noopener noreferrer"><LinkIcon /> realhackers.pages.dev</a>
         </p>
         <div className="profile-actions">

@@ -33,7 +33,7 @@ export default function ContactPage() {
         <a href={`mailto:${site.email}`} className="mail-big link-u">{site.email}</a>
         <p style={{ marginTop: 16 }}><CopyEmail email={site.email} /></p>
         <div className="sec"><div className="sec-head"><TypedHeading className="sec-title" text="Elsewhere" /></div><SocialLinks /></div>
-        <p className="muted" style={{ marginTop: 28, fontSize: 14 }}>Based in {site.location}, {site.country}.</p>
+        <p className="muted" style={{ marginTop: 28, fontSize: 14 }}>Based in {site.location}, {site.country}. <span className="egg-hint" tabIndex={0} data-egg="every message lands in my inbox. even the weird ones.">Say hi anytime.</span></p>
       </section>
       <script
         type="application/ld+json"
