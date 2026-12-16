@@ -2323,12 +2323,12 @@ html.fx-snow .ip-fab-thumb { filter: blur(9px) saturate(1.5); }
    only; its snow drift layer rides the same transform so the pile stays put.
    ====================================================================== */
 .snow-piles.is-fixed { transition: transform .42s var(--ease), opacity .3s var(--ease); }
-html[data-dock="hidden"] .dock { transform: translate(-50%, 120px); opacity: 0; pointer-events: none; }
-html[data-dock="hidden"] .snow-piles.is-fixed { transform: translate3d(0, 120px, 0); opacity: 0; }
-html[data-dock="hidden"] .dock-pv { visibility: hidden; }
+.dock[data-hide] { transform: translate(-50%, 120px); opacity: 0; pointer-events: none; }
+.snow-piles.is-fixed[data-hide] { transform: translate3d(0, 120px, 0); opacity: 0; }
+.dock[data-hide] .dock-pv { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .dock, .snow-piles.is-fixed { transition: opacity .2s linear; }
-  html[data-dock="hidden"] .dock { transform: translate(-50%, 0); }
+  .dock[data-hide] { transform: translate(-50%, 0); }
 }
 
 /* ======================================================================

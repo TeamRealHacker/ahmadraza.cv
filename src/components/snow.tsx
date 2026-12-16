@@ -30,7 +30,7 @@ const SELECTORS = [
   ".dock-glass", ".avatar", ".cv-btn", ".btn", ".links a", ".msg-cta", ".gh-card", ".quote",
   ".theater", ".wcard", ".gh-repo", ".oss-ship", ".react", ".page-head .btn",
 ].join(",");
-/** How far the dock slides down when it tucks away (matches html[data-dock] in globals.css). */
+/** How far the dock slides down when it tucks away (matches .dock[data-hide] in globals.css). */
 const DOCK_HIDE = 120;
 const OFF_PATHS = /^\/(space|admin|vault)(\/|$)/;
 const STEP = 2; /* height-map column width, CSS px */
@@ -132,6 +132,7 @@ export function Snow({ pathname }: { pathname: string }) {
     docLayer.className = "snow-piles"; fixLayer.className = "snow-piles is-fixed";
     docLayer.setAttribute("aria-hidden", "true"); fixLayer.setAttribute("aria-hidden", "true");
     document.body.append(docLayer, fixLayer);
+    if ((window as Window & { __dockHidden?: boolean }).__dockHidden) fixLayer.setAttribute("data-hide", "");
     let ox = 0, oy = 0; /* document origin of the doc layer (0,0 unless body is offset) */
 
     const paintSprites = () => {
@@ -199,7 +200,7 @@ export function Snow({ pathname }: { pathname: string }) {
         if (kind === 2) continue;
         const r0 = el.getBoundingClientRect();
         /* the tucked-away dock is measured where it rests (its drift layer shares the hide transform) */
-        const r = kind === 1 && document.documentElement.hasAttribute("data-dock") && el.closest(".dock")
+        const r = kind === 1 && (window as Window & { __dockHidden?: boolean }).__dockHidden && el.closest(".dock")
           ? new DOMRect(r0.x, r0.y - DOCK_HIDE, r0.width, r0.height) : r0;
         if (r.width < 26 || r.height < 14 || r.width > Math.max(1400, W)) continue;
         const fixed = kind === 1;
@@ -444,8 +445,8 @@ export function Snow({ pathname }: { pathname: string }) {
         pace();
         /* fixed UI (the dock) can move by transform, which no observer reports: re-read it about once a second */
         /* ...except while the dock is tucked away or sliding: its drift layer rides the same CSS transform */
-        const dockT = (window as Window & { __dockT?: number }).__dockT ?? -1e9;
-        const dockMoving = document.documentElement.hasAttribute("data-dock") || now - dockT < 700;
+        const dw = window as Window & { __dockT?: number; __dockHidden?: boolean };
+        const dockMoving = Boolean(dw.__dockHidden) || now - (dw.__dockT ?? -1e9) < 700;
         if (!dockMoving) for (const c of cols) if (c.fixed) {
           const r = c.el.getBoundingClientRect();
           if (Math.abs(r.width - c.w) > 3) { scheduleMeasure(0); break; }

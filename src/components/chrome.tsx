@@ -584,13 +584,17 @@ function useEggs() {
  */
 function useDockHide(pathname: string) {
   useEffect(() => {
-    const root = document.documentElement;
+    /* the flag goes on the dock and its drift layer only: a class or attribute
+       on <html> would restyle the root and repaint the whole sky behind the page */
+    const w = window as Window & { __dockT?: number; __dockHidden?: boolean };
     let last = window.scrollY, hidden = false, queued = false, acc = 0;
+    const mark = (h: boolean) => document.querySelectorAll(".dock, .snow-piles.is-fixed").forEach((n) => n.toggleAttribute("data-hide", h));
     const set = (h: boolean) => {
       if (h === hidden) return;
       hidden = h;
-      (window as Window & { __dockT?: number }).__dockT = performance.now();
-      if (h) root.setAttribute("data-dock", "hidden"); else root.removeAttribute("data-dock");
+      w.__dockT = performance.now();
+      w.__dockHidden = h;
+      mark(h);
     };
     const onFrame = () => {
       queued = false;
@@ -614,7 +618,8 @@ function useDockHide(pathname: string) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("focusin", onFocus);
-      root.removeAttribute("data-dock");
+      w.__dockHidden = false;
+      mark(false);
     };
   }, [pathname]);
 }
