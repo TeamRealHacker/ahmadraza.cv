@@ -10,6 +10,7 @@ import { site } from "@/data/site";
 import { getProjects } from "@/lib/projects-store";
 import { breadcrumbs, ldJson, profilePage } from "@/lib/schema";
 import { ogImages } from "@/lib/seo";
+import "./socials.css";
 
 /* Projects can be published from the admin console at runtime. */
 export const revalidate = 3600;

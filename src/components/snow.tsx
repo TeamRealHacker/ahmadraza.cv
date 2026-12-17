@@ -27,8 +27,8 @@ import { subscribe, isScrolling } from "@/lib/ticker";
  */
 
 const SELECTORS = [
-  ".dock-glass", ".avatar", ".cv-btn", ".btn", ".links a", ".msg-cta", ".gh-card", ".quote",
-  ".theater", ".wcard", ".gh-repo", ".oss-ship", ".react", ".page-head .btn",
+  ".dock-glass", ".btn", ".links a", ".msg-cta",
+  ".theater", ".page-head .btn",
 ].join(",");
 /** How far the dock slides down when it tucks away (matches .dock[data-hide] in globals.css). */
 const DOCK_HIDE = 120;
@@ -199,6 +199,8 @@ export function Snow({ pathname }: { pathname: string }) {
       const next: Collider[] = [];
       for (const el of els) {
         if (next.length >= MAX_COLLIDERS) break;
+        /* the hero stays crisp: no drifts on the avatar, CV button or first CTAs */
+        if (el.closest(".profile")) continue;
         const kind = positionKind(el);
         if (kind === 2) continue;
         const r0 = el.getBoundingClientRect();

@@ -1,5 +1,39 @@
 # Changelog
 
+## Polish r7 — 2026-12-17 (branch `polish-r7`, from `hark-minimal` b099e81)
+
+### Changed
+- **Hero**: his name is the headline (Instrument Serif, 56–92 px) and, on a hard load, its letters rise
+  into place one after another on a long expo ease (transform + opacity only, starts at .01 opacity so it
+  is painted for LCP; waits for the pen-signature intro when that plays; off for reduced motion).
+  Handle line no longer repeats "Full Stack Developer" (the bio says it). Smaller CV button.
+- **Page titles** use the same display face as the name, so every page has one clear hierarchy.
+- **Work cards**: image, title + year, tagline and one quiet meta line (stack · arrow). Number badges,
+  bordered tag chips and the "Case study →" line are gone (the whole card is the link).
+- **Spacing scale** 8/16/24/40/72; sections breathe more.
+- **Motion tokens**: `--dur-1..4` (.16/.26/.42/.72 s) and `--ease` / `--ease-expo` / `--spring`; every
+  transition in `globals.css` snaps to one of them (197 durations normalised).
+- **Desk toys** (lamp, brush, sound toggle) moved to their own lazy chunk + CSS (`desk-toys.tsx/.css`):
+  mounted after load and only on wide screens with a mouse; quieter until hovered. Gone on phones/tablets.
+- **Quieter chrome**: CV peek shows only its corner, cover band paint toned down, intro replay button
+  smaller, snow drifts only on the dock, buttons, links, message card and theatre (not on the hero,
+  cards, quotes, repos or reactions).
+- **Cookie banner** appears after the first scroll/tap/key, never on arrival (it was the mobile LCP
+  element at ~7 s in PageSpeed).
+
+### Performance
+- gtag.js loads on first interaction or ~6 s after load (`lib/when-engaged.ts`), not during hydration.
+- WebGL cover compiles on the first interaction (or ~8 s after load); the CSS paint is the first frame.
+- Intro signature is a static SVG mask (`public/intro/sig-mask.svg`, `scripts/make-intro-sig.mjs`):
+  ~10 KB of glyph paths no longer ship in every page's HTML and RSC payload, and a mask is never an LCP
+  candidate.
+- Home projector rail and /work cards use 320/760 px variants (`scripts/make-thumbs.py`,
+  `public/images/w320|w760`): ~740 KB of offscreen 1600 px screenshots no longer download on home.
+- /space and /socials styles moved out of `globals.css` into their routes.
+- Dock routes prefetch on engagement instead of during first load.
+- Separate Suspense boundaries for the heavy client sections so hydration yields between them.
+- /work grid: skipped (content-visibility) cards no longer widen the phone grid.
+
 ## Pixel moon — 2026-12-17 (branch `pixel-moon`, from `hark-minimal` c5425ee)
 
 ### Changed

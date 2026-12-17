@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { subscribe, isScrolling } from "@/lib/ticker";
+import { whenEngaged } from "@/lib/when-engaged";
 
 /**
  * Top banner: the "Obsidian impasto" field from the reference banner, ported
@@ -16,7 +17,7 @@ import { subscribe, isScrolling } from "@/lib/ticker";
  * at 0.6x. 15 fps while calm (the paint drifts a few px a second, so it
  * reads perfectly smooth), 60 fps only while the cursor stirs it; no frames
  * while the page scrolls, none offscreen or in hidden tabs. It starts right
- * after first paint. The CSS paint underneath is only the first frame
+ * on the visitor's first interaction. The CSS paint underneath is only the first frame
  * and the fallback when WebGL cannot give a context or the shader fails.
  */
 
@@ -204,9 +205,12 @@ export function CoverArt() {
       };
     };
 
-    /* right after first paint: one frame, then a short breath for hydration */
-    rId = requestAnimationFrame(() => { tId = window.setTimeout(() => { try { init(); } catch {} }, 60); });
-    return () => { cancelAnimationFrame(rId); clearTimeout(tId); dispose(); };
+    /* on the visitor's first move, scroll or touch (or ~8 s after load): the CSS
+       paint underneath is the first frame, so the shader compile never competes
+       with hydration or LCP, and a visitor who never engages never pays for it
+       until then */
+    const cancel = whenEngaged(() => { tId = window.setTimeout(() => { try { init(); } catch {} }, 0); }, 8000);
+    return () => { cancel(); cancelAnimationFrame(rId); clearTimeout(tId); dispose(); };
   }, []);
 
   return <canvas ref={ref} className="cover-art" aria-hidden="true" />;

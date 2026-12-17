@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SpaceView } from "@/components/space/space-view";
+import "./space.css";
 import { spaceDb } from "@/lib/space-db";
 import { walletLinks } from "@/lib/space-links";
 

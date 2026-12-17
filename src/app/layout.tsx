@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import localFont from "next/font/local";
 import { Chrome } from "@/components/chrome";
 import { SiteFooter } from "@/components/site-footer";
@@ -134,9 +134,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Intro />
         <a href="#main" className="skip-link">Skip to content</a>
         <Providers>{children}</Providers>
-        <DncFloat />
-        <SiteFooter />
-        <Chrome />
+        {/* own Suspense boundaries so hydration is split into short, yielding tasks */}
+        <Suspense fallback={null}><DncFloat /></Suspense>
+        <Suspense fallback={null}><SiteFooter /></Suspense>
+        <Suspense fallback={null}><Chrome /></Suspense>
         <Analytics />
         <script
           type="application/ld+json"

@@ -7,6 +7,7 @@ import { OpenSource } from "@/components/open-source";
 import { LockIcon } from "@/components/ui-icons";
 import { getProjects } from "@/lib/projects-store";
 import { fillBox } from "@/lib/fill";
+import { imageVariant } from "@/data/image-variants";
 import { breadcrumbs, ldJson, projectNode, webPage } from "@/lib/schema";
 import { ogImages } from "@/lib/seo";
 
@@ -40,17 +41,21 @@ export default async function WorkPage() {
                 <Link href={`/work/${p.slug}`} data-rift-name={p.title} className="wcard" style={{ "--accent": p.accent } as CSSProperties}>
                   <span className={`wcard-img wcard-img--${shape}`}>
                     {shape !== "landscape" ? (
-                      <Image src={p.image} alt="" aria-hidden="true" {...fillBox(200, 125)} sizes="200px" className="wcard-bg" />
+                      <Image src={imageVariant(p.image, 320)} alt="" aria-hidden="true" {...fillBox(200, 125)} sizes="200px" className="wcard-bg" />
                     ) : null}
-                    <Image
-                      src={p.image}
+                    {/* 760 px variant for the 340 px card (2x screens), the original only for wide phones at 3x */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={imageVariant(p.image, 760)}
+                      srcSet={imageVariant(p.image, 760) === p.image ? undefined : `${imageVariant(p.image, 760)} 760w, ${p.image} 1600w`}
+                      sizes="(max-width: 640px) 92vw, 340px"
                       alt={`${p.title} — ${p.tagline}`}
                       {...fillBox()}
-                      sizes="(max-width: 640px) 92vw, 340px"
-                      priority={n < 2}
+                      loading={n < 2 ? "eager" : "lazy"}
+                      fetchPriority={n < 2 ? "high" : undefined}
+                      decoding="async"
                       className="wcard-pic"
                     />
-                    <span className="wcard-num" aria-hidden="true">{p.number}</span>
                     {p.confidential ? <span className="nda-badge"><LockIcon /> Confidential · NDA</span> : null}
                   </span>
                   <div className="wcard-body">
@@ -59,10 +64,10 @@ export default async function WorkPage() {
                       {p.year ? <span className="wcard-year">{p.year}</span> : null}
                     </div>
                     <span className="wcard-s">{p.tagline}</span>
-                    <span className="wcard-tags">
-                      {p.stack.slice(0, 3).map((t) => <span key={t} className="tag">{t}</span>)}
+                    <span className="wcard-meta">
+                      <span className="wcard-tags">{p.stack.slice(0, 3).join(" · ")}</span>
+                      <span className="arrow" aria-hidden="true">→</span>
                     </span>
-                    <span className="wcard-cta">{p.confidential ? "About this project" : "Case study"} <span className="arrow" aria-hidden="true">→</span></span>
                   </div>
                 </Link>
               </li>

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CvButton } from "@/components/cv-button";
@@ -23,7 +24,7 @@ export default async function HomePage() {
   return (
     <main id="main">
       <Cover />
-      <IntroPlayer />
+      <Suspense fallback={null}><IntroPlayer /></Suspense>
 
       <header className="col profile">
         <div className="profile-top">
@@ -33,7 +34,7 @@ export default async function HomePage() {
           <CvButton />
         </div>
         <TypedHeading as="h1" className="profile-name" text="Ahmad Raza" />
-        <p className="profile-handle">Known as <strong className="egg-hint" tabIndex={0} data-egg="yes, it's really my handle.">MrReal</strong> · Full Stack Developer · Team RealHackers</p>
+        <p className="profile-handle">Known as <strong className="egg-hint" tabIndex={0} data-egg="yes, it's really my handle.">MrReal</strong> · Team RealHackers</p>
         <p className="profile-bio">
           Full stack developer &amp; designer. I build websites, apps and AI tools — and ship my own software like
           PK Launcher, Wispify, Flownook and <span className="egg-hint" tabIndex={0} data-egg="no, not the disease.">POX</span>.
@@ -76,9 +77,10 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      <div className="col"><Reviews /></div>
+      <div className="col"><Suspense fallback={null}><Reviews /></Suspense></div>
 
       <div className="col sec">
+        <Suspense fallback={null}>
         <Projector
           reels={all.map((p) => {
             /* only what the player renders, no undefined keys: keeps the inline RSC payload small */
@@ -93,11 +95,14 @@ export default async function HomePage() {
             return r;
           })}
         />
+        </Suspense>
       </div>
 
-      <GithubSection />
+      {/* separate Suspense boundaries: React hydrates each on its own and yields
+          between them, so no single hydration task blocks input for long */}
+      <Suspense fallback={null}><GithubSection /></Suspense>
 
-      <OpenSource />
+      <Suspense fallback={null}><OpenSource /></Suspense>
 
       <section className="col sec" aria-labelledby="links-title">
         <div className="sec-head"><TypedHeading id="links-title" className="sec-title" text="Links" /></div>

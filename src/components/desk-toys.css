@@ -1,0 +1,107 @@
+/* Lamp, brush and sound toggle: loaded with the desk-toys chunk (wide mouse screens, after load). */
+/* ======================================================================
+   BULB — glass, socket, filament glow, light cast, spring pull chain
+   ====================================================================== */
+.bulb {
+  --wire: 46px;
+  position: fixed; top: 0; right: clamp(18px, 6vw, 72px); z-index: 55; width: 60px;
+  display: flex; flex-direction: column; align-items: center; pointer-events: none;
+}
+.bulb-lamp { position: relative; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; will-change: transform; }
+.bulb-wire { width: 1.5px; height: var(--wire); background: linear-gradient(color-mix(in oklab, var(--fg) 14%, transparent), color-mix(in oklab, var(--fg) 62%, transparent)); }
+.bulb-svg { width: 48px; height: 80px; overflow: visible; margin-top: -1px; transition: filter var(--dur-3) var(--ease); }
+.bulb-glass-on, .bulb-fil-glow { opacity: 0; transition: opacity var(--dur-3) var(--ease); }
+.bulb-rim { stroke: color-mix(in oklab, var(--fg) 30%, transparent); }
+.bulb-stem { stroke: color-mix(in oklab, var(--fg) 34%, transparent); }
+.bulb-fil { stroke: color-mix(in oklab, var(--fg) 52%, transparent); transition: stroke var(--dur-2) var(--ease); }
+.bulb-fil-glow { stroke: #dfe6ff; }
+.bulb[data-lit="1"] .bulb-glass-on,
+.bulb[data-lit="1"] .bulb-fil-glow { opacity: 1; }
+.bulb[data-lit="1"] .bulb-fil { stroke: #ffffff; }
+.bulb[data-lit="1"] .bulb-stem { stroke: rgba(150,160,185,.55); }
+.bulb[data-lit="1"] .bulb-rim { stroke: rgba(190,200,225,.5); }
+.bulb[data-lit="1"] .bulb-svg { filter: drop-shadow(0 0 10px rgba(220,228,255,.6)) drop-shadow(0 8px 26px rgba(196,206,236,.32)); }
+.dark .bulb-svg { filter: drop-shadow(0 0 .5px rgba(255,255,255,.35)); }
+.bulb-cast { /* soft cool-white pool of light under the bulb, opacity only */
+  position: absolute; top: 60px; left: 50%; width: 560px; height: 560px; margin-left: -280px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(200,212,245,.16), rgba(200,212,245,.07) 35%, rgba(200,212,245,.02) 70%, transparent);
+  opacity: 0; transition: opacity var(--dur-3) var(--ease); z-index: -1;
+}
+.bulb[data-lit="1"] .bulb-cast { opacity: 1; }
+/* pull cord: hangs from the socket's side eyelet (svg 43.2,23 → 10.5px right of centre, 17px below the wire) */
+.bulb-chain {
+  --pull: 0px; --swing: 0deg;
+  pointer-events: auto; position: absolute; top: calc(var(--wire) + 16.6px); left: calc(50% + 10.5px - 16px);
+  width: 32px; height: 74px; border: 0; padding: 0; background: none; cursor: grab; touch-action: none;
+  display: flex; flex-direction: column; align-items: center;
+  transform-origin: 50% 0; transform: rotate(var(--swing));
+  -webkit-tap-highlight-color: transparent; outline-offset: 2px;
+}
+.bulb-chain:active { cursor: grabbing; }
+.bulb-string {
+  flex: none; width: 1.2px; height: 54px; transform-origin: 50% 0; transform: scaleY(calc(1 + var(--pull) / 54px));
+  background: repeating-linear-gradient(color-mix(in oklab, var(--fg) 62%, transparent) 0 1.6px, color-mix(in oklab, var(--fg) 28%, transparent) 1.6px 2.6px);
+}
+.bulb-bead { /* steel acorn pull */
+  flex: none; position: relative; width: 7px; height: 12px; margin-top: -1px; transform: translateY(var(--pull));
+  border-radius: 40% 40% 50% 50% / 30% 30% 70% 70%;
+  background: linear-gradient(90deg, #4a4d57, #c3c7d1 40%, #eef0f5 55%, #6b6f7a);
+  box-shadow: 0 2px 3px rgba(0,0,0,.3);
+  transition: box-shadow var(--dur-1) var(--ease);
+}
+.bulb-bead::before { /* collar */
+  content: ""; position: absolute; left: 50%; top: -2px; width: 3px; height: 3px; margin-left: -1.5px; border-radius: 1px;
+  background: #7d818c;
+}
+.bulb-chain:hover .bulb-bead { box-shadow: 0 2px 3px rgba(0,0,0,.3), 0 0 0 4px color-mix(in oklab, var(--fg) 8%, transparent); }
+@media (max-width: 640px) {
+  .bulb { --wire: 22px; right: 8px; transform: scale(.82); transform-origin: 50% 0; }
+  .bulb-cast { width: 340px; height: 340px; margin-left: -170px; }
+}
+
+/* ======================================================================
+   BRUSH — rests on the right edge; pick it up to draw
+   ====================================================================== */
+.brush { /* small, neat: a 12×66 brush in a 36×80 hit area */
+  position: fixed; right: 22px; top: calc(50vh - 40px); z-index: 56; width: 36px; height: 80px; padding: 7px 12px; border: 0; background: none; cursor: var(--cur-pointer, pointer);
+  transform: rotate(14deg); transform-origin: 50% 50%;
+  transition: transform var(--dur-3) var(--spring), opacity var(--dur-2) var(--ease);
+  filter: drop-shadow(-2px 3px 3px rgba(0,0,0,.18)) drop-shadow(0 1px .5px rgba(0,0,0,.14));
+  -webkit-tap-highlight-color: transparent;
+}
+.dark .brush { filter: drop-shadow(0 0 .6px rgba(255,255,255,.4)) drop-shadow(-2px 4px 5px rgba(0,0,0,.6)); }
+.brush svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.brush:hover, .brush:focus-visible { transform: translate(-2px, -4px) rotate(6deg); }
+.brush:active { transform: translate(-1px, -2px) rotate(8deg) scale(.97); }
+.brush.is-held { transform: translate(-16px, -24px) rotate(-10deg) scale(1.04); opacity: 0; pointer-events: none; }
+.brush-tip-label { display: none; }
+html[data-drawing] .brush { pointer-events: none; }
+@media (max-width: 640px) {
+  .brush { right: 6px; top: auto; bottom: 92px; width: 32px; height: 70px; padding: 6px 11px; }
+  .brush:hover { transform: rotate(8deg); }
+}
+@media print { .brush, .bulb, .dock, .sound-toggle { display: none; } }
+
+/* sound toggle (top-left corner) */
+.sound-toggle {
+  position: fixed; top: 14px; left: 14px; z-index: 55; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; cursor: var(--cur-pointer, pointer); color: var(--muted);
+  background: color-mix(in oklab, var(--card) 70%, transparent); border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: color var(--dur-1), transform var(--dur-1) var(--ease);
+}
+.sound-toggle:hover { color: var(--fg); }
+.sound-toggle:active { transform: scale(.92); }
+.sound-toggle svg { width: 16px; height: 16px; }
+
+/* -- desk toys (lamp, brush, sound): mounted after load on wide mouse screens;
+   they fade in once and sit quiet until the pointer comes near */
+.desk-toys > * { animation: toyIn var(--dur-4) var(--ease) both; }
+@keyframes toyIn { from { opacity: 0; } }
+.sound-toggle { opacity: .55; border-color: transparent; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; transition: opacity var(--dur-2) var(--ease), color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
+.sound-toggle:hover, .sound-toggle:focus-visible { opacity: 1; }
+.bulb { --wire: 34px; transform: scale(.86); transform-origin: 50% 0; }
+.brush { opacity: .6; transition: transform var(--dur-3) var(--spring), opacity var(--dur-2) var(--ease); }
+.brush:hover, .brush:focus-visible { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) { .desk-toys > * { animation: none; } }

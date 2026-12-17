@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CONSENT_KEY, setAnalyticsConsent } from "@/lib/analytics";
+import { whenEngaged } from "@/lib/when-engaged";
 
 export const COOKIE_CONSENT_KEY = CONSENT_KEY;
 export const COOKIE_CONSENT_EVENT = "ar:cookie-consent";
@@ -40,8 +41,12 @@ export function CookieConsent() {
 
   useEffect(() => {
     if (readCookieConsent()) return;
-    const timer = window.setTimeout(() => setVisible(true), 900);
-    return () => window.clearTimeout(timer);
+    /* shown shortly after the visitor first scrolls, taps or types, never on
+       arrival: the hero gets the first look, and the banner can never become
+       the page's Largest Contentful Paint (it was, on mobile, at ~7 s) */
+    let timer = 0;
+    const cancel = whenEngaged(() => { timer = window.setTimeout(() => setVisible(true), 700); }, 0, true);
+    return () => { cancel(); window.clearTimeout(timer); };
   }, []);
 
   if (!visible) return null;

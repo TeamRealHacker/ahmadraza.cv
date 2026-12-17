@@ -28,7 +28,7 @@ d.classList.toggle('dark',t==='dark');d.style.colorScheme=t;localStorage.removeI
 try{
 var p=location.pathname;
 if((p==='/'||!sessionStorage.getItem('${INTRO_KEY}'))&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/^\\/(admin|vault)/.test(p)&&!/bot|crawl|spider|slurp|lighthouse|pagespeed/i.test(navigator.userAgent)){
-sessionStorage.setItem('${INTRO_KEY}','1');d.setAttribute('data-intro','');
+sessionStorage.setItem('${INTRO_KEY}','1');d.setAttribute('data-intro','');d.setAttribute('data-introed','');
 var done=function(){d.removeAttribute('data-intro');['keydown','pointerdown','wheel','touchstart'].forEach(function(e){removeEventListener(e,done,true)})};
 ['keydown','pointerdown','wheel','touchstart'].forEach(function(e){addEventListener(e,done,{capture:true,passive:true})});
 setTimeout(done,2050);

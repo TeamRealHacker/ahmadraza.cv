@@ -7,6 +7,7 @@ import { ChevL, ChevR, ExpandIcon, LockIcon, PauseIcon, PlayIcon, ShrinkIcon } f
 import { GithubIcon } from "./icons";
 import { play } from "@/lib/sound";
 import { fillBox } from "@/lib/fill";
+import { imageVariant } from "@/data/image-variants";
 import { TypedHeading } from "@/components/typed";
 
 export type Reel = {
@@ -456,7 +457,7 @@ export function Projector({ reels }: { reels: Reel[] }) {
               onClick={() => go(n)}
             >
               <span className="rail-img">
-                <Image src={r.image} alt="" aria-hidden="true" {...fillBox(160, 100)} sizes="150px" />
+                <Image src={imageVariant(r.image, 320)} alt="" aria-hidden="true" {...fillBox(160, 100)} sizes="150px" loading="lazy" />
               </span>
               <span className="rail-n" aria-hidden="true">{pad(n + 1)}</span>
               <span className="rail-t" aria-hidden="true">{r.title}</span>
