@@ -1,5 +1,25 @@
 # Changelog
 
+## Pixel moon — 2026-12-17 (branch `pixel-moon`, from `hark-minimal` c5425ee)
+
+### Changed
+- **Footer moon is pixel art now**: `pixel-moon.tsx` draws a 70-px dithered moon (8-tone indigo/lavender
+  palette, Bayer shading, pixel craters, slow rotation) with a 1-px glow ring, an ASCII corona in a 3x5
+  pixel font (` .:-=+*#%@`) with a moving scanline shimmer, a limb glint and twinkling pixel stars, all in
+  one 126x126 canvas upscaled with `image-rendering: pixelated`. 12 fps only while on screen, tab
+  visible and motion allowed; one frame for reduced motion. Textures are generated in code (no images).
+  The "earth" egg is a pixel earth (oceans, land, desert, ice, clouds); the moon-click crack is a pixel crack.
+- **Pixel planet and nebula** (`pixel-horizon.tsx`): low-res canvases painted once per resize/theme.
+  Stars are crisp pixel squares, twinkles are pixel crosses, the shooting star has a stepped trail.
+- Same pixel moon/planet on `/do-not-click` and `/do-not-click/nothing-here`.
+- **The red button is a sticker at a truly random spot** (`DncFloat` in the layout, every page except the
+  do-not-click rooms and private routes): measures content boxes once when idle, throws random darts
+  (grid sweep fallback) for a spot that covers no text, link, image, panel or fixed chrome, pins it with
+  `position: absolute` and a small tilt. Different spot per page and per reload; CLS 0; keyboard reachable.
+
+### Removed
+- `public/fx/space/moon*.webp`, `earth*.webp`; the `DncSlot` slots between sections.
+
 ## v2 "Rift" — 2026-12-03 (branch `v2-rift`, from `hark-minimal`)
 
 ### Added

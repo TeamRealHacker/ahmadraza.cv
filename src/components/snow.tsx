@@ -28,7 +28,7 @@ import { subscribe, isScrolling } from "@/lib/ticker";
 
 const SELECTORS = [
   ".dock-glass", ".avatar", ".cv-btn", ".btn", ".links a", ".msg-cta", ".gh-card", ".quote",
-  ".theater", ".wcard", ".gh-repo", ".oss-ship", ".react", ".page-head .btn", ".dncb-plate",
+  ".theater", ".wcard", ".gh-repo", ".oss-ship", ".react", ".page-head .btn",
 ].join(",");
 /** How far the dock slides down when it tucks away (matches .dock[data-hide] in globals.css). */
 const DOCK_HIDE = 120;

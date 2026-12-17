@@ -2,18 +2,19 @@ import Link from "next/link";
 import { VisitorCounter } from "./visitor-counter";
 import { site } from "@/data/site";
 import { Satellite } from "./space-bits";
+import { PixelMoon } from "./pixel-moon";
+import { PixelHorizon, PixelNebula } from "./pixel-horizon";
 
 /*
- * The last scene: deep space (dusk lavender in light mode). A moon rises over
- * a planet's curved horizon, snow settles on it, and a tiny pixel satellite
- * tows the "afternote - nothing here" banner across the sky.
+ * The last scene, in pixels: deep space (dusk lavender in light mode). A
+ * pixel moon with an ASCII corona rises over a pixel planet, snow settles on
+ * it, and a tiny pixel satellite tows the "afternote - nothing here" banner.
  *
- * Cost: everything is static paint except a few compositor-only animations
- * (the moon surface turns at 6 steps a second, the satellite flies, a few
- * stars twinkle), and those only run while the footer is on screen
- * ([data-run], set by the eggs chunk's IntersectionObserver). No canvas, no
- * WebGL, no backdrop-filter, no per-frame JS. The moon is one 21 KB webp.
- * The banner lettering is public/fx/banner.svg used as a CSS mask.
+ * Cost: the moon is one 126x126 canvas redrawn at 12 fps only while it is on
+ * screen (pixel-moon.tsx); the planet and nebula are low-res canvases painted
+ * once per resize or theme flip (pixel-horizon.tsx). The rest is static paint
+ * plus a few compositor-only animations gated by [data-run]. No WebGL, no
+ * backdrop-filter, no images for the moon.
  */
 
 const TWINKLES = [
@@ -32,7 +33,7 @@ export function SiteFooter() {
             <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i * 0.73) % 4}s` }} />
           ))}
         </div>
-        <div className="fs-nebula" />
+        <PixelNebula className="fs-nebula" />
       </div>
 
       <div className="col foot-content">
@@ -67,15 +68,8 @@ export function SiteFooter() {
         </div>
 
         <div className="fs-moon-wrap" data-rv="" data-in="">
-          <span className="fs-halo" aria-hidden="true" />
-          <div className="foot-moon" role="button" tabIndex={0} aria-label="The moon. Go on, poke it." data-world="moon">
-            <span className="fs-surface" aria-hidden="true">
-              <img className="fs-tex fs-tex-moon" src="/fx/space/moon.webp" alt="" width={640} height={640} loading="lazy" decoding="async" />
-              <img className="fs-tex fs-tex-earth" data-src="/fx/space/earth.webp" alt="" width={640} height={640} decoding="async" />
-            </span>
-            <span className="fs-light" aria-hidden="true" />
-            <span className="fs-crack" aria-hidden="true" />
-          </div>
+          <PixelMoon className="fs-pix" />
+          <div className="foot-moon" role="button" tabIndex={0} aria-label="The moon. Go on, poke it." data-world="moon" />
           <span className="fs-astro" aria-hidden="true">
             <svg viewBox="0 0 9 11" shapeRendering="crispEdges" focusable="false">
               <rect className="a-suit" x="2" y="0" width="5" height="5" />
@@ -90,7 +84,7 @@ export function SiteFooter() {
         </div>
 
         <button type="button" className="fs-shoot" tabIndex={-1} aria-label="A shooting star. Make a wish." />
-        <div className="fs-horizon" aria-hidden="true" />
+        <PixelHorizon className="fs-horizon" />
 
         <div className="col foot-end">
           <span data-localtime="">Made with chai &amp; snow in {site.location.split(",")[0]}.</span>

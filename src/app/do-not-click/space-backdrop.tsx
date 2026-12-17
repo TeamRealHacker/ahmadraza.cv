@@ -1,17 +1,18 @@
 import { Satellite } from "@/components/space-bits";
+import { PixelMoon } from "@/components/pixel-moon";
+import { PixelHorizon, PixelNebula } from "@/components/pixel-horizon";
 
-/** The rooms' backdrop: stars, a big moon over a planet's horizon, and (optionally) the banner flying past. Static paint + compositor animations. */
+/** The rooms' backdrop, in pixels: stars, the pixel moon with its ASCII corona over a pixel planet, and (optionally) the banner flying past. */
 export function SpaceBackdrop({ banner = false, moon = "rise" }: { banner?: boolean; moon?: "rise" | "big" }) {
   return (
     <div className={`pk-space pk-moon-${moon}`} aria-hidden="true">
       <div className="pk-stars" />
       <div className="pk-stars pk-stars-b" />
-      <div className="pk-nebula" />
+      <PixelNebula className="pk-nebula" />
       <div className="pk-moon">
-        <img src="/fx/space/moon.webp" alt="" width={640} height={640} decoding="async" fetchPriority="low" />
-        <span className="pk-moon-light" />
+        <PixelMoon className="pk-pix" />
       </div>
-      <div className="pk-horizon" />
+      {moon === "rise" ? <PixelHorizon className="pk-horizon" /> : null}
       {banner ? (
         <div className="pk-flight">
           <div className="fs-arc">

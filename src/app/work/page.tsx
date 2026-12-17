@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { DncSlot } from "@/components/dnc-button";
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -71,9 +70,7 @@ export default async function WorkPage() {
           })}
         </ul>
       </section>
-      <div className="col"><DncSlot slot={0} of={2} /></div>
       <OpenSource id="oss-work-title" />
-      <div className="col"><DncSlot slot={1} of={2} /></div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

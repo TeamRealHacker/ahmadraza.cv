@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import localFont from "next/font/local";
 import { Chrome } from "@/components/chrome";
 import { SiteFooter } from "@/components/site-footer";
+import { DncFloat } from "@/components/dnc-button";
 import { Intro } from "@/components/intro";
 import { Providers } from "@/components/providers";
 import { themeInitScript } from "@/lib/theme";
@@ -133,6 +134,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Intro />
         <a href="#main" className="skip-link">Skip to content</a>
         <Providers>{children}</Providers>
+        <DncFloat />
         <SiteFooter />
         <Chrome />
         <Analytics />

@@ -320,10 +320,6 @@ function footerScene() {
 function setWorld(w: "earth" | "moon") {
   const moon = document.querySelector<HTMLElement>(".foot-moon");
   if (!moon) return false;
-  if (w === "earth") {
-    const img = moon.querySelector<HTMLImageElement>(".fs-tex-earth");
-    if (img && !img.src && img.dataset.src) img.src = img.dataset.src;
-  }
   moon.setAttribute("data-world", w);
   return true;
 }
@@ -334,7 +330,7 @@ let bodies: Body[] | null = null, gRaf = 0;
 const GRAV_SEL = [
   "main .avatar", "main .cv-wrap", "main .profile-name", "main .profile-handle", "main .profile-bio", "main .profile-meta",
   "main .btn", "main .sec-title", "main .sec-link", "main .row", "main .chip", "main .links a", "main .wcard", "main .gh-repo",
-  "main .msg-cta", "main .quote", "main .dncb", "main .page-title", "main .prose p", "main .gh-card", "main .theater",
+  "main .msg-cta", "main .quote", "main .page-title", "main .prose p", "main .gh-card", "main .theater",
   ".site-foot .foot-big", ".site-foot .foot-kicker", ".site-foot .btn", ".site-foot .foot-main",
 ].join(",");
 function gravityOn() {

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { DncSlot } from "@/components/dnc-button";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHead } from "@/components/page-head";
@@ -65,13 +64,11 @@ export default function AboutPage() {
         </ol>
       </section>
 
-      <div className="col"><DncSlot slot={0} of={2} /></div>
       <section className="col sec" aria-labelledby="skills">
         <div className="sec-head"><TypedHeading id="skills" className="sec-title" text="Toolbox" /></div>
         <ul className="chips">{site.skills.map((s) => <li key={s} className="chip">{s}</li>)}</ul>
       </section>
 
-      <div className="col"><DncSlot slot={1} of={2} /></div>
       <section className="col sec" aria-labelledby="find">
         <div className="sec-head"><TypedHeading id="find" className="sec-title" text="Find Ahmad Raza (MrReal) online" /></div>
         <SocialLinks />

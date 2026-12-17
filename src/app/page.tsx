@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { DncSlot } from "@/components/dnc-button";
 import Link from "next/link";
 import { CvButton } from "@/components/cv-button";
 import { Projector, type Reel } from "@/components/projector";
@@ -61,7 +60,6 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      <div className="col"><DncSlot slot={0} of={4} /></div>
 
       <section className="col sec" aria-labelledby="exp-title">
         <div className="sec-head">
@@ -79,7 +77,6 @@ export default async function HomePage() {
       </section>
 
       <div className="col"><Reviews /></div>
-      <div className="col"><DncSlot slot={1} of={4} /></div>
 
       <div className="col sec">
         <Projector
@@ -99,11 +96,9 @@ export default async function HomePage() {
       </div>
 
       <GithubSection />
-      <div className="col"><DncSlot slot={2} of={4} /></div>
 
       <OpenSource />
 
-      <div className="col"><DncSlot slot={3} of={4} /></div>
       <section className="col sec" aria-labelledby="links-title">
         <div className="sec-head"><TypedHeading id="links-title" className="sec-title" text="Links" /></div>
         <SocialLinks />
