@@ -31,6 +31,9 @@
   --pad: 20px;
   --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument-italic), "Iowan Old Style", Georgia, serif;
+  --font-name: var(--font-name-face), "Iowan Old Style", Georgia, serif;
+  --font-pixel: var(--font-pixel-face), ui-monospace, monospace;
+  --font-comic: var(--font-comic-face), "Comic Sans MS", "Chalkboard SE", sans-serif;
   /* cover light: bulb is ON in light mode → one soft cool-white pool, near the bulb */
   --light-glow: 214, 222, 246;
   --cover-a: .42; --cover-b: .1;
@@ -242,7 +245,7 @@ a.row:hover .row-title { color: var(--accent-hover); }
 }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .profile-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
-.profile-name { margin-top: 14px; font-size: 24px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; }
+.profile-name { margin-top: 12px; font-family: var(--font-name); font-size: clamp(36px, 7vw, 44px); line-height: 1.02; font-weight: 400; letter-spacing: -.012em; }
 .verified { display: inline-block; width: 19px; height: 19px; vertical-align: -2px; margin-left: 6px; color: var(--accent); }
 .profile-handle { color: var(--muted); font-size: 14px; margin-top: 2px; }
 .profile-bio { margin-top: 12px; font-size: 15px; line-height: 1.6; max-width: 540px; }
@@ -2331,70 +2334,7 @@ html.fx-snow .ip-fab-thumb { filter: blur(9px) saturate(1.5); }
   .dock[data-hide] { transform: translate(-50%, 0); }
 }
 
-/* ======================================================================
-   FOOTER — pixel afternote ticker, the red button, a corner dare
-   ====================================================================== */
-.site-foot { position: relative; padding: 8px 0 104px; }
-.site-foot .foot-main { margin-top: 26px; }
-.foot-end { margin-top: 6px; padding-top: 0; border-top: 0; }
-.foot-top { display: inline-flex; gap: 4px; }
-.foot-top span { display: inline-block; transition: transform .35s var(--spring); }
-.foot-top:hover span { transform: translateY(-3px); }
-
-/* the ticker: one masked strip, translated on the compositor; runs only while on screen */
-.ticker {
-  position: relative; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 4px 0 12px;
-  border-radius: 12px; background: color-mix(in oklab, var(--surface) 82%, transparent);
-  border: 1px solid var(--line); overflow: hidden;
-  background-image: radial-gradient(color-mix(in oklab, var(--fg) 7%, transparent) .8px, transparent .9px);
-  background-size: 6px 6px;
-}
-.ticker-tag {
-  flex: none; font: 600 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase;
-  color: var(--accent-ink); padding: 5px 7px; border-radius: 6px; background: color-mix(in oklab, var(--accent) 13%, transparent);
-}
-.ticker-win { position: relative; flex: 1; height: 21px; overflow: hidden; contain: strict; }
-.ticker-win::before, .ticker-win::after { /* soft edges: static overlays, not a mask on the moving layer */
-  content: ""; position: absolute; top: 0; bottom: 0; width: 28px; z-index: 1; pointer-events: none;
-}
-.ticker-win::before { left: 0; background: linear-gradient(90deg, color-mix(in oklab, var(--surface) 96%, var(--bg)), transparent); }
-.ticker-win::after { right: 0; background: linear-gradient(-90deg, color-mix(in oklab, var(--surface) 96%, var(--bg)), transparent); }
-.ticker-track {
-  position: absolute; left: 0; top: 0; height: 21px; width: calc(100% + 570px * 2);
-  background: var(--accent);
-  -webkit-mask: url("/fx/ticker.svg") 0 0 / 570px 21px repeat-x; mask: url("/fx/ticker.svg") 0 0 / 570px 21px repeat-x;
-  image-rendering: pixelated;
-  animation: tickerRun 14s steps(190) infinite; animation-play-state: paused; will-change: transform;
-}
-.dark .ticker-track { background: #a5b4fc; }
-.ticker[data-run] .ticker-track { animation-play-state: running; }
-@keyframes tickerRun { to { transform: translate3d(-570px, 0, 0); } }
-@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
-
-/* the red ASCII button */
-.dnc-wrap { display: grid; justify-items: center; gap: 6px; margin-top: 30px; }
-.dnc-ascii {
-  --red: #d93a40; display: block; border-radius: 10px; color: var(--red); padding: 4px 8px;
-  transition: transform .3s var(--spring), color .2s, background-color .2s;
-}
-.dark .dnc-ascii { --red: #ef5b5f; }
-.dnc-ascii pre { margin: 0; font: 600 12.5px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0; white-space: pre; }
-.dnc-ascii:hover { background: color-mix(in oklab, var(--red) 9%, transparent); animation: dncShake .42s var(--ease) 1; }
-.dnc-ascii:active { transform: scale(.97); }
-.dnc-ascii:focus-visible { outline-color: var(--red); }
-.dnc-note { font-size: 11.5px; color: var(--faint); font-style: italic; font-family: var(--font-serif); }
-@keyframes dncShake { 20% { transform: translateX(-3px) rotate(-.6deg); } 40% { transform: translateX(3px) rotate(.6deg); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
-@media (max-width: 380px) { .dnc-ascii pre { font-size: 10.5px; } }
-@media (prefers-reduced-motion: reduce) { .dnc-ascii:hover { animation: none; } }
-
-/* the tiny dare in the far corner */
-.dnc-corner {
-  position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: 14px;
-  font: 500 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; text-transform: lowercase;
-  color: var(--faint); padding: 6px 9px; border-radius: 8px; border: 1px dashed var(--line-strong);
-  transition: color .2s, border-color .2s, transform .3s var(--spring);
-}
-.dnc-corner:hover, .dnc-corner:focus-visible { color: #d93a40; border-color: color-mix(in oklab, #d93a40 50%, transparent); transform: rotate(-2deg); }
+/* FOOTER: see the CINEMATIC FOOTER section at the end of this file */
 
 /* hidden lines: hover (or focus / tap) a marked word for a little aside */
 .egg-hint { position: relative; cursor: help; border-radius: 3px; }
@@ -2408,3 +2348,411 @@ html.fx-snow .ip-fab-thumb { filter: blur(9px) saturate(1.5); }
 .egg-hint:is(:hover, :focus-visible, :focus)::after { opacity: 1; transform: translate(-50%, 0); }
 .egg-hint:focus { outline: none; }
 .egg-hint:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ======================================================================
+   CINEMATIC FOOTER — the last scene. Deep space at night, a dusk lavender
+   sky in light mode. A moon rises over a planet's horizon, snow settles on
+   it, a pixel satellite tows the afternote banner past. Static paint plus a
+   few compositor-only animations that run only while the footer is on
+   screen ([data-run]); nothing here reads layout or uses backdrop-filter.
+   ====================================================================== */
+body { display: flex; flex-direction: column; }
+body > .page-in, body > main { flex: 1 0 auto; }
+.site-foot {
+  --m: clamp(196px, 40vw, 340px);          /* moon size */
+  --hz: clamp(150px, 22vw, 190px);          /* planet surface height at the bottom */
+  --sky1: #090a14; --sky2: #070812; --sky3: #04050b;
+  --neb-a: 99, 102, 241; --neb-b: 139, 92, 246; --neb-o: .16;
+  --star-rgb: 226, 230, 255;
+  --planet-a: #0c0d1a; --planet-b: #05060c; --rim: 165, 180, 252;
+  --moon-shade: 6, 7, 16; --moon-o: 1;
+  --banner-cloth: #eef0ff; --banner-ink: #4338ca; --banner-edge: #c7cbf3;
+  --sat: #c7d2fe; --sat-hi: #eef2ff; --sat-panel: #6366f1; --sat-grid: #312e81; --beacon: #f87171;
+  --end-fg: rgba(226, 228, 245, .62); --end-fg-hi: #eef0ff;
+  position: relative; margin-top: auto; isolation: isolate; overflow: clip;
+  padding-top: clamp(84px, 12vw, 128px);
+  background: linear-gradient(180deg, transparent 0, var(--sky1) 26%, var(--sky2) 62%, var(--sky3) 100%);
+  color: var(--fg);
+}
+html:not(.dark) .site-foot {
+  --sky1: #ebe7fb; --sky2: #cfc6f3; --sky3: #a89de2;
+  --neb-a: 244, 194, 230; --neb-b: 167, 139, 250; --neb-o: .38;
+  --star-rgb: 255, 255, 255;
+  --planet-a: #4a4290; --planet-b: #2b2563; --rim: 255, 214, 240;
+  --moon-shade: 92, 80, 170; --moon-o: .9;
+  --banner-cloth: #ffffff; --banner-ink: #4f46e5; --banner-edge: #c4bdf0;
+  --sat: #ffffff; --sat-hi: #ffffff; --sat-panel: #4f46e5; --sat-grid: #c7d2fe; --beacon: #ef4444;
+  --end-fg: rgba(240, 236, 255, .78); --end-fg-hi: #ffffff;
+}
+.fs-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.fs-stars { position: absolute; inset: -20px; -webkit-mask: linear-gradient(180deg, transparent 0, #000 34%); mask: linear-gradient(180deg, transparent 0, #000 34%); }
+.fs-stars-a {
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, rgba(var(--star-rgb), .8), transparent),
+    radial-gradient(1px 1px at 120px 80px, rgba(var(--star-rgb), .55), transparent),
+    radial-gradient(1px 1px at 60px 150px, rgba(var(--star-rgb), .45), transparent),
+    radial-gradient(1px 1px at 180px 120px, rgba(var(--star-rgb), .7), transparent),
+    radial-gradient(1px 1px at 200px 20px, rgba(var(--star-rgb), .4), transparent);
+  background-size: 230px 180px;
+}
+.fs-stars-b {
+  background-image:
+    radial-gradient(1.6px 1.6px at 40px 60px, rgba(var(--star-rgb), .9), transparent),
+    radial-gradient(1.3px 1.3px at 260px 190px, rgba(var(--star-rgb), .75), transparent),
+    radial-gradient(1.8px 1.8px at 170px 250px, rgba(var(--star-rgb), .6), transparent);
+  background-size: 340px 290px; background-position: 70px 40px;
+}
+html:not(.dark) .fs-stars { opacity: .55; }
+.fs-nebula {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(40% 32% at 18% 58%, rgba(var(--neb-b), var(--neb-o)), transparent 70%),
+    radial-gradient(44% 36% at 84% 46%, rgba(var(--neb-a), var(--neb-o)), transparent 72%),
+    radial-gradient(60% 30% at 50% 100%, rgba(var(--rim), calc(var(--neb-o) * .8)), transparent 70%);
+}
+.fs-twinkles { position: absolute; inset: 0; }
+.fs-twinkles i {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgb(var(--star-rgb));
+  box-shadow: 0 0 6px 1px rgba(var(--star-rgb), .6); opacity: .25;
+  animation: fsTwinkle 4.2s steps(5) infinite; animation-play-state: paused;
+}
+@keyframes fsTwinkle { 50% { opacity: 1; transform: scale(1.35); } }
+
+.foot-content { position: relative; z-index: 2; }
+.foot-kicker { font: 400 10px/1 var(--font-pixel, ui-monospace), ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; color: var(--accent-ink); }
+.foot-big {
+  margin-top: 12px; font-family: var(--font-name), var(--font-serif); font-weight: 400; font-size: clamp(34px, 7vw, 52px);
+  line-height: 1.02; letter-spacing: -.015em; color: var(--fg); max-width: 13ch;
+}
+.foot-big em { font-family: var(--font-serif); font-style: italic; color: var(--accent-ink); }
+.dark .foot-big { color: #f2f1fa; }
+.foot-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.site-foot .foot-main { margin-top: 34px; }
+
+.fs-stage { position: relative; height: calc(var(--m) * .84 + var(--hz) + 40px); margin-top: 8px; }
+.fs-horizon {
+  position: absolute; z-index: 3; left: -70%; right: -70%; height: 1400px; bottom: calc(var(--hz) - 1400px);
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, var(--planet-a) 0, var(--planet-b) 100%);
+  box-shadow:
+    0 -1px 0 rgba(var(--rim), .55),
+    0 -10px 34px -6px rgba(var(--rim), .38),
+    0 -40px 90px -20px rgba(var(--rim), .22),
+    inset 0 14px 30px -12px rgba(var(--rim), .28);
+}
+.foot-end {
+  position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; margin: 0 auto;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px;
+  padding-bottom: calc(92px + env(safe-area-inset-bottom)); font-size: 12.5px; color: var(--end-fg);
+}
+.foot-end a { color: var(--end-fg); transition: color .2s; }
+.foot-end a:hover, .foot-end a:focus-visible { color: var(--end-fg-hi); }
+.foot-links { display: inline-flex; gap: 16px; }
+.foot-top { display: inline-flex; gap: 4px; }
+.foot-top span { display: inline-block; transition: transform .35s var(--spring); }
+.foot-top:hover span, .foot-top:focus-visible span { transform: translateY(-3px); }
+
+/* the moon */
+.fs-moon-wrap {
+  position: absolute; z-index: 1; left: 50%; width: var(--m); height: var(--m);
+  bottom: calc(var(--hz) - var(--m) * .16); margin-left: calc(var(--m) / -2);
+}
+html.rv .site-foot .fs-moon-wrap[data-rv] { opacity: 1; transform: none; transition: none; }
+.fs-moon-wrap.is-rising { animation: fsRise 2.4s cubic-bezier(.16, .84, .3, 1) both; }
+@keyframes fsRise { from { transform: translate3d(0, 34%, 0); } }
+.fs-halo {
+  position: absolute; inset: -38%; border-radius: 50%; pointer-events: none; opacity: .85;
+  background: radial-gradient(closest-side, rgba(var(--rim), .26), rgba(var(--rim), .1) 55%, transparent 100%);
+  transition: opacity .6s var(--ease), transform .8s var(--ease);
+}
+.foot-moon {
+  position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; cursor: var(--cur-pointer, pointer);
+  box-shadow: 0 0 0 1px rgba(var(--rim), .12), 0 0 46px -6px rgba(var(--rim), .45);
+  -webkit-tap-highlight-color: transparent; outline-offset: 6px;
+}
+.foot-moon:focus-visible { outline: 2px solid var(--accent); outline-offset: 8px; border-radius: 50%; }
+.fs-surface { position: absolute; inset: 0; border-radius: 50%; opacity: var(--moon-o); }
+.fs-tex {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none;
+  animation: fsSpin 400s steps(2400) infinite; animation-play-state: paused;
+}
+.fs-tex-earth { opacity: 0; visibility: hidden; animation-duration: 160s; animation-timing-function: steps(1600); }
+.foot-moon[data-world="earth"] .fs-tex-moon { opacity: 0; }
+.foot-moon[data-world="earth"] .fs-tex-earth { opacity: 1; visibility: visible; }
+@keyframes fsSpin { to { transform: rotate(360deg); } }
+.fs-light {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background:
+    radial-gradient(circle at 74% 24%, rgba(255, 255, 255, .2), transparent 42%),
+    radial-gradient(circle at 16% 88%, rgba(var(--moon-shade), .96) 0, rgba(var(--moon-shade), .84) 28%, rgba(var(--moon-shade), .34) 54%, transparent 70%),
+    radial-gradient(circle at 50% 50%, transparent 58%, rgba(var(--moon-shade), .45) 72%);
+  box-shadow: inset -8px 10px 18px -8px rgba(255, 255, 255, .8), inset 18px -22px 40px -4px rgba(var(--moon-shade), .6);
+}
+html:not(.dark) .fs-light { background-color: rgba(252, 250, 255, .26); }
+.foot-moon[data-world="earth"] { box-shadow: 0 0 0 1px rgba(125, 211, 252, .25), 0 0 50px -4px rgba(96, 165, 250, .6); }
+.foot-moon[data-world="earth"] .fs-light { box-shadow: inset -7px 9px 18px -6px rgba(186, 230, 253, .9), inset 14px -18px 34px -6px rgba(var(--moon-shade), .6); }
+.fs-crack {
+  position: absolute; inset: 0; opacity: 0; transition: opacity .25s; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-width='.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M52 44l-9-12-6-14M52 44l12-6 9-15M52 44l3 13-6 12 2 13M52 44l-14 5-12 9M64 38l7 7M43 32l-8 1M49 69l-8 4' opacity='.85'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mix-blend-mode: overlay;
+}
+.foot-moon[data-crack] .fs-crack { opacity: 1; }
+.foot-moon[data-crack] { animation: fsJolt .35s steps(3) 1; }
+@keyframes fsJolt { 33% { transform: translate(2px, -1px); } 66% { transform: translate(-2px, 1px); } }
+.fs-moon-wrap:hover .fs-halo, .fs-moon-wrap:focus-within .fs-halo { opacity: 1; transform: scale(1.06); }
+.fs-astro {
+  position: absolute; z-index: -1; right: 12%; top: 4%; width: 27px; height: 33px; opacity: 0;
+  transform: translate3d(0, 26px, 0); transition: transform .5s var(--spring), opacity .2s;
+}
+.fs-astro svg { width: 100%; height: 100%; }
+.fs-astro .a-suit { fill: #f4f4f8; } .fs-astro .a-visor { fill: #6366f1; } .fs-astro .a-pack { fill: #c7d2fe; }
+.fs-astro .a-arm { transform-box: fill-box; transform-origin: 0% 100%; }
+.fs-moon-wrap[data-astro] .fs-astro { opacity: 1; transform: translate3d(0, -22px, 0) rotate(8deg); }
+.fs-moon-wrap[data-astro] .a-arm { animation: fsWave .5s steps(2) 6; }
+@keyframes fsWave { 50% { transform: rotate(-50deg); } }
+
+/* the satellite with its banner */
+.fs-flight {
+  position: absolute; z-index: 2; top: 4%; left: 100%; display: block; pointer-events: none;
+  animation: fsFly 34s steps(816) infinite; animation-play-state: paused; will-change: transform; /* 24 updates/s, not 60 */
+}
+@keyframes fsFly { from { transform: translate3d(40px, 0, 0); } to { transform: translate3d(calc(-100vw - 100% - 80px), 0, 0); } }
+.fs-arc { display: flex; align-items: center; gap: 0; animation: fsArc 17s steps(408) infinite alternate; animation-play-state: paused; }
+@keyframes fsArc { from { transform: translate3d(0, 0, 0) rotate(-3deg); } to { transform: translate3d(0, 46px, 0) rotate(2deg); } }
+.fs-sat-svg { width: 48px; height: 27px; flex: none; image-rendering: pixelated; }
+.fs-sat-svg .fs-panel { fill: var(--sat-panel); } .fs-sat-svg .fs-panel-grid { fill: var(--sat-grid); }
+.fs-sat-svg .fs-body { fill: var(--sat); } .fs-sat-svg .fs-body-hi { fill: var(--sat-hi); } .fs-sat-svg .fs-strut { fill: var(--sat); }
+.fs-sat-svg .fs-beacon { fill: var(--beacon); animation: fsBeacon 1.2s steps(2) infinite; animation-play-state: paused; }
+@keyframes fsBeacon { 50% { opacity: .15; } }
+.fs-rope { width: 34px; height: 2px; flex: none; background: repeating-linear-gradient(90deg, var(--sat) 0 4px, transparent 4px 7px); opacity: .7; }
+.fs-banner {
+  position: relative; flex: none; display: grid; place-items: center; width: 316px; height: 26px;
+  background: var(--banner-cloth); border: 2px solid var(--banner-edge); border-left-width: 4px;
+  box-shadow: 3px 3px 0 rgba(4, 5, 12, .35);
+  transform-origin: 0 50%; animation: fsFlutter .9s steps(3) infinite; animation-play-state: paused;
+}
+.fs-banner::after { /* pixel swallowtail end */
+  content: ""; position: absolute; right: -12px; top: -2px; width: 12px; height: 26px; background: var(--banner-cloth);
+  clip-path: polygon(0 0, 100% 0, 45% 50%, 100% 100%, 0 100%);
+}
+.fs-banner-ink {
+  display: block; width: 296px; height: 14px; background: var(--banner-ink);
+  -webkit-mask: url("/fx/banner.svg") center / 296px 14px no-repeat; mask: url("/fx/banner.svg") center / 296px 14px no-repeat;
+}
+@keyframes fsFlutter { 33% { transform: skewY(.8deg) scaleY(.96); } 66% { transform: skewY(-.8deg); } }
+.site-foot[data-run] :is(.fs-flight, .fs-arc, .fs-banner, .fs-beacon, .fs-twinkles i, .fs-tex) { animation-play-state: running; }
+
+/* shooting star (the eggs chunk launches one now and then; click it to wish) */
+.fs-shoot {
+  position: absolute; z-index: 2; top: 6%; left: 62%; width: 150px; height: 40px; padding: 0; border: 0; background: none;
+  opacity: 0; pointer-events: none; transform: rotate(-24deg); cursor: var(--cur-pointer, pointer);
+}
+.fs-shoot::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 19px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, #fff, rgba(var(--rim), .55) 30%, transparent);
+  box-shadow: 0 0 8px rgba(255, 255, 255, .7);
+}
+.fs-shoot[data-go] { pointer-events: auto; animation: fsShoot 2.2s cubic-bezier(.3, .2, .5, 1) both; }
+@keyframes fsShoot {
+  from { opacity: 0; transform: rotate(-24deg) translate3d(80px, 0, 0); }
+  12% { opacity: 1; }
+  70% { opacity: 1; }
+  to { opacity: 0; transform: rotate(-24deg) translate3d(-340px, 0, 0); }
+}
+
+@media (max-width: 560px) {
+  .fs-banner { width: 238px; height: 22px; }
+  .fs-banner::after { height: 22px; }
+  .fs-banner-ink { width: 222px; height: 10.5px; -webkit-mask-size: 222px 10.5px; mask-size: 222px 10.5px; }
+  .fs-sat-svg { width: 36px; height: 20px; }
+  .site-foot { --hz: 206px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fs-flight { animation: none; left: 34%; }
+  .fs-arc, .fs-banner, .fs-beacon, .fs-twinkles i, .fs-tex { animation: none; }
+  .fs-moon-wrap.is-rising, .foot-moon[data-crack] { animation: none; }
+}
+@media print { .fs-stage, .fs-sky { display: none; } }
+
+/* ======================================================================
+   THE BIG RED BUTTON — a physical emergency button framed in ASCII.
+   Lives in one random spot per visit (DncSlot). Transforms only.
+   ====================================================================== */
+.dncb {
+  --red: #e5383b; --red-d: #9b1c22; --red-l: #ff7a7c; --ink: var(--muted);
+  width: fit-content; margin: 40px auto 8px; display: grid; justify-items: stretch;
+  font-family: var(--font-pixel, ui-monospace), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.dncb-ascii { margin: 0; font: 500 12px/1.1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0; white-space: pre; color: var(--ink); }
+.dncb-body { position: relative; display: grid; justify-items: center; gap: 12px; padding: 18px 26px 14px; }
+.dncb-body::before, .dncb-body::after {
+  content: "|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A|\A"; white-space: pre; position: absolute; top: 0; bottom: 0; overflow: hidden;
+  font: 500 12px/1.1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink);
+}
+.dncb-body::before { left: 0; } .dncb-body::after { right: 0; }
+.dncb-btn { position: relative; display: block; width: 150px; height: 118px; perspective: 520px; border-radius: 20px; -webkit-tap-highlight-color: transparent; }
+.dncb-btn:focus-visible { outline: 2px solid var(--red); outline-offset: 6px; }
+.dncb-plate {
+  position: absolute; inset: 10px 0 0; border-radius: 18px;
+  background: linear-gradient(180deg, #3a3b44, #1c1d24 60%, #121318);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -2px 4px rgba(0, 0, 0, .6),
+    0 2px 0 #0b0b10, 0 14px 26px -10px rgba(0, 0, 0, .65), 0 0 0 1px rgba(0, 0, 0, .5);
+}
+html:not(.dark) .dncb-plate { background: linear-gradient(180deg, #4a4b55, #2a2b33 60%, #1d1e24); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 4px rgba(0,0,0,.5), 0 2px 0 #15151b, 0 16px 26px -12px rgba(40, 30, 90, .55); }
+.dncb-hazard { /* yellow/black hazard ring painted around the well */
+  position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%;
+  background: repeating-conic-gradient(#f5c518 0 15deg, #17171b 15deg 30deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 80%, #000 81%); mask: radial-gradient(closest-side, transparent 80%, #000 81%);
+  opacity: .95;
+}
+.dncb-well {
+  position: absolute; left: 50%; top: 50%; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #0c0c10, #26262e 70%, #3a3a44);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .12);
+}
+.dncb-cap {
+  position: absolute; left: 6px; top: 3px; right: 6px; bottom: 9px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, var(--red-l), var(--red) 42%, var(--red-d) 100%);
+  box-shadow: 0 7px 0 #6d1116, 0 9px 8px rgba(0, 0, 0, .55), inset 0 -4px 7px rgba(80, 0, 6, .55), inset 0 2px 2px rgba(255, 200, 200, .5);
+  transition: transform .09s ease-out, box-shadow .09s ease-out;
+}
+.dncb-shine { position: absolute; left: 22%; top: 12%; width: 34%; height: 22%; border-radius: 50%; background: rgba(255, 255, 255, .55); filter: blur(1.5px); transform: rotate(-18deg); }
+.dncb[data-press] .dncb-cap { transform: translate3d(0, 6px, 0); box-shadow: 0 1px 0 #6d1116, 0 2px 3px rgba(0, 0, 0, .6), inset 0 -2px 5px rgba(80, 0, 6, .6), inset 0 2px 2px rgba(255, 200, 200, .4); }
+.dncb[data-fired] .dncb-cap { background: radial-gradient(circle at 38% 30%, #ffb3b4, #ff4b4f 42%, #b3121a 100%); }
+.dncb-screw { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #a1a1aa, #3f3f46); box-shadow: inset 0 0 0 1px rgba(0,0,0,.4); }
+.dncb-screw::after { content: ""; position: absolute; left: 1px; right: 1px; top: 3px; height: 1px; background: rgba(0,0,0,.6); transform: rotate(35deg); }
+.dncb-screw.s1 { left: 9px; top: 9px; } .dncb-screw.s2 { right: 9px; top: 9px; } .dncb-screw.s3 { left: 9px; bottom: 9px; } .dncb-screw.s4 { right: 9px; bottom: 9px; }
+/* the acrylic safety cover, hinged on its top edge */
+.dncb-cover {
+  position: absolute; left: 30px; right: 30px; top: 20px; height: 88px; border-radius: 14px 14px 16px 16px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .06) 45%, rgba(255, 255, 255, .16));
+  border: 1px solid rgba(255, 255, 255, .45); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 6px 14px -6px rgba(0,0,0,.5);
+  transform-origin: 50% 0; transform: rotateX(0deg); transition: transform .45s var(--spring);
+  pointer-events: none;
+}
+.dncb-cover::before { /* a red-striped warning sticker on the lid */
+  content: "!"; position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+  font: 700 9px/1 var(--font-pixel, ui-monospace), monospace; color: #fff; background: rgba(229, 56, 59, .85); padding: 2px 5px; border-radius: 3px;
+}
+.dncb-hinge { position: absolute; left: 10px; right: 10px; top: -4px; height: 5px; border-radius: 3px; background: linear-gradient(180deg, #d4d4d8, #71717a); }
+.dncb[data-open] .dncb-cover { transform: rotateX(-118deg); }
+.dncb-label { margin: 0; font: 400 12px/1.2 var(--font-pixel, ui-monospace), ui-monospace, monospace; letter-spacing: .04em; color: var(--red); text-transform: uppercase; }
+.dark .dncb { --red: #ff5a5f; }
+.dncb-caret { color: var(--ink); }
+.dncb-blink { animation: dncBlink 1s steps(1) infinite; }
+@keyframes dncBlink { 50% { opacity: 0; } }
+.dncb[data-open] .dncb-label { animation: dncNag .4s steps(2) 2; }
+@keyframes dncNag { 50% { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) {
+  .dncb-cover { transition: none; } .dncb-blink, .dncb[data-open] .dncb-label { animation: none; }
+}
+
+/* ======================================================================
+   MICRO-INTERACTIONS — small surprises on hover / focus / tap.
+   Transforms and opacity only; the tilt is the one bit of JS (eggs chunk),
+   writing two CSS vars from a rect read once on pointerenter.
+   ====================================================================== */
+.tt-w { display: inline-block; white-space: nowrap; }
+.tt-w .tt-c { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  /* name + section headings: the letters ripple up, one after another */
+  :is(.profile-name, .sec-title, .page-title) .tt-w .tt-c { transition: translate .38s var(--spring), rotate .38s var(--spring); transition-delay: calc(var(--i) * 22ms); }
+  :is(.profile-name, .sec-title, .page-title):hover .tt-w .tt-c { translate: 0 -.12em; }
+  :is(.profile-name, .page-title):hover .tt-w .tt-c:nth-child(odd) { rotate: -4deg; }
+  :is(.profile-name, .page-title):hover .tt-w .tt-c:nth-child(even) { rotate: 3deg; }
+  .sec-title { position: relative; }
+  .sec-title::after {
+    content: "❄"; position: absolute; margin-left: 6px; font-size: .9em; color: var(--accent); opacity: 0;
+    transform: translate3d(-4px, 2px, 0) rotate(-90deg) scale(.6); transition: opacity .25s var(--ease), transform .5s var(--spring);
+  }
+  .sec-title:hover::after { opacity: .9; transform: none; }
+  /* the scatter egg (double-click his name) */
+  .egg-scatter .tt-w .tt-c { transition: translate .5s cubic-bezier(.2, .9, .3, 1.2), rotate .5s ease-out !important; transition-delay: 0ms !important; }
+
+  /* avatar: a curious tilt */
+  .avatar { transition: transform .45s var(--spring); }
+  .profile .avatar:hover, .about-top .avatar:hover { transform: rotate(-6deg) scale(1.04); }
+
+  /* buttons: a puff of snow off the top edge */
+  .btn { position: relative; }
+  .btn::after {
+    content: ""; position: absolute; left: 50%; top: 0; width: 3px; height: 3px; border-radius: 50%; pointer-events: none; opacity: 0;
+    background: #fff; box-shadow: -10px 2px 0 #fff, 9px 1px 0 #fff, -4px -3px 0 rgba(255,255,255,.8), 5px -2px 0 rgba(255,255,255,.9);
+  }
+  html:not(.dark) .btn::after { background: #c3cde3; box-shadow: -10px 2px 0 #c3cde3, 9px 1px 0 #c3cde3, -4px -3px 0 #d5dcec, 5px -2px 0 #d5dcec; }
+  .btn:is(:hover, :focus-visible)::after { animation: puff .7s var(--ease) 1; }
+  @keyframes puff { 0% { opacity: 0; transform: translate3d(0, 2px, 0) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate3d(0, -14px, 0) scale(1.15); } }
+
+  /* chips: hop with a little tilt and a puff */
+  .chip { position: relative; display: inline-block; transition: transform .35s var(--spring), color .2s, border-color .2s; }
+  .chip:hover { transform: translate3d(0, -3px, 0) rotate(-3deg); color: var(--fg); border-color: var(--line-strong); }
+  .chip:nth-child(even):hover { transform: translate3d(0, -3px, 0) rotate(3deg); }
+  .chip:nth-child(3n):hover { transform: translate3d(0, -4px, 0) scale(1.06); }
+  .chip::after {
+    content: ""; position: absolute; left: 50%; top: -2px; width: 2px; height: 2px; border-radius: 50%; opacity: 0; pointer-events: none;
+    background: var(--accent); box-shadow: -7px 1px 0 var(--accent), 6px 0 0 var(--accent);
+  }
+  .chip:hover::after { animation: puff .6s var(--ease) 1; }
+
+  /* social pills: each icon does its own little thing */
+  .links a svg { transition: transform .4s var(--spring); }
+  .links li:nth-child(4n+1) a:is(:hover, :focus-visible) svg { animation: icoWiggle .5s ease-in-out 1; }
+  .links li:nth-child(4n+2) a:is(:hover, :focus-visible) svg { animation: icoSpin .6s var(--ease) 1; }
+  .links li:nth-child(4n+3) a:is(:hover, :focus-visible) svg { animation: icoHop .5s var(--spring) 1; }
+  .links li:nth-child(4n) a:is(:hover, :focus-visible) svg { animation: icoTada .6s ease-in-out 1; }
+  @keyframes icoWiggle { 25% { transform: rotate(-14deg); } 50% { transform: rotate(12deg); } 75% { transform: rotate(-6deg); } }
+  @keyframes icoSpin { to { transform: rotate(360deg); } }
+  @keyframes icoHop { 40% { transform: translateY(-5px) scale(1.1); } 70% { transform: translateY(1px) scaleX(1.1) scaleY(.9); } }
+  @keyframes icoTada { 20% { transform: scale(.9) rotate(-6deg); } 40%, 80% { transform: scale(1.15) rotate(6deg); } 60% { transform: scale(1.15) rotate(-6deg); } }
+
+  /* dock: icons squash and stretch, the theme icon flips */
+  .dock-item:is(:hover, :focus-visible) > svg { animation: icoSquash .5s var(--spring) 1; }
+  @keyframes icoSquash { 30% { transform: scale(1.18, .82) translateY(2px); } 60% { transform: scale(.92, 1.1) translateY(-3px); } }
+
+  /* rows: a flake drifts in at the start */
+  .row { position: relative; }
+  .row::before {
+    content: "❄"; position: absolute; left: -18px; top: 50%; font-size: 10px; color: var(--accent); opacity: 0; pointer-events: none;
+    transform: translate3d(-6px, -50%, 0) rotate(-120deg); transition: opacity .25s, transform .5s var(--spring);
+  }
+  .row:hover::before { opacity: .8; transform: translate3d(0, -50%, 0); }
+
+  /* links: a snowflake slides in after underlined links */
+  .link-u, .sec-link, .foot a, .foot-end a { position: relative; }
+  .link-u::after, .sec-link::after {
+    content: "❄"; position: absolute; right: -14px; top: -4px; font-size: 9px; color: var(--accent); opacity: 0; pointer-events: none;
+    transform: translate3d(-6px, 4px, 0) rotate(-90deg) scale(.5); transition: opacity .2s, transform .45s var(--spring);
+  }
+  .link-u:is(:hover, :focus-visible)::after, .sec-link:is(:hover, :focus-visible)::after { opacity: 1; transform: none; }
+
+  /* cards: tilt toward the pointer, a frost glint sweeps across */
+  .wcard, .gh-repo, .msg-cta { position: relative; }
+  .wcard::after, .gh-repo::after, .msg-cta::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+    background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .22) 47%, rgba(220, 228, 255, .32) 50%, transparent 60%);
+    transform: translate3d(-110%, 0, 0); opacity: 0;
+  }
+  .gh-repo, .msg-cta { overflow: hidden; }
+  :is(.wcard, .gh-repo, .msg-cta):is(:hover, :focus-visible)::after { opacity: 1; transform: translate3d(110%, 0, 0); transition: transform .9s var(--ease), opacity .2s; }
+  :is(.wcard, .gh-repo, .msg-cta)[data-tilt] {
+    transform: perspective(900px) translate3d(0, -4px, 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .14s linear, box-shadow .4s var(--ease), border-color .3s var(--ease);
+  }
+
+  /* footer: the sled slides up */
+  .foot-top span { transition: transform .45s var(--spring); }
+  .foot-top:is(:hover, :focus-visible) span { transform: translate3d(0, -4px, 0) rotate(-10deg); }
+  /* twinkle stars flare when the pointer passes */
+  .fs-twinkles { pointer-events: auto; }
+  .fs-sky { pointer-events: none; }
+  .fs-twinkles i { pointer-events: auto; transition: transform .3s var(--spring); }
+  .fs-twinkles i::before { content: ""; position: absolute; inset: -12px; }
+  .fs-twinkles i:hover { transform: scale(3); opacity: 1; animation: none; }
+}
+/* gravity / freeze / sleep eggs: shared states (the eggs chunk toggles them) */
+html.egg-gravity .snow-piles:not(.is-fixed) { visibility: hidden; }
+html.egg-freeze :is(main, .site-foot) { filter: grayscale(.9) contrast(1.05); }
+html.egg-freeze *, html.egg-freeze *::before, html.egg-freeze *::after { animation-play-state: paused !important; }
+.dock-face[data-sleep] .df-eye { transform: scaleY(.2); }
+.dock-face[data-sleep] .df-mouth { opacity: .4; }

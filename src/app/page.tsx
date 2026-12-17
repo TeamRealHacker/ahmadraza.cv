@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { DncSlot } from "@/components/dnc-button";
 import Link from "next/link";
 import { CvButton } from "@/components/cv-button";
 import { Projector, type Reel } from "@/components/projector";
@@ -43,8 +44,8 @@ export default async function HomePage() {
           <a href={site.org.url} target="_blank" rel="noopener noreferrer"><LinkIcon /> realhackers.pages.dev</a>
         </p>
         <div className="profile-actions">
-          <Link href="/contact" className="btn btn-solid">Say hello</Link>
-          <Link href="/work" className="btn">See work</Link>
+          <Link href="/contact" className="btn btn-solid" data-quip="i reply fast. usually.">Say hello</Link>
+          <Link href="/work" className="btn" data-quip="the good stuff is in here →">See work</Link>
         </div>
       </header>
 
@@ -59,6 +60,8 @@ export default async function HomePage() {
           ))}
         </ul>
       </section>
+
+      <div className="col"><DncSlot slot={0} of={4} /></div>
 
       <section className="col sec" aria-labelledby="exp-title">
         <div className="sec-head">
@@ -76,6 +79,7 @@ export default async function HomePage() {
       </section>
 
       <div className="col"><Reviews /></div>
+      <div className="col"><DncSlot slot={1} of={4} /></div>
 
       <div className="col sec">
         <Projector
@@ -95,13 +99,15 @@ export default async function HomePage() {
       </div>
 
       <GithubSection />
+      <div className="col"><DncSlot slot={2} of={4} /></div>
 
       <OpenSource />
 
+      <div className="col"><DncSlot slot={3} of={4} /></div>
       <section className="col sec" aria-labelledby="links-title">
         <div className="sec-head"><TypedHeading id="links-title" className="sec-title" text="Links" /></div>
         <SocialLinks />
-        <Link href="/contact#message" className="msg-cta">
+        <Link href="/contact#message" className="msg-cta" data-quip="lands straight in my inbox. no bots. (mostly)">
           <span className="msg-cta-t">Have a project in mind?</span>
           <span className="msg-cta-s">Send me a message — it lands straight in my inbox.</span>
           <span className="msg-cta-go" aria-hidden="true">Write <span className="arrow">→</span></span>

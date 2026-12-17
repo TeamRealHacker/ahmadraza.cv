@@ -28,13 +28,15 @@ import { subscribe, isScrolling } from "@/lib/ticker";
 
 const SELECTORS = [
   ".dock-glass", ".avatar", ".cv-btn", ".btn", ".links a", ".msg-cta", ".gh-card", ".quote",
-  ".theater", ".wcard", ".gh-repo", ".oss-ship", ".react", ".page-head .btn",
+  ".theater", ".wcard", ".gh-repo", ".oss-ship", ".react", ".page-head .btn", ".dncb-plate",
 ].join(",");
 /** How far the dock slides down when it tucks away (matches .dock[data-hide] in globals.css). */
 const DOCK_HIDE = 120;
 const OFF_PATHS = /^\/(space|admin|vault)(\/|$)/;
 const STEP = 2; /* height-map column width, CSS px */
-const MAX_COLLIDERS = 48;
+const MAX_COLLIDERS = 56;
+/** The footer moon always gets its snow cap, whatever else is on the page. */
+const FIRST = ".foot-moon";
 const PAD = 28; /* room above a surface for its drift */
 
 type Collider = {
@@ -127,6 +129,7 @@ export function Snow({ pathname }: { pathname: string }) {
     let scrollY = window.scrollY, lastScroll = scrollY;
     let px = -999, py = -999, pvx = 0, pvy = 0;
     let gust = 0, gustT = rand(6, 14);
+    let burstT = 0, frozen = false; /* egg hooks: a blizzard burst, and time freeze */
     const pdpr = Math.min(2, window.devicePixelRatio || 1); /* drifts are small: draw them crisp */
     const docLayer = document.createElement("div"), fixLayer = document.createElement("div");
     docLayer.className = "snow-piles"; fixLayer.className = "snow-piles is-fixed";
@@ -151,7 +154,7 @@ export function Snow({ pathname }: { pathname: string }) {
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const cap = (saveData ? 45 : weak ? 100 : 170) * (softGfx() ? 0.7 : 1);
-      target = Math.round(Math.min(cap, Math.max(36, (W * H) / 7000)) * budget);
+      target = Math.round(Math.min(cap, Math.max(36, (W * H) / 7000)) * budget * (burstT > 0 ? 2.6 : 1));
     };
 
     const spawn = (f: Flake | null, top: boolean): Flake => {
@@ -192,7 +195,7 @@ export function Snow({ pathname }: { pathname: string }) {
       const lr = docLayer.getBoundingClientRect();
       ox = lr.left + window.scrollX; oy = lr.top + sy;
       const old = cols;
-      const els = Array.from(document.querySelectorAll<HTMLElement>(SELECTORS));
+      const els = [...Array.from(document.querySelectorAll<HTMLElement>(FIRST)), ...Array.from(document.querySelectorAll<HTMLElement>(SELECTORS))];
       const next: Collider[] = [];
       for (const el of els) {
         if (next.length >= MAX_COLLIDERS) break;
@@ -204,14 +207,15 @@ export function Snow({ pathname }: { pathname: string }) {
           ? new DOMRect(r0.x, r0.y - DOCK_HIDE, r0.width, r0.height) : r0;
         if (r.width < 26 || r.height < 14 || r.width > Math.max(1400, W)) continue;
         const fixed = kind === 1;
-        const isCircle = el.classList.contains("avatar") || el.classList.contains("cv-btn");
+        const isMoon = el.classList.contains("foot-moon");
+        const isCircle = isMoon || el.classList.contains("avatar") || el.classList.contains("cv-btn");
         const cs = getComputedStyle(el);
         const rad = isCircle ? r.width / 2 : Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.height / 2, r.width / 2);
         const n = Math.max(2, Math.floor(r.width / STEP));
         const surf = new Float32Array(n), cap = new Float32Array(n);
         const isDock = el.classList.contains("dock-glass");
         const small = r.height < 60;
-        const maxH = (isDock ? 17 : isCircle ? (r.width > 80 ? 24 : 12) : small ? Math.min(15, Math.max(9, r.width * 0.12)) : 18) * (coarse ? 0.75 : 1);
+        const maxH = (isDock ? 17 : isMoon ? Math.min(22, r.width * 0.075) : isCircle ? (r.width > 80 ? 24 : 12) : small ? Math.min(15, Math.max(9, r.width * 0.12)) : 18) * (coarse ? 0.75 : 1);
         const p1 = Math.random() * 6.28, p2 = Math.random() * 6.28, p3 = Math.random() * 6.28;
         const lump = (i: number) => 0.5 + 0.5 * (Math.sin(i * 0.19 + p1) * 0.55 + Math.sin(i * 0.47 + p2) * 0.3 + Math.sin(i * 1.13 + p3) * 0.15);
         for (let i = 0; i < n; i++) {
@@ -467,6 +471,7 @@ export function Snow({ pathname }: { pathname: string }) {
       if (scrolling) wasScrolling = true;
       else if (wasScrolling) { wasScrolling = false; resync(); }
 
+      if (burstT > 0) { burstT -= dt; if (burstT <= 0) size(); }
       gustT -= dt;
       if (gustT <= 0) { gust = rand(-1, 1) * rand(18, 42); gustT = rand(7, 16); }
       gust *= Math.pow(0.55, dt);
@@ -570,7 +575,7 @@ export function Snow({ pathname }: { pathname: string }) {
       running = true; last = 0; lastScroll = window.scrollY;
       document.documentElement.classList.add("fx-snow");
       docLayer.style.display = fixLayer.style.display = "";
-      tk.start();
+      if (!frozen) tk.start();
     };
     const stop = () => { running = false; tk.stop(); document.documentElement.classList.remove("fx-snow"); };
 
@@ -598,6 +603,16 @@ export function Snow({ pathname }: { pathname: string }) {
     const onVis = () => { if (document.hidden) stop(); else start(); };
     const onResize = () => { size(); buildBuckets(); scheduleMeasure(); };
     const onTheme = () => { dark = document.documentElement.classList.contains("dark"); paintSprites(); for (const c of cols) renderPile(c); for (const f of flakes) if (!f.land) f.a = f.s === 2 ? f.a : (dark ? 0.35 + f.z * 0.55 : 0.45 + f.z * 0.5); };
+    const onEgg = (e: Event) => {
+      const d = (e as CustomEvent<{ burst?: boolean; freeze?: boolean }>).detail || {};
+      if (d.burst && !frozen) {
+        burstT = 4.5; size();
+        gust = (Math.random() < 0.5 ? -1 : 1) * rand(60, 90); gustT = 5;
+        for (let i = 0; i < 70 && flakes.length < target; i++) flakes.push(spawn(null, true));
+      }
+      if (d.freeze === true && !frozen) { frozen = true; tk.stop(); }
+      else if (d.freeze === false && frozen) { frozen = false; last = 0; if (running) tk.start(); }
+    };
     const onMotion = () => { if (mq.matches) { stop(); cv.classList.remove("is-on"); } else { start(); cv.classList.add("is-on"); } };
 
     paintSprites();
@@ -610,6 +625,7 @@ export function Snow({ pathname }: { pathname: string }) {
     document.documentElement.addEventListener("pointerleave", onLeave);
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("ar:theme", onTheme);
+    window.addEventListener("ar:snow", onEgg);
     mq.addEventListener?.("change", onMotion);
     requestAnimationFrame(() => cv.classList.toggle("is-on", !off));
     start();
@@ -635,6 +651,7 @@ export function Snow({ pathname }: { pathname: string }) {
       document.documentElement.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("ar:theme", onTheme);
+      window.removeEventListener("ar:snow", onEgg);
       mq.removeEventListener?.("change", onMotion);
       api.current = null;
     };

@@ -16,6 +16,9 @@ const GLYPHS = {
   /* a 7×7 snowflake */
   "*": ["0001000", "0101010", "0011100", "1111111", "0011100", "0101010", "0001000"],
   ".": ["0", "0", "0", "0", "0", "0", "1"],
+  A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+  F: ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
+  "-": ["000", "000", "000", "111", "000", "000", "000"],
 };
 
 /* node scripts/gen-pixel-ticker.mjs → public/fx/ticker.svg (the footer's "nothing here" ticker mask) */
@@ -32,3 +35,8 @@ const svgOf = (text, gap = 1) => {
 const { svg, w } = svgOf("nothing here * nothing here . . . * ");
 fs.writeFileSync(new URL("../public/fx/ticker.svg", import.meta.url), svg);
 console.log("ticker.svg width (font px):", w, "bytes:", svg.length);
+
+/* the banner the satellite tows across the footer sky (one pass, not a loop) */
+const banner = svgOf("afternote - nothing here *");
+fs.writeFileSync(new URL("../public/fx/banner.svg", import.meta.url), banner.svg);
+console.log("banner.svg width (font px):", banner.w);

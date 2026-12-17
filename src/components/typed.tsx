@@ -20,11 +20,19 @@ type TypedProps = { text: string; delay?: number; total?: number };
 export function Typed({ text, delay = 0, total = 560 }: TypedProps) {
   const chars = Array.from(text);
   const step = Math.max(14, Math.min(42, Math.round(total / Math.max(1, chars.length))));
+  /* words are wrapped so the glyphs can be inline-block (hover ripple, scatter
+     egg) while lines still only break between words */
+  const out: JSX.Element[] = [];
+  let word: JSX.Element[] = [];
+  const flush = (k: number) => { if (word.length) { out.push(<span key={`w${k}`} className="tt-w">{word}</span>); word = []; } };
+  chars.forEach((c, i) => {
+    if (/\s/.test(c)) { flush(i); out.push(<span key={i} className="tt-c tt-sp" style={{ "--i": i } as CSSProperties}>{c}</span>); }
+    else word.push(<span key={i} className="tt-c" style={{ "--i": i } as CSSProperties}>{c}</span>);
+  });
+  flush(chars.length);
   return (
     <span className="tt" aria-hidden="true" style={{ "--tt-step": `${step}ms`, "--tt-d": `${delay}ms` } as CSSProperties}>
-      {chars.map((c, i) => (
-        <span key={i} className="tt-c" style={{ "--i": i } as CSSProperties}>{c}</span>
-      ))}
+      {out}
     </span>
   );
 }

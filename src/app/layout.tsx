@@ -34,6 +34,38 @@ const serifItalic = localFont({
   preload: false,
 });
 
+/* Instrument Serif (upright) for his name and the footer line: the one display face, preloaded. */
+const nameFont = localFont({
+  src: "../fonts/instrument-serif.woff2",
+  weight: "400",
+  variable: "--font-name-face",
+  display: "swap",
+  preload: true,
+  fallback: ["Iowan Old Style", "Georgia", "serif"],
+});
+
+/* Silkscreen: the pixel/ASCII bits (button label, footer kicker). Tiny, never preloaded. */
+const pixelFont = localFont({
+  src: [
+    { path: "../fonts/silkscreen.woff2", weight: "400" },
+    { path: "../fonts/silkscreen-bold.woff2", weight: "700" },
+  ],
+  variable: "--font-pixel-face",
+  display: "swap",
+  preload: false,
+  fallback: ["ui-monospace", "monospace"],
+});
+
+/* Patrick Hand SC: comic lettering for the speech bubbles. Fetched the first time a bubble shows. */
+const comicFont = localFont({
+  src: "../fonts/patrick-hand-sc.woff2",
+  weight: "400",
+  variable: "--font-comic-face",
+  display: "swap",
+  preload: false,
+  fallback: ["Comic Sans MS", "Chalkboard SE", "ui-rounded", "sans-serif"],
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.title, template: `%s — Ahmad Raza (MrReal)` },
@@ -91,7 +123,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serifItalic.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${serifItalic.variable} ${nameFont.variable} ${pixelFont.variable} ${comicFont.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         {/* GA4 consent defaults (all denied) + config; must run before gtag.js */}

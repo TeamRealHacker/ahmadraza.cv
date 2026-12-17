@@ -35,13 +35,27 @@ const AWAY_TITLES = [
 const BACK_TITLES = ["Oh, you're back! ❄️", "Welcome back ☃️", "Missed you ❄️"];
 function useAwayTitle() {
   useEffect(() => {
-    let saved = "", away = "", n = Math.floor(Math.random() * AWAY_TITLES.length), backT = 0;
+    let saved = "", away = "", n = Math.floor(Math.random() * AWAY_TITLES.length), backT = 0, marq = 0, marqT = 0;
+    const stopMarq = () => { window.clearTimeout(marqT); window.clearInterval(marq); marq = 0; };
     const onVis = () => {
       if (document.hidden) {
         saved = document.title;
         away = AWAY_TITLES[n++ % AWAY_TITLES.length];
         document.title = away;
+        /* after a few seconds away, the tab title starts scrolling like an old marquee */
+        stopMarq();
+        marqT = window.setTimeout(() => {
+          const loop = away + "   ";
+          let i = 0;
+          marq = window.setInterval(() => {
+            if (!document.hidden || document.title !== away) { stopMarq(); return; }
+            i = (i + 1) % loop.length;
+            away = (loop.slice(i) + loop.slice(0, i)).trimEnd() || loop;
+            document.title = away;
+          }, 650);
+        }, 4000);
       } else if (saved) {
+        stopMarq();
         const real = saved;
         saved = "";
         if (document.title !== away) return;
@@ -54,6 +68,7 @@ function useAwayTitle() {
     document.addEventListener("visibilitychange", onVis);
     return () => {
       window.clearTimeout(backT);
+      stopMarq();
       document.removeEventListener("visibilitychange", onVis);
       if (saved && document.title === away) document.title = saved;
     };

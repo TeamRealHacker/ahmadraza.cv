@@ -55,6 +55,7 @@ export function PrankLoader() {
 
   return (
     <div className="prank-box" role="status" aria-live="polite" aria-busy={!done}>
+      <div className="pk-term-bar" aria-hidden="true"><i /><i /><i /><span>do_not_click.exe</span></div>
       <p className="prank-kick">you clicked it.</p>
       <h1 className="prank-title">Preparing something <em>very</em> important</h1>
       <pre className="prank-bar" aria-hidden="true">
