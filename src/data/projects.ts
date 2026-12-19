@@ -109,7 +109,7 @@ export const projects: Project[] = [
       "PK Launcher is a free desktop launcher for Minecraft: Java Edition, built on Tauri and Rust. Its focus is honest speed: a Boost FPS preset of checked performance mods, tuned memory and garbage-collector defaults, frame pacing and runtime choices — with no fake FPS numbers anywhere. Around that sit animated theme packs, a PK Assistant that searches and installs mods for you, an Instances page that detects worlds from other launchers already on the PC, and a Rust Edition mode powered by Horizon. Windows builds are out now; Linux is on the way.",
     highlights: ["Real FPS gains — no fake numbers", "PK Assistant finds and installs mods", "Animated theme packs", "Detects instances from other launchers", "Rust Edition powered by Horizon"],
     image: "/images/pk-launcher.webp",
-    href: "https://mrrealorg.github.io/pk-launcher-web/",
+    href: "https://pklauncher.xyz/",
     repo: "https://github.com/MrRealORG/pk-launcher-web",
     stack: ["Tauri", "Rust", "JavaScript", "Windows"],
     year: "2026",

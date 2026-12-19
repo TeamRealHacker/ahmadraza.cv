@@ -19,7 +19,7 @@ Contact: hello@ahmadraza.cv
 - /life — moments he posts himself
 
 ## Own products
-- PK Launcher — free Minecraft: Java Edition launcher (Windows) — https://mrrealorg.github.io/pk-launcher-web/
+- PK Launcher — free Minecraft: Java Edition launcher (Windows) — https://pklauncher.xyz/
 - Wispify — voice-controlled desktop music widget for Windows — https://mrrealorg.github.io/wispify-web/
 - Flownook (formerly Nook) — notes, focus and study rooms for Windows — https://nook-web-7cj.pages.dev/
 
